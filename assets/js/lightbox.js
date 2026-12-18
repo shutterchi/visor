@@ -216,7 +216,7 @@
   function applyZoom(animate) {
     img.style.transition = animate ? 'transform .25s var(--ease-out), opacity .2s ease' : 'opacity .2s ease';
     img.style.transform = zoom.s === 1 ? '' : 'translate(' + zoom.x + 'px,' + zoom.y + 'px) scale(' + zoom.s + ')';
-    img.style.cursor = zoom.s > 1 ? 'zoom-out' : 'zoom-in';
+    img.style.cursor = zoom.s > 1 ? 'grab' : 'zoom-in';
     img.classList.toggle('is-zoomed', zoom.s > 1);
   }
   // Limits for dragging a zoomed photo, measured against the whole screen:
