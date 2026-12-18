@@ -120,7 +120,7 @@ page = f'''<!doctype html>
     <div class="back"><a class="back__btn" href="/"><svg aria-hidden="true"><use href="#i-back"/></svg>Go back</a></div>
     {book}
     {''.join(sections)}
-    {book}
+    {book.replace('Book a Photoshoot', 'Book a Photography Session')}
   </main>
 
   {footer}

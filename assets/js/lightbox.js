@@ -203,14 +203,19 @@
     img.style.transition = animate ? 'transform .25s var(--ease-out), opacity .2s ease' : 'opacity .2s ease';
     img.style.transform = zoom.s === 1 ? '' : 'translate(' + zoom.x + 'px,' + zoom.y + 'px) scale(' + zoom.s + ')';
     img.style.cursor = zoom.s > 1 ? 'grab' : '';
+    img.classList.toggle('is-zoomed', zoom.s > 1);
   }
-  // Keep the zoomed photo covering its own frame: no dragging it off into the void
+  // Limits for dragging a zoomed photo, measured against the whole screen:
+  // a photo bigger than the screen always covers it edge to edge, a smaller one stays fully on screen.
   function clampPan() {
     var w = img.offsetWidth, h = img.offsetHeight;
-    var maxX = Math.max(0, (w * zoom.s - w) / 2);
-    var maxY = Math.max(0, (h * zoom.s - h) / 2);
-    zoom.x = Math.min(maxX, Math.max(-maxX, zoom.x));
-    zoom.y = Math.min(maxY, Math.max(-maxY, zoom.y));
+    var r = stage.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;   // the photo's centre at normal size
+    var W = w * zoom.s, H = h * zoom.s, vw = window.innerWidth, vh = window.innerHeight;
+    var a = W / 2 - cx, b = vw - W / 2 - cx;
+    var c = H / 2 - cy, d = vh - H / 2 - cy;
+    zoom.x = Math.min(Math.max(a, b), Math.max(Math.min(a, b), zoom.x));
+    zoom.y = Math.min(Math.max(c, d), Math.max(Math.min(c, d), zoom.y));
   }
   function resetZoom(animate) { zoom = { s: 1, x: 0, y: 0 }; applyZoom(animate); }
   // A point on screen, measured from the middle of the photo
@@ -293,6 +298,10 @@
       swipeStart = { x: q.x, y: q.y, zx: zoom.x, zy: zoom.y };
     }
   }
+  // Safari has its own pinch gesture events; keep them from zooming the page
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) {
+    lb.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
+  });
   stage.addEventListener('pointerup', pointerEnd);
   stage.addEventListener('pointercancel', pointerEnd);
 
