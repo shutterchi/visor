@@ -216,7 +216,7 @@
   function applyZoom(animate) {
     img.style.transition = animate ? 'transform .25s var(--ease-out), opacity .2s ease' : 'opacity .2s ease';
     img.style.transform = zoom.s === 1 ? '' : 'translate(' + zoom.x + 'px,' + zoom.y + 'px) scale(' + zoom.s + ')';
-    img.style.cursor = zoom.s > 1 ? 'grab' : 'zoom-in';
+    img.style.cursor = zoom.s > 1 ? 'zoom-out' : 'zoom-in';
     img.classList.toggle('is-zoomed', zoom.s > 1);
   }
   // Limits for dragging a zoomed photo, measured against the whole screen:
@@ -325,28 +325,37 @@
   }, { passive: false });
   lb.addEventListener('gestureend', function (e) { e.preventDefault(); if (zoom.s < 1.05) resetZoom(true); }, { passive: false });
 
-  // Mouse: double-click to zoom in and out, drag to move around a zoomed photo
+  // Mouse: one click zooms in at that spot (magnifying-glass cursor), another click zooms back out.
+  // While zoomed in, dragging moves around the photo; a drag never counts as a click.
   var mouseDrag = null;
-  img.addEventListener('dblclick', function (e) {
-    if (zoom.s > 1) resetZoom(true);
-    else { var c = fromCentre(e.clientX, e.clientY); zoomAt(2.5, c.x, c.y); applyZoom(true); }
-  });
   img.addEventListener('pointerdown', function (e) {
-    if (e.pointerType !== 'mouse' || zoom.s <= 1) return;
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
     e.preventDefault();
-    mouseDrag = { x: e.clientX, y: e.clientY, zx: zoom.x, zy: zoom.y };
+    mouseDrag = { x: e.clientX, y: e.clientY, zx: zoom.x, zy: zoom.y, moved: false };
     img.setPointerCapture(e.pointerId);
-    img.style.cursor = 'grabbing';
   });
   img.addEventListener('pointermove', function (e) {
-    if (!mouseDrag) return;
-    zoom.x = mouseDrag.zx + (e.clientX - mouseDrag.x);
-    zoom.y = mouseDrag.zy + (e.clientY - mouseDrag.y);
+    if (!mouseDrag || zoom.s <= 1) return;
+    var dx = e.clientX - mouseDrag.x, dy = e.clientY - mouseDrag.y;
+    if (!mouseDrag.moved && Math.hypot(dx, dy) < 4) return;
+    mouseDrag.moved = true;
+    img.style.cursor = 'grabbing';
+    zoom.x = mouseDrag.zx + dx; zoom.y = mouseDrag.zy + dy;
     clampPan(); applyZoom(false);
   });
-  ['pointerup', 'pointercancel'].forEach(function (t) {
-    img.addEventListener(t, function () { if (mouseDrag) { mouseDrag = null; img.style.cursor = zoom.s > 1 ? 'grab' : 'zoom-in'; } });
+  img.addEventListener('pointerup', function (e) {
+    if (!mouseDrag) return;
+    var wasDrag = mouseDrag.moved;
+    mouseDrag = null;
+    if (!wasDrag) {
+      if (zoom.s > 1) resetZoom(true);
+      else { var c = fromCentre(e.clientX, e.clientY); zoomAt(2.5, c.x, c.y); applyZoom(true); }
+    } else applyZoom(false);
   });
+  img.addEventListener('pointercancel', function () { mouseDrag = null; applyZoom(false); });
+  // The click on the photo itself must not reach the background (which closes the lightbox)
+  img.addEventListener('click', function (e) { e.stopPropagation(); });
+
   stage.addEventListener('pointerup', pointerEnd);
   stage.addEventListener('pointercancel', pointerEnd);
 

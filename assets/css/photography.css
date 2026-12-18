@@ -77,7 +77,7 @@
   border-radius: 8px;
   overflow: hidden;
   background: #eee;
-  cursor: zoom-in;
+  cursor: pointer;
 }
 .tile { transition: scale .3s var(--ease-out); }
 /* The reveal animation sets its own transition on the tiles; keep the hover easing in it too */
@@ -169,6 +169,7 @@ html.lb-locked body { position: fixed; left: 0; right: 0; width: 100%; }
   justify-content: center;
 }
 .lb__img {
+  cursor: zoom-in;
   max-width: 100%;
   max-height: 100%;
   width: auto;
