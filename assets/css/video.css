@@ -1,0 +1,82 @@
+/* Video page */
+
+.body--video { padding: 32px 0; }
+
+.video-section { max-width: 1000px; margin: 0 auto; }
+.video-section__header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 64px;
+}
+.video-section__header h2 { font-size: 36px; font-weight: 400; line-height: 1.64; letter-spacing: -.4px; }
+.video-section__header p { font-size: 16px; line-height: 24px; color: rgba(0, 0, 0, .55); }
+
+.video-section__rows { padding: 0 64px; }
+.video-row { display: grid; gap: 16px; }
+.video-row--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.video-row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.video { margin: 0; min-width: 0; }
+.video figcaption { font-size: 16px; line-height: 24px; color: rgba(0, 0, 0, .55); }
+
+/* The video box: a YouTube thumbnail until it is clicked, then the player */
+.video__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 428 / 285;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #111;
+  transition: scale .3s var(--ease-out);
+}
+/* Hover: the box grows a little, like the photo tiles */
+.video__frame:not(.is-playing):hover { scale: 1.02; }
+.js .video.reveal-item.is-in .video__frame { transition: scale .3s var(--ease-out); }
+.video__btn { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+.video__btn[hidden] { display: none; }
+.video__frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Older videos only have a 4:3 thumbnail with black bars: zoom past the bars */
+.video__frame img.is-letterboxed { transform: scale(1.19); }
+.video__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video__frame.is-playing { background: #000; }
+
+.video__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .5);
+  background: rgba(255, 255, 255, .16);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  color: #fff;
+  transition: background-color .3s var(--ease-out), scale .3s var(--ease-out);
+}
+.video__play svg { width: 28px; height: 28px; margin-left: 2px; }
+.video__btn:hover .video__play, .video__btn:focus-visible .video__play { background: rgba(255, 255, 255, .32); scale: 1.06; }
+.video__btn:focus-visible { outline: 3px solid #0e65f1; outline-offset: -3px; }
+
+@media (max-width: 1127px) {
+  .video-row--3 .video__play { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+  .video-row--3 .video__play svg { width: 22px; height: 22px; }
+}
+
+@media (max-width: 640px) {
+  .video-section__header { padding: 32px 16px; }
+  .video-section__header h2 { font-size: 32px; }
+  .video-section__rows { padding: 0 16px; display: flex; flex-direction: column; gap: 16px; }
+  .video-row--2, .video-row--3 { grid-template-columns: minmax(0, 1fr); }
+  .video-row--3 .video__play { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+  .video-row--3 .video__play svg { width: 28px; height: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video__frame, .video__play { transition: none; }
+}

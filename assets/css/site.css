@@ -611,3 +611,23 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   .bottom-bar__left { font-size: 15px; }
   .bottom-bar__right { font-size: 11px; }
 }
+
+/* Go back (Photography, Video and other work pages) */
+.back { padding: 0 64px; }
+.back__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  border-radius: 14px;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 24px;
+  transition: color .38s var(--ease-out), gap .38s var(--ease-out);
+}
+.back__btn svg { width: 24px; height: 24px; }
+/* Same as the Tertiary button in Figma: blue on hover, orange while pressed */
+.back__btn:hover, .back__btn:focus-visible { color: #0e65f1; gap: 12px; }
+.back__btn:active { color: #f19a0e; }
+
+@media (max-width: 640px) { .back { padding: 0 16px; } }
