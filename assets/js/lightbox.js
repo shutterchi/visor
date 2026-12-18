@@ -17,12 +17,15 @@
     '</div>' +
     '<div class="lb__stage"><img class="lb__img" alt="">' +
       '<div class="lb__info">' +
+        '<span class="lb__info-bg" aria-hidden="true"></span>' +
         '<button class="lb__info-btn" type="button" aria-label="Photo details" aria-expanded="false"><span aria-hidden="true">i</span></button>' +
-        '<div class="lb__info-panel" role="group" aria-label="Photo details" hidden>' +
-          '<p class="lb__caption"></p>' +
-          '<p class="lb__where"></p>' +
-          '<dl class="lb__settings"></dl>' +
-          '<button class="lb__info-close" type="button" aria-label="Hide photo details"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>' +
+        '<div class="lb__info-panel" role="group" aria-label="Photo details">' +
+          '<div class="lb__info-scroll">' +
+            '<p class="lb__caption"></p>' +
+            '<p class="lb__where"></p>' +
+            '<dl class="lb__settings"></dl>' +
+          '</div>' +
+          '<button class="lb__info-close" type="button" aria-label="Hide photo details"><svg aria-hidden="true" viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></button>' +
         '</div>' +
       '</div>' +
     '</div>' +
@@ -44,6 +47,8 @@
   var infoBtn = lb.querySelector('.lb__info-btn');
   var infoPanel = lb.querySelector('.lb__info-panel');
   var infoClose = lb.querySelector('.lb__info-close');
+  var infoBg = lb.querySelector('.lb__info-bg');
+  var infoScroll = lb.querySelector('.lb__info-scroll');
 
   var photos = [], title = '', index = 0, isOpen = false, opener = null, savedY = 0, viaHistory = false;
 
@@ -106,7 +111,7 @@
   function fillInfo(p) {
     lb.querySelector('.lb__caption').textContent = p.alt || '';
     var where = lb.querySelector('.lb__where');
-    where.textContent = [p.place, p.date].filter(Boolean).join(' · ');
+    where.textContent = [p.date, p.place].filter(Boolean).join(' · ');
     where.hidden = !where.textContent;
     var dl = lb.querySelector('.lb__settings');
     dl.innerHTML = '';
@@ -127,11 +132,43 @@
     info.style.maxWidth = Math.max(160, Math.round(r.width - 24)) + 'px';
     info.style.maxHeight = Math.max(120, Math.round(r.height - 24)) + 'px';
   }
-  function setInfo(open) {
-    infoPanel.hidden = !open;
-    infoBtn.hidden = open;
+  // Opening: the small circle grows into the card, then the text fades in. Closing reverses it.
+  var infoOpen = false, infoAnims = [];
+  var EASE = 'cubic-bezier(.22,.8,.3,1)';
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function stopInfoAnims() { infoAnims.forEach(function (an) { an.cancel(); }); infoAnims = []; }
+  function setInfo(open, instant) {
+    if (open === infoOpen) return;
+    infoOpen = open;
+    stopInfoAnims();
     infoBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    (open ? infoClose : infoBtn).focus({ preventScroll: true });
+    var still = instant || reduceMotion.matches;
+    if (open) {
+      info.classList.add('is-open');
+      var w = infoPanel.offsetWidth, h = infoPanel.offsetHeight;
+      if (!still) {
+        infoAnims.push(infoBg.animate([
+          { width: '12px', height: '12px', borderRadius: '6px', backgroundColor: 'rgba(255,255,255,.01)', borderColor: 'rgba(255,255,255,.5)' },
+          { width: w + 'px', height: h + 'px', borderRadius: '12px', backgroundColor: 'rgba(255,255,255,.5)', borderColor: 'rgba(255,255,255,0)' }
+        ], { duration: 300, easing: EASE }));
+        infoAnims.push(infoPanel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay: 140, easing: 'ease-out', fill: 'backwards' }));
+      }
+      if (!instant) infoClose.focus({ preventScroll: true });
+    } else {
+      var done = function () { info.classList.remove('is-open'); infoAnims = []; };
+      if (still) { done(); }
+      else {
+        var w2 = infoPanel.offsetWidth, h2 = infoPanel.offsetHeight;
+        infoAnims.push(infoPanel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, easing: 'ease-in', fill: 'forwards' }));
+        var shrink = infoBg.animate([
+          { width: w2 + 'px', height: h2 + 'px', borderRadius: '12px', backgroundColor: 'rgba(255,255,255,.5)', borderColor: 'rgba(255,255,255,0)' },
+          { width: '12px', height: '12px', borderRadius: '6px', backgroundColor: 'rgba(255,255,255,.01)', borderColor: 'rgba(255,255,255,.5)' }
+        ], { duration: 260, delay: 60, easing: EASE, fill: 'forwards' });
+        infoAnims.push(shrink);
+        shrink.onfinish = function () { stopInfoAnims(); done(); };
+      }
+      if (!instant) infoBtn.focus({ preventScroll: true });
+    }
   }
   infoBtn.addEventListener('click', function (e) { e.stopPropagation(); setInfo(true); });
   infoClose.addEventListener('click', function (e) { e.stopPropagation(); setInfo(false); });
@@ -216,7 +253,7 @@
   // ---- Keyboard ----
   document.addEventListener('keydown', function (e) {
     if (!isOpen) return;
-    if (e.key === 'Escape') { e.preventDefault(); if (!infoPanel.hidden) setInfo(false); else close(false); }
+    if (e.key === 'Escape') { e.preventDefault(); if (infoOpen) setInfo(false); else close(false); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
     else if (e.key === 'Tab') {
@@ -245,7 +282,7 @@
   // Wheel and touch anywhere else on the overlay do nothing to the page
   lb.addEventListener('wheel', function (e) {
     if (strip.contains(e.target)) return;
-    if (infoPanel.contains(e.target) && !e.ctrlKey) return;   // let long details scroll
+    if (infoScroll.contains(e.target) && !e.ctrlKey) return;   // let long details scroll
     e.preventDefault();
     var unit = e.deltaMode === 1 ? 16 : 1;   // lines vs pixels
     if (e.ctrlKey) {
@@ -259,7 +296,7 @@
       clampPan(); applyZoom(false);
     }
   }, { passive: false });
-  lb.addEventListener('touchmove', function (e) { if (!strip.contains(e.target) && !infoPanel.contains(e.target)) e.preventDefault(); }, { passive: false });
+  lb.addEventListener('touchmove', function (e) { if (!strip.contains(e.target) && !infoScroll.contains(e.target)) e.preventDefault(); }, { passive: false });
 
   // ---- Touch on the big photo: pinch to zoom, drag to pan, double-tap, swipe ----
   var zoom = { s: 1, x: 0, y: 0 };
