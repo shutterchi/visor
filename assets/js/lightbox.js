@@ -188,7 +188,21 @@
   }, { passive: false });
 
   // Wheel and touch anywhere else on the overlay do nothing to the page
-  lb.addEventListener('wheel', function (e) { if (!strip.contains(e.target)) e.preventDefault(); }, { passive: false });
+  lb.addEventListener('wheel', function (e) {
+    if (strip.contains(e.target)) return;
+    e.preventDefault();
+    var unit = e.deltaMode === 1 ? 16 : 1;   // lines vs pixels
+    if (e.ctrlKey) {
+      // Touchpad pinch (Chrome, Edge, Firefox send it as a wheel with Ctrl held)
+      var c = fromCentre(e.clientX, e.clientY);
+      zoomAt(zoom.s * Math.exp(-e.deltaY * unit * 0.01), c.x, c.y);
+      applyZoom(false);
+    } else if (zoom.s > 1) {
+      // Two-finger scroll moves around a zoomed photo
+      zoom.x -= e.deltaX * unit; zoom.y -= e.deltaY * unit;
+      clampPan(); applyZoom(false);
+    }
+  }, { passive: false });
   lb.addEventListener('touchmove', function (e) { if (!strip.contains(e.target)) e.preventDefault(); }, { passive: false });
 
   // ---- Touch on the big photo: pinch to zoom, drag to pan, double-tap, swipe ----
@@ -202,7 +216,7 @@
   function applyZoom(animate) {
     img.style.transition = animate ? 'transform .25s var(--ease-out), opacity .2s ease' : 'opacity .2s ease';
     img.style.transform = zoom.s === 1 ? '' : 'translate(' + zoom.x + 'px,' + zoom.y + 'px) scale(' + zoom.s + ')';
-    img.style.cursor = zoom.s > 1 ? 'grab' : '';
+    img.style.cursor = zoom.s > 1 ? 'grab' : 'zoom-in';
     img.classList.toggle('is-zoomed', zoom.s > 1);
   }
   // Limits for dragging a zoomed photo, measured against the whole screen:
@@ -299,8 +313,39 @@
     }
   }
   // Safari has its own pinch gesture events; keep them from zooming the page
-  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) {
-    lb.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false });
+  // and on a Mac, Safari reports touchpad pinches the same way, so use them to zoom
+  var gestureStartScale = 1;
+  lb.addEventListener('gesturestart', function (e) { e.preventDefault(); gestureStartScale = zoom.s; }, { passive: false });
+  lb.addEventListener('gesturechange', function (e) {
+    e.preventDefault();
+    if (pointers.size) return;   // on iPhone/iPad the touch handlers already do the work
+    var c = fromCentre(e.clientX, e.clientY);
+    zoomAt(gestureStartScale * e.scale, c.x, c.y);
+    applyZoom(false);
+  }, { passive: false });
+  lb.addEventListener('gestureend', function (e) { e.preventDefault(); if (zoom.s < 1.05) resetZoom(true); }, { passive: false });
+
+  // Mouse: double-click to zoom in and out, drag to move around a zoomed photo
+  var mouseDrag = null;
+  img.addEventListener('dblclick', function (e) {
+    if (zoom.s > 1) resetZoom(true);
+    else { var c = fromCentre(e.clientX, e.clientY); zoomAt(2.5, c.x, c.y); applyZoom(true); }
+  });
+  img.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || zoom.s <= 1) return;
+    e.preventDefault();
+    mouseDrag = { x: e.clientX, y: e.clientY, zx: zoom.x, zy: zoom.y };
+    img.setPointerCapture(e.pointerId);
+    img.style.cursor = 'grabbing';
+  });
+  img.addEventListener('pointermove', function (e) {
+    if (!mouseDrag) return;
+    zoom.x = mouseDrag.zx + (e.clientX - mouseDrag.x);
+    zoom.y = mouseDrag.zy + (e.clientY - mouseDrag.y);
+    clampPan(); applyZoom(false);
+  });
+  ['pointerup', 'pointercancel'].forEach(function (t) {
+    img.addEventListener(t, function () { if (mouseDrag) { mouseDrag = null; img.style.cursor = zoom.s > 1 ? 'grab' : 'zoom-in'; } });
   });
   stage.addEventListener('pointerup', pointerEnd);
   stage.addEventListener('pointercancel', pointerEnd);
