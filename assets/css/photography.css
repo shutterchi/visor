@@ -263,15 +263,15 @@ html.lb-locked body { position: fixed; left: 0; right: 0; width: 100%; }
   .lb__thumb { height: 64px; }
 }
 
-/* Photo details (Figma: Photo Details). Closed: a 12px glass circle with an "i".
+/* Photo details (Figma: Photo Details). Closed: a 16px glass circle with an "i".
    Open: the circle grows into a frosted card (the shape is .lb__info-bg). */
 .lb__info {
   position: absolute;
   right: 12px;
   bottom: 12px;
   z-index: 1;
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
   transition: opacity .2s ease;
 }
 .lb__info.is-open { width: auto; height: auto; }
@@ -281,9 +281,9 @@ html.lb-locked body { position: fixed; left: 0; right: 0; width: 100%; }
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 12px;
-  height: 12px;
-  border-radius: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, .5);
   background: rgba(255, 255, 255, .01);
   -webkit-backdrop-filter: blur(24px);
@@ -299,11 +299,11 @@ html.lb-locked body { position: fixed; left: 0; right: 0; width: 100%; }
   box-shadow: 0 1.18px .17px rgba(0, 0, 0, .025), 0 2.75px .75px rgba(0, 0, 0, .033), 0 4.93px 1.93px rgba(0, 0, 0, .036),
     0 8.19px 4.05px rgba(0, 0, 0, .036), 0 13.49px 7.8px rgba(0, 0, 0, .034), 0 23.58px 14.94px rgba(0, 0, 0, .032), 0 51px 33px rgba(0, 0, 0, .03);
 }
-/* 32px tap area centred on the 12px circle */
+/* 32px tap area centred on the 16px circle */
 .lb__info-btn {
   position: absolute;
-  right: -10px;
-  bottom: -10px;
+  right: -8px;
+  bottom: -8px;
   width: 32px;
   height: 32px;
   padding: 0;
@@ -311,20 +311,20 @@ html.lb-locked body { position: fixed; left: 0; right: 0; width: 100%; }
   border-radius: 50%;
   background: none;
   color: rgba(255, 255, 255, .5);
-  font: 500 9px/1 var(--font);
+  font: 500 12px/1 var(--font);
   cursor: pointer;
   transition: color .2s ease, opacity .15s ease;
 }
 .lb__info-btn:hover, .lb__info-btn:focus-visible { color: #fff; }
 .lb__info-btn:focus-visible { outline: 2px solid rgba(255, 255, 255, .8); outline-offset: -8px; }
 .lb__info.is-open .lb__info-btn { opacity: 0; pointer-events: none; }
-.lb__info-panel { display: none; position: relative; width: 316px; max-width: 100%; }
+.lb__info-panel { display: none; position: relative; width: 324px; max-width: 100%; }
 .lb__info.is-open .lb__info-panel { display: block; }
 .lb__info-scroll {
   max-height: inherit;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 8px;
+  padding: 12px;
   color: rgba(0, 0, 0, .6);
   font-family: var(--font);
 }
@@ -352,8 +352,8 @@ html.lb-locked body { position: fixed; left: 0; right: 0; width: 100%; }
 .lb__settings dd { margin: 0; }
 .lb__info-close {
   position: absolute;
-  right: -2px;
-  bottom: -2px;
+  right: 2px;
+  bottom: 2px;
   width: 32px;
   height: 32px;
   padding: 10px;

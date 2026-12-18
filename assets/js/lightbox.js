@@ -148,7 +148,7 @@
       var w = infoPanel.offsetWidth, h = infoPanel.offsetHeight;
       if (!still) {
         infoAnims.push(infoBg.animate([
-          { width: '12px', height: '12px', borderRadius: '6px', backgroundColor: 'rgba(255,255,255,.01)', borderColor: 'rgba(255,255,255,.5)' },
+          { width: '16px', height: '16px', borderRadius: '8px', backgroundColor: 'rgba(255,255,255,.01)', borderColor: 'rgba(255,255,255,.5)' },
           { width: w + 'px', height: h + 'px', borderRadius: '12px', backgroundColor: 'rgba(255,255,255,.5)', borderColor: 'rgba(255,255,255,0)' }
         ], { duration: 300, easing: EASE }));
         infoAnims.push(infoPanel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, delay: 140, easing: 'ease-out', fill: 'backwards' }));
@@ -162,7 +162,7 @@
         infoAnims.push(infoPanel.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, easing: 'ease-in', fill: 'forwards' }));
         var shrink = infoBg.animate([
           { width: w2 + 'px', height: h2 + 'px', borderRadius: '12px', backgroundColor: 'rgba(255,255,255,.5)', borderColor: 'rgba(255,255,255,0)' },
-          { width: '12px', height: '12px', borderRadius: '6px', backgroundColor: 'rgba(255,255,255,.01)', borderColor: 'rgba(255,255,255,.5)' }
+          { width: '16px', height: '16px', borderRadius: '8px', backgroundColor: 'rgba(255,255,255,.01)', borderColor: 'rgba(255,255,255,.5)' }
         ], { duration: 260, delay: 60, easing: EASE, fill: 'forwards' });
         infoAnims.push(shrink);
         shrink.onfinish = function () { stopInfoAnims(); done(); };
