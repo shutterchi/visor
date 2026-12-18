@@ -135,6 +135,7 @@
     viaHistory = false;
     lb.classList.remove('is-open');
     lb.setAttribute('aria-hidden', 'true');
+    pointers.clear(); zoom = { s: 1, x: 0, y: 0 }; img.style.transform = '';
     unlockPage();
     if (opener) opener.focus({ preventScroll: true });
     if ('scrollRestoration' in history) setTimeout(function () { history.scrollRestoration = 'auto'; }, 100);
@@ -190,17 +191,112 @@
   lb.addEventListener('wheel', function (e) { if (!strip.contains(e.target)) e.preventDefault(); }, { passive: false });
   lb.addEventListener('touchmove', function (e) { if (!strip.contains(e.target)) e.preventDefault(); }, { passive: false });
 
-  // ---- Swipe on the big photo (touch) ----
-  var startX = null, startY = 0;
-  stage.addEventListener('touchstart', function (e) {
-    if (e.touches.length !== 1) { startX = null; return; }
-    startX = e.touches[0].clientX; startY = e.touches[0].clientY;
-  }, { passive: true });
-  stage.addEventListener('touchend', function (e) {
-    if (startX === null) return;
-    var dx = e.changedTouches[0].clientX - startX;
-    var dy = e.changedTouches[0].clientY - startY;
-    startX = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) show(index + (dx < 0 ? 1 : -1));
+  // ---- Touch on the big photo: pinch to zoom, drag to pan, double-tap, swipe ----
+  var zoom = { s: 1, x: 0, y: 0 };
+  var MAX_ZOOM = 4;
+  var pointers = new Map();
+  var gesture = null;      // 'pinch' | 'pan' | 'swipe'
+  var startDist = 0, startScale = 1, startMid = null, startPos = null, swipeStart = null;
+  var lastTap = 0;
+
+  function applyZoom(animate) {
+    img.style.transition = animate ? 'transform .25s var(--ease-out), opacity .2s ease' : 'opacity .2s ease';
+    img.style.transform = zoom.s === 1 ? '' : 'translate(' + zoom.x + 'px,' + zoom.y + 'px) scale(' + zoom.s + ')';
+    img.style.cursor = zoom.s > 1 ? 'grab' : '';
+  }
+  // Keep the zoomed photo covering its own frame: no dragging it off into the void
+  function clampPan() {
+    var w = img.offsetWidth, h = img.offsetHeight;
+    var maxX = Math.max(0, (w * zoom.s - w) / 2);
+    var maxY = Math.max(0, (h * zoom.s - h) / 2);
+    zoom.x = Math.min(maxX, Math.max(-maxX, zoom.x));
+    zoom.y = Math.min(maxY, Math.max(-maxY, zoom.y));
+  }
+  function resetZoom(animate) { zoom = { s: 1, x: 0, y: 0 }; applyZoom(animate); }
+  // A point on screen, measured from the middle of the photo
+  function fromCentre(px, py) {
+    var r = stage.getBoundingClientRect();
+    return { x: px - (r.left + r.width / 2), y: py - (r.top + r.height / 2) };
+  }
+  function zoomAt(newS, cx, cy) {
+    newS = Math.min(MAX_ZOOM, Math.max(1, newS));
+    // keep the point under the fingers in place while scaling
+    zoom.x = cx - (cx - zoom.x) * (newS / zoom.s);
+    zoom.y = cy - (cy - zoom.y) * (newS / zoom.s);
+    zoom.s = newS;
+    if (zoom.s === 1) { zoom.x = 0; zoom.y = 0; }
+    clampPan();
+  }
+
+  stage.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'touch') return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    stage.setPointerCapture(e.pointerId);
+    if (pointers.size === 2) {
+      var p = Array.from(pointers.values());
+      gesture = 'pinch';
+      startDist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      startScale = zoom.s;
+      startMid = fromCentre((p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2);
+      startPos = { x: zoom.x, y: zoom.y };
+    } else if (pointers.size === 1) {
+      gesture = zoom.s > 1 ? 'pan' : 'swipe';
+      swipeStart = { x: e.clientX, y: e.clientY, zx: zoom.x, zy: zoom.y };
+    }
   });
+
+  stage.addEventListener('pointermove', function (e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (gesture === 'pinch' && pointers.size === 2) {
+      var p = Array.from(pointers.values());
+      var dist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      var mid = fromCentre((p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2);
+      var newS = Math.min(MAX_ZOOM, Math.max(1, startScale * dist / startDist));
+      zoom.x = mid.x - (startMid.x - startPos.x) * (newS / startScale);
+      zoom.y = mid.y - (startMid.y - startPos.y) * (newS / startScale);
+      zoom.s = newS;
+      clampPan();
+      applyZoom(false);
+    } else if (gesture === 'pan' && pointers.size === 1) {
+      zoom.x = swipeStart.zx + (e.clientX - swipeStart.x);
+      zoom.y = swipeStart.zy + (e.clientY - swipeStart.y);
+      clampPan();
+      applyZoom(false);
+    }
+  });
+
+  function pointerEnd(e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (gesture === 'swipe' && pointers.size === 0 && swipeStart) {
+      var dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        show(index + (dx < 0 ? 1 : -1));
+      } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+        // double-tap toggles between fit and 2.5x at the tapped spot
+        var now = Date.now();
+        if (now - lastTap < 300) {
+          if (zoom.s > 1) resetZoom(true);
+          else { var c = fromCentre(e.clientX, e.clientY); zoomAt(2.5, c.x, c.y); applyZoom(true); }
+          lastTap = 0;
+        } else lastTap = now;
+      }
+    }
+    if (pointers.size === 0) {
+      if (zoom.s < 1.05) resetZoom(true);   // let go near full size: snap back
+      gesture = null;
+    } else if (pointers.size === 1 && gesture === 'pinch') {
+      // one finger lifted mid-pinch: carry on as a pan
+      var q = Array.from(pointers.values())[0];
+      gesture = zoom.s > 1 ? 'pan' : null;
+      swipeStart = { x: q.x, y: q.y, zx: zoom.x, zy: zoom.y };
+    }
+  }
+  stage.addEventListener('pointerup', pointerEnd);
+  stage.addEventListener('pointercancel', pointerEnd);
+
+  // Changing photo or closing always starts from the fitted view
+  var showPlain = show;
+  show = function (i) { resetZoom(false); showPlain(i); };
 })();
