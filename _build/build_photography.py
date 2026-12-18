@@ -66,8 +66,11 @@ def photo_list(sec):
                         'thumb': f'/assets/img/photography/{sec}/{f["n"]:02d}-t.webp',
                         'w': f['w'], 'h': f['h']} for f in items])
 
+ORDER = ['landscape', 'product', 'people', 'real-estate', 'night-sky', 'cityscape']
+
 sections = []
-for sec, d in layout.items():
+for sec in ORDER:
+    d = layout[sec]
     title, desc = TITLES[sec]
     desc_html = html.escape(desc).replace('\n', '<br>')
     sections.append(f'''
