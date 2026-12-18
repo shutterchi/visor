@@ -216,7 +216,7 @@
   function applyZoom(animate) {
     img.style.transition = animate ? 'transform .25s var(--ease-out), opacity .2s ease' : 'opacity .2s ease';
     img.style.transform = zoom.s === 1 ? '' : 'translate(' + zoom.x + 'px,' + zoom.y + 'px) scale(' + zoom.s + ')';
-    img.style.cursor = zoom.s > 1 ? 'grab' : 'zoom-in';
+    img.style.cursor = zoom.s > 1 ? (mouseDrag ? 'grabbing' : 'grab') : 'zoom-in';
     img.classList.toggle('is-zoomed', zoom.s > 1);
   }
   // Limits for dragging a zoomed photo, measured against the whole screen:
@@ -333,13 +333,13 @@
     e.preventDefault();
     mouseDrag = { x: e.clientX, y: e.clientY, zx: zoom.x, zy: zoom.y, moved: false };
     img.setPointerCapture(e.pointerId);
+    if (zoom.s > 1) img.style.cursor = 'grabbing';   // the hand closes as soon as you press
   });
   img.addEventListener('pointermove', function (e) {
     if (!mouseDrag || zoom.s <= 1) return;
     var dx = e.clientX - mouseDrag.x, dy = e.clientY - mouseDrag.y;
     if (!mouseDrag.moved && Math.hypot(dx, dy) < 4) return;
     mouseDrag.moved = true;
-    img.style.cursor = 'grabbing';
     zoom.x = mouseDrag.zx + dx; zoom.y = mouseDrag.zy + dy;
     clampPan(); applyZoom(false);
   });
