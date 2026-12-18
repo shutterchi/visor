@@ -80,6 +80,10 @@
   cursor: zoom-in;
 }
 .tile { transition: scale .3s var(--ease-out); }
+/* The reveal animation sets its own transition on the tiles; keep the hover easing in it too */
+.js .tile.reveal-item.is-in {
+  transition: opacity .6s var(--ease-out) .1s, transform .6s var(--ease-out) .1s, scale .3s var(--ease-out);
+}
 .tile img {
   width: 100%;
   height: 100%;
