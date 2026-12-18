@@ -15,7 +15,17 @@
       '<button class="lb__back" type="button"><svg aria-hidden="true"><use href="#i-back"/></svg>Back</button>' +
       '<span class="lb__count" aria-live="polite"></span>' +
     '</div>' +
-    '<div class="lb__stage"><img class="lb__img" alt=""></div>' +
+    '<div class="lb__stage"><img class="lb__img" alt="">' +
+      '<div class="lb__info">' +
+        '<button class="lb__info-btn" type="button" aria-label="Photo details" aria-expanded="false"><span aria-hidden="true">i</span></button>' +
+        '<div class="lb__info-panel" role="group" aria-label="Photo details" hidden>' +
+          '<p class="lb__caption"></p>' +
+          '<p class="lb__where"></p>' +
+          '<dl class="lb__settings"></dl>' +
+          '<button class="lb__info-close" type="button" aria-label="Hide photo details"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
     '<div class="lb__strip-wrap">' +
       '<button class="lb__scroll lb__scroll--prev" type="button" aria-label="Scroll thumbnails left"><svg aria-hidden="true"><use href="#i-chevron-left"/></svg></button>' +
       '<div class="lb__strip"></div>' +
@@ -30,6 +40,10 @@
   var backBtn = lb.querySelector('.lb__back');
   var prevScroll = lb.querySelector('.lb__scroll--prev');
   var nextScroll = lb.querySelector('.lb__scroll--next');
+  var info = lb.querySelector('.lb__info');
+  var infoBtn = lb.querySelector('.lb__info-btn');
+  var infoPanel = lb.querySelector('.lb__info-panel');
+  var infoClose = lb.querySelector('.lb__info-close');
 
   var photos = [], title = '', index = 0, isOpen = false, opener = null, savedY = 0, viaHistory = false;
 
@@ -67,9 +81,11 @@
       img.src = p.src;
       img.width = p.w; img.height = p.h;
       img.classList.remove('is-loading');
+      placeInfo();
     };
     next.src = p.src;
-    img.alt = title + ', photo ' + (index + 1) + ' of ' + photos.length;
+    img.alt = p.alt || (title + ', photo ' + (index + 1) + ' of ' + photos.length);
+    fillInfo(p);
     count.textContent = (index + 1) + ' / ' + photos.length;
     strip.querySelectorAll('.lb__thumb').forEach(function (t, ti) {
       t.setAttribute('aria-current', ti === index ? 'true' : 'false');
@@ -85,6 +101,45 @@
       if (q) (new Image()).src = q.src;
     });
   }
+
+  // ---- Photo details (the "i" button on the photo) ----
+  function fillInfo(p) {
+    lb.querySelector('.lb__caption').textContent = p.alt || '';
+    var where = lb.querySelector('.lb__where');
+    where.textContent = [p.place, p.date].filter(Boolean).join(' · ');
+    where.hidden = !where.textContent;
+    var dl = lb.querySelector('.lb__settings');
+    dl.innerHTML = '';
+    (p.settings || []).forEach(function (row) {
+      var d = document.createElement('div');
+      var dt = document.createElement('dt'); dt.textContent = row[0];
+      var dd = document.createElement('dd'); dd.textContent = row[1];
+      d.appendChild(dt); d.appendChild(dd); dl.appendChild(d);
+    });
+    info.hidden = !(p.alt || (p.settings && p.settings.length));
+  }
+  // Pin the details to the bottom-right corner of the photo as it is shown
+  function placeInfo() {
+    var s = stage.getBoundingClientRect(), r = img.getBoundingClientRect();
+    if (!r.width || img.classList.contains('is-zoomed')) return;
+    info.style.right = Math.round(s.right - r.right + 12) + 'px';
+    info.style.bottom = Math.round(s.bottom - r.bottom + 12) + 'px';
+    info.style.maxWidth = Math.max(160, Math.round(r.width - 24)) + 'px';
+    info.style.maxHeight = Math.max(120, Math.round(r.height - 24)) + 'px';
+  }
+  function setInfo(open) {
+    infoPanel.hidden = !open;
+    infoBtn.hidden = open;
+    infoBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    (open ? infoClose : infoBtn).focus({ preventScroll: true });
+  }
+  infoBtn.addEventListener('click', function (e) { e.stopPropagation(); setInfo(true); });
+  infoClose.addEventListener('click', function (e) { e.stopPropagation(); setInfo(false); });
+  // Taps on the details must not zoom, pan, swipe or close
+  ['pointerdown', 'pointermove', 'pointerup', 'click', 'dblclick'].forEach(function (t) {
+    info.addEventListener(t, function (e) { e.stopPropagation(); });
+  });
+  window.addEventListener('resize', function () { if (isOpen) placeInfo(); });
 
   function buildStrip() {
     strip.innerHTML = '';
@@ -124,7 +179,7 @@
     lb.setAttribute('aria-hidden', 'false');
     lb.setAttribute('aria-label', title + ' photos');
     show(i);
-    requestAnimationFrame(updateScrollButtons);
+    requestAnimationFrame(function () { updateScrollButtons(); placeInfo(); });
     backBtn.focus({ preventScroll: true });
   }
 
@@ -161,7 +216,7 @@
   // ---- Keyboard ----
   document.addEventListener('keydown', function (e) {
     if (!isOpen) return;
-    if (e.key === 'Escape') { e.preventDefault(); close(false); }
+    if (e.key === 'Escape') { e.preventDefault(); if (!infoPanel.hidden) setInfo(false); else close(false); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); show(index + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); show(index - 1); }
     else if (e.key === 'Tab') {
@@ -190,6 +245,7 @@
   // Wheel and touch anywhere else on the overlay do nothing to the page
   lb.addEventListener('wheel', function (e) {
     if (strip.contains(e.target)) return;
+    if (infoPanel.contains(e.target) && !e.ctrlKey) return;   // let long details scroll
     e.preventDefault();
     var unit = e.deltaMode === 1 ? 16 : 1;   // lines vs pixels
     if (e.ctrlKey) {
@@ -203,7 +259,7 @@
       clampPan(); applyZoom(false);
     }
   }, { passive: false });
-  lb.addEventListener('touchmove', function (e) { if (!strip.contains(e.target)) e.preventDefault(); }, { passive: false });
+  lb.addEventListener('touchmove', function (e) { if (!strip.contains(e.target) && !infoPanel.contains(e.target)) e.preventDefault(); }, { passive: false });
 
   // ---- Touch on the big photo: pinch to zoom, drag to pan, double-tap, swipe ----
   var zoom = { s: 1, x: 0, y: 0 };
@@ -218,6 +274,7 @@
     img.style.transform = zoom.s === 1 ? '' : 'translate(' + zoom.x + 'px,' + zoom.y + 'px) scale(' + zoom.s + ')';
     img.style.cursor = zoom.s > 1 ? (mouseDrag ? 'grabbing' : 'grab') : 'zoom-in';
     img.classList.toggle('is-zoomed', zoom.s > 1);
+    lb.classList.toggle('is-zoomed', zoom.s > 1);
   }
   // Limits for dragging a zoomed photo, measured against the whole screen:
   // a photo bigger than the screen always covers it edge to edge, a smaller one stays fully on screen.

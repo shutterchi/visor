@@ -9,6 +9,9 @@ import json, html, re, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 layout = json.load(open(os.path.join(ROOT, '_build/photography-layout.json')))
 files = json.load(open(os.path.join(ROOT, '_build/photography-files.json')))
+# Alt text, place, date and camera settings per photo (reviewed by Farzad)
+captions = json.load(open(os.path.join(ROOT, '_build/photography-captions.json')))
+def cap(sec, n): return captions[f'{sec}-{n:02d}']
 home = open(os.path.join(ROOT, 'index.html')).read()
 
 def between(start, end):
@@ -41,10 +44,10 @@ def tile(sec, hsh, w, h):
     f = files[sec][hsh]
     n = f['n']
     base = f'/assets/img/photography/{sec}/{n:02d}'
-    title = TITLES[sec][0]
+    alt = html.escape(cap(sec, n)['alt'])
     return (f'<button class="tile reveal-item" type="button" data-index="{n - 1}" '
-            f'style="aspect-ratio:{w}/{h}" aria-label="Open {html.escape(title)} photo {n} of 12">'
-            f'<img src="{base}-m.webp" alt="" loading="lazy" decoding="async"></button>')
+            f'style="aspect-ratio:{w}/{h}">'
+            f'<img src="{base}-m.webp" alt="{alt}" loading="lazy" decoding="async"></button>')
 
 def gallery(sec, cols, kind):
     out = [f'<div class="gallery gallery--{kind}">']
@@ -64,7 +67,7 @@ def photo_list(sec):
     items = sorted(files[sec].values(), key=lambda f: f['n'])
     return json.dumps([{'src': f'/assets/img/photography/{sec}/{f["n"]:02d}.webp',
                         'thumb': f'/assets/img/photography/{sec}/{f["n"]:02d}-t.webp',
-                        'w': f['w'], 'h': f['h']} for f in items])
+                        'w': f['w'], 'h': f['h'], **cap(sec, f['n'])} for f in items], ensure_ascii=False)
 
 ORDER = ['landscape', 'product', 'people', 'real-estate', 'night-sky', 'cityscape']
 
@@ -74,7 +77,7 @@ for sec in ORDER:
     title, desc = TITLES[sec]
     desc_html = html.escape(desc).replace('\n', '<br>')
     sections.append(f'''
-    <section class="photo-section" id="{sec}" aria-labelledby="{sec}-title" data-photos='{photo_list(sec)}' data-title="{html.escape(title)}">
+    <section class="photo-section" id="{sec}" aria-labelledby="{sec}-title" data-photos="{html.escape(photo_list(sec))}" data-title="{html.escape(title)}">
       <div class="photo-section__header reveal-title">
         <h2 id="{sec}-title">{html.escape(title)}</h2>
         <p>{desc_html}</p>
