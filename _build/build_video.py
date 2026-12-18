@@ -77,6 +77,9 @@ page = f'''<!doctype html>
 <link rel="icon" type="image/png" href="/assets/img/favicon.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://i.ytimg.com">
+<!-- Colour for the browser bar above the page: matches the top edge of this page's hero -->
+<meta name="theme-color" content="#c19f6d">
+<style>html {{ background: #c19f6d; }}</style>
 <link rel="stylesheet" href="/assets/css/site.css">
 <link rel="stylesheet" href="/assets/css/video.css">
 <script>document.documentElement.classList.add('js')</script>
@@ -88,8 +91,8 @@ page = f'''<!doctype html>
 {nav}
 
 <div class="page">
-  <header class="hero">
-    <img src="/assets/img/video/hero.webp" srcset="/assets/img/video/hero-1200.webp 1200w, /assets/img/video/hero.webp 1920w" sizes="(max-width: 640px) 1000px, 100vw" alt="Handwritten note on paper reading “I really wanna do something, I just don’t know what!”, with a sad face, a signature and a pen" fetchpriority="high">
+  <header class="hero hero--video">
+    <div class="hero__media"><img src="/assets/img/video/hero.webp" srcset="/assets/img/video/hero-1200.webp 1200w, /assets/img/video/hero.webp 1920w" sizes="(max-width: 640px) 1000px, 100vw" alt="Handwritten note on paper reading “I really wanna do something, I just don’t know what!”, with a sad face, a signature and a pen" fetchpriority="high"></div>
   </header>
 
   <div class="page-title">

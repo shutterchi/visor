@@ -99,6 +99,9 @@ page = f'''<!doctype html>
 <meta name="description" content="Photography by Farzad Shafai: landscape, real estate, people, night sky, product and cityscape.">
 <link rel="icon" type="image/png" href="/assets/img/favicon.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<!-- Colour for the browser bar above the page: matches the top edge of this page's hero -->
+<meta name="theme-color" content="#7b5824">
+<style>html {{ background: #7b5824; }}</style>
 <link rel="stylesheet" href="/assets/css/site.css">
 <link rel="stylesheet" href="/assets/css/photography.css">
 <script>document.documentElement.classList.add('js')</script>
@@ -110,8 +113,8 @@ page = f'''<!doctype html>
 {nav}
 
 <div class="page">
-  <header class="hero">
-    <img src="/assets/img/photography/hero.webp" srcset="/assets/img/photography/hero-1200.webp 1200w, /assets/img/photography/hero.webp 1920w" sizes="(max-width: 640px) 1000px, 100vw" alt="A woman with curly hair laughing in a doorway, toned in warm gold and deep blue" fetchpriority="high">
+  <header class="hero hero--photography">
+    <div class="hero__media"><img src="/assets/img/photography/hero.webp" srcset="/assets/img/photography/hero-1200.webp 1200w, /assets/img/photography/hero.webp 1920w" sizes="(max-width: 640px) 1000px, 100vw" alt="A woman with curly hair laughing in a doorway, toned in warm gold and deep blue" fetchpriority="high"></div>
   </header>
 
   <div class="page-title">
