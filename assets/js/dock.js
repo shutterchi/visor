@@ -12,7 +12,7 @@
   if (!avatar || !text) return;
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var NAV_BP = 740;                       // below this the header is the hamburger version (matches site.css)
+  var NAV_BP = 780;                       // below this the header is the hamburger version (matches site.css)
   var BLUE = [90, 118, 182];              // the blue-purple at the top of the avatar
   var clamp = function (v, a, b) { a = a === undefined ? 0 : a; b = b === undefined ? 1 : b; return Math.min(b, Math.max(a, v)); };
   var lerp = function (a, b, k) { return a + (b - a) * k; };
@@ -25,7 +25,7 @@
   svg.style.position = 'absolute';
   // Blur, then sharpen the edges: shapes that touch melt into one. White stays see-through like the header (50%),
   // the photo's colours stay solid.
-  svg.innerHTML = '<filter id="dock-goo" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/>' +
+  svg.innerHTML = '<filter id="dock-goo" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>' +
     '<feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/>' +
     '<feColorMatrix in="g" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 -2 2 1 -.5"/></filter>';
   document.body.appendChild(svg);
@@ -60,7 +60,8 @@
       textOff: tx.left - a.left,
       navTop: n.top, navH: nav.classList.contains('is-open') ? (M.navH || 60) : n.height,
       baseL: n.left, baseR: n.right,
-      nameRight: name.right, menuLeft: menu.left
+      nameRight: name.right, menuLeft: menu.left,
+      pad: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--title-pad')) || 64
     };
     M.navBottom = M.navTop + M.navH;
     M.S1 = M.avTop0 - M.navBottom;              // scroll at which the avatar's top would reach the header
@@ -105,12 +106,13 @@
     if (gap0 <= 30) setTarget(1); else if (gap0 > 45) setTarget(0);
 
     // Header: grows to the right only, done by the time they kiss
+    // Header: grows to the right only, just past the avatar's right edge, done by the time they kiss
     var R = M.baseR;
-    if (!compact) R = lerp(M.baseR, vw - 20, easeInOut(clamp(p / .9)));
+    if (!compact) R = lerp(M.baseR, Math.max(M.baseR, M.gL + A + 24), easeInOut(clamp(p / .9)));
 
     // Where the avatar and name end up inside the header
     var dA = mobile ? 36 : 40, s = dA / A, dW = M.gW * s;
-    var dockedRight = compact ? vw - 8 : vw - 20;
+    var dockedRight = compact ? vw - 8 : vw - M.pad + 16;   // the name ends where it ends on the page
     var dockL = compact ? (function () { var a = M.nameRight + 10, z = M.menuLeft - 6; return a + Math.max(0, (z - a - dW) / 2); })()
                         : dockedRight - 16 - dW;
     var dockT = navTop + (navH - dA) / 2;
@@ -145,12 +147,12 @@
     // ---- The melt ----
     var near60 = mobile ? 40 : 60;
     var pull = easeInOut(clamp((near60 - (yReal - navBottom)) / near60)) * (1 - m);
-    var near = p > .5;
-    var melting = near && t < 1 && (pull > 0 || t > 0);
-    goo.classList.toggle('is-on', near);
+    var near = pull > 0 || t > 0;                 // only the last ~60px before the kiss, and the drop-in itself
+    var melting = near && t < 1;
+    goo.classList.toggle('is-on', melting || (clock > 0 && clock < 1 && target === 1));
     var avX = x + off, avY = top + off, avS = A * sc;
     goo.style.height = (melting ? Math.min(window.innerHeight, avY + avS + 20) : navBottom + 70) + 'px';
-    var reach = reach0;
+    var reach = reach0 * easeInOut(clamp((near60 - (yReal - navBottom)) / near60 * 2));   // the header's bell eases down with the pull
     var merge = Math.sin(Math.PI * clamp(t * 1.25));
     var cx = avX + avS / 2;
     var show = near && t < 1 ? 1 : 0;
