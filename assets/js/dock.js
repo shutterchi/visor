@@ -224,7 +224,10 @@
     if (lastY !== null && dtS > 0 && dtS < 120) vUp = vUp * .5 + clamp((lastY - y) / dtS, 0, 6) * .5;
     else vUp = 0;
     lastY = y; lastT = now;
-    if (gap0 > 45) { if (target === 1) { outDur = DUR_OUT_BASE; title.style.setProperty('--dock-fade', '200ms'); } setTarget(0); }                        // well clear of the header: always on the page
+    // While the menu is open the photo stays where it is (it would fly out underneath the menu);
+    // closing the menu re-checks, so it still lets go if the page was scrolled up meanwhile.
+    if (nav.classList.contains('is-open')) {}
+    else if (gap0 > 45) { if (target === 1) { outDur = DUR_OUT_BASE; title.style.setProperty('--dock-fade', '200ms'); } setTarget(0); }                        // well clear of the header: always on the page
     else if (gap0 <= 30 && (down || edge < dockMid)) setTarget(1);   // (or the edge is already above the photo's place)
     else if (up && natTop - navBottom + vUp * LEAD_MS >= (mobile ? 38 : 44)) {   // photo's place (soon) clear of the header
       outDur = reduced ? DUR_OUT_BASE : clamp(DUR_OUT_BASE * Math.exp(-vUp * 1.8), 110, DUR_OUT_BASE);   // faster flick, quicker flight
