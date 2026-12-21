@@ -176,7 +176,7 @@
   // ---- The drop-in runs on its own clock once they kiss ----
   var lastY = null;
   var clock = 0, target = 0, last = 0, running = false, started = false;
-  var DUR_IN = reduced ? 300 : 1500, DUR_OUT = reduced ? 200 : 800, AVATAR_PART = .63;
+  var DUR_IN = reduced ? 300 : 1500, DUR_OUT = reduced ? 200 : 500, AVATAR_PART = .63;
   function setTarget(v) {
     if (v === target) return;
     target = v;
@@ -210,7 +210,7 @@
 
     // Has the kiss happened? Worked out from the scroll position alone.
     // Going down, they kiss when the photo nearly touches the header. Going back up, it lets go the moment the
-    // edge of the white page reaches the middle of the docked photo, and then rides down on that edge.
+    // edge of the white page reaches the middle of the docked photo, then flies back to its place on its own.
     var gap0 = gapAt(y);
     var edge = natTop + A / 2, dockMid = navTop + navH / 2;   // the photo's middle sits on the page's edge
     var down = lastY !== null && y > lastY, up = lastY !== null && y < lastY;
@@ -247,7 +247,7 @@
     }
     var x = lerp(M.gL, dockL, mX), top = lerp(yReal, dockT, mY);
     var off = (lerp(1, s, m) - sc) * A / 2;
-    if (leaving) top = lerp(edge, dockMid, mY) - A * sc / 2 - off;   // its middle rides on the page's edge
+    if (leaving) top = lerp(natTop, dockT, mY);   // flies back on its own to its place on the page (not held at the header)
 
     // Docking or docked: pinned to the screen, so scrolling can't nudge it
     title.classList.toggle('is-pinned', t > 0);
