@@ -1,6 +1,18 @@
 /* Graphic Design page. Builds on photography.css (sections, galleries, tiles, lightbox). */
 
-/* Fonts shown on the brand type cards (Open Sans: SIL OFL, see /assets/fonts/OFL-OpenSans.txt) */
+/* Fonts shown on the brand type cards (both SIL OFL: see /assets/fonts/OFL-OpenSans.txt and OFL-Sansation.txt) */
+@font-face {
+  font-family: "Sansation";
+  src: url("/assets/fonts/sansation-regular.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sansation";
+  src: url("/assets/fonts/sansation-bold.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
 @font-face {
   font-family: "Open Sans";
   src: url("/assets/fonts/opensans-var.woff") format("woff");

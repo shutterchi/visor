@@ -36,7 +36,7 @@ esc = html.escape
 GALLERIES = {
     'chaos-to-clarity': {
         'title': 'Chaos to Clarity Campaign',
-        'desc': 'For our go-to-market day, we lunched a campaign called "Chaos to Clarity".\nI designed several minimalistic banners and posters and a presentation for the campaign. I\'ll share a few examples.',
+        'desc': 'For our go-to-market day, we launched a campaign called "Chaos to Clarity".\nI designed several minimalistic banners and posters and a presentation for the campaign. I\'ll share a few examples.',
         'rows': [[(1, 428, 244.9), (2, 428, 244.9)], [(3, 536.1, 178.8), (4, 214.5, 178.8), (5, 89.4, 178.8)]],
         'alts': {
             1: 'reloTrack “From Chaos to Clarity” banner: a worker walks through a cluttered factory towards neatly stacked boxes',
