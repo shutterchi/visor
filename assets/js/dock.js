@@ -134,6 +134,9 @@
     return window.scrollY;
   }
 
+  // An element's top on the page, from the layout itself (unaffected by scrolling or the iPhone's bounce)
+  function pageTop(el) { var y = 0; while (el && el !== document.body) { y += el.offsetTop; el = el.offsetParent; } return y; }
+
   // ---- Measuring: once, and again on resize, never while scrolling ----
   var M = {};
   function measure() {
@@ -147,11 +150,13 @@
     M = {
       vw: vw, mobile: mobile, compact: compact,
       A: a.width,
-      avTop0: a.top + sy,                       // the avatar's top on the page
+      avTop0: pageTop(avatar),                  // the avatar's top on the page
       gL: a.left, gW: tx.right - a.left,        // avatar + name, as they sit on the page
       textOff: tx.left - a.left, textW: tx.width,
       fontSize: parseFloat(getComputedStyle(text).fontSize),
-      navTop: n.top, navH: nav.classList.contains('is-open') ? (M.navH || 60) : n.height,
+      // From the CSS, not from where the header sits on screen: on iPhone a fast flick back up can bounce the
+      // page (and Safari's toolbar resizes at that moment), which would measure the header a notch too low.
+      navTop: parseFloat(getComputedStyle(nav).top) || 20, navH: nav.classList.contains('is-open') ? (M.navH || 60) : nav.offsetHeight,
       baseL: n.left, baseR: n.right,
       nameRight: name.right, menuLeft: menu.left,
       pad: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--title-pad')) || 64
