@@ -127,6 +127,13 @@
     canvas.width = GL.w; canvas.height = GL.h;
   }
 
+  // The page's scroll position. While the lightbox is open the page is pinned in place (scrollY reads 0),
+  // so read where it really is from the pinned offset instead.
+  function scrollPos() {
+    if (document.documentElement.classList.contains('lb-locked')) return -parseFloat(document.body.style.top) || 0;
+    return window.scrollY;
+  }
+
   // ---- Measuring: once, and again on resize, never while scrolling ----
   var M = {};
   function measure() {
@@ -134,7 +141,7 @@
     title.classList.remove('is-pinned', 'is-docked', 'is-melting');
     title.style.transform = ''; text.style.transform = '';
     var a = avatar.getBoundingClientRect(), tx = text.getBoundingClientRect(), n = nav.getBoundingClientRect();
-    var sy = window.scrollY;
+    var sy = scrollPos();
     var name = nav.querySelector('.nav__name').getBoundingClientRect();
     var menu = nav.querySelector('.nav__menu-btn').getBoundingClientRect();
     M = {
@@ -190,7 +197,7 @@
   function update() {
     var vw = M.vw, mobile = M.mobile, compact = M.compact, A = M.A;
     var navTop = M.navTop, navH = M.navH, navBottom = M.navBottom, S1 = M.S1;
-    var y = window.scrollY;
+    var y = scrollPos();
     var p = clamp(y / Math.max(1, S1));           // rising towards the header
     var natTop = M.avTop0 - y;                     // where the avatar is on screen while it's part of the page
     var yReal = Math.max(navBottom, natTop);
