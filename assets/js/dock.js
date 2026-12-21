@@ -177,10 +177,10 @@
   var lastY = null;
   // How fast the page is being scrolled up (px per ms, smoothed). A faster flick lets the photo go sooner and
   // makes it fly back quicker, so it keeps up with the page.
-  var lastT = 0, vUp = 0, outDur = 500;
+  var lastT = 0, vUp = 0, outDur = 1500;
   var LEAD_MS = 90;          // how far ahead to look: at speed v it lets go when it'd be clear v*90ms from now
   var clock = 0, target = 0, last = 0, running = false, started = false;
-  var DUR_IN = reduced ? 300 : 1500, DUR_OUT_BASE = reduced ? 200 : 500, AVATAR_PART = .63;
+  var DUR_IN = reduced ? 300 : 1500, DUR_OUT_BASE = reduced ? 200 : 1500, AVATAR_PART = .63;
   function setTarget(v) {
     if (v === target) return;
     target = v;
@@ -226,7 +226,7 @@
     if (gap0 > 45) { if (target === 1) outDur = DUR_OUT_BASE; setTarget(0); }                        // well clear of the header: always on the page
     else if (gap0 <= 30 && (down || edge < dockMid)) setTarget(1);   // (or the edge is already above the photo's place)
     else if (up && natTop - navBottom + vUp * LEAD_MS >= (mobile ? 38 : 44)) {   // photo's place (soon) clear of the header
-      outDur = reduced ? DUR_OUT_BASE : clamp(DUR_OUT_BASE / (1 + vUp * .8), 160, DUR_OUT_BASE);   // faster flick, quicker flight
+      outDur = reduced ? DUR_OUT_BASE : clamp(DUR_OUT_BASE / (1 + vUp * 4.5), 110, DUR_OUT_BASE);   // faster flick, quicker flight
       setTarget(0);
     }
 
