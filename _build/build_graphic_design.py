@@ -314,7 +314,7 @@ page = f'''<!doctype html>
     <div class="hero__media"><img src="{IMG}/hero.webp" srcset="{IMG}/hero-1200.webp 1200w, {IMG}/hero.webp 2560w" sizes="(max-width: 640px) 1000px, 100vw" alt="__HEROALT__" fetchpriority="high"></div>
   </header>
 
-  <div class="page-title">
+  <div class="page-title page-title--dark">
     <img class="page-title__avatar" src="/assets/img/home/avatar.webp" alt="Portrait of Farzad Shafai" width="128" height="128">
     <h1 class="page-title__text">
       <span class="page-title__name">Farzad Shafai</span>
