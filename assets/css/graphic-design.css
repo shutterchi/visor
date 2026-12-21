@@ -20,12 +20,12 @@
   font-display: swap;
 }
 
-/* Hero: the photo box follows Figma (Desktop/Tablet 1280×840 and 800×840, Mobile 375×440), filled like Figma's "Fill" */
+/* Hero: the whole cropped artwork shows (no hidden strip under the page). Centred left to right; on wide screens it grows
+   upwards and only the top is cropped, so SHUTTERCHI at the bottom is never cut off. */
+/* The picture stops just above the avatar (half of it hangs over the hero), so the avatar never covers SHUTTERCHI. */
+.hero--design { background: #fff; }
 .hero--design .hero__media { width: 100%; }
-/* On wide screens the picture grows upwards only: the bottom stays put, so SHUTTERCHI is never cut off */
-.hero--design img { width: 100%; min-width: 0; object-fit: cover; object-position: 50% 100%; }
-@media (max-width: 1127px) { .hero--design img { height: 840px; } }
-@media (max-width: 640px) { .hero--design img { height: 440px; } }
+.hero--design img { width: 100%; min-width: 0; height: calc(var(--hero-h) - var(--avatar) / 2 - 16px); object-fit: cover; object-position: 50% 100%; }
 
 /* Section texts run the full width here (872 px in Figma) */
 .gd-section .photo-section__header p { max-width: none; }
