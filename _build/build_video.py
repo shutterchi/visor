@@ -112,6 +112,7 @@ page = f'''<!doctype html>
 </div>
 
 <script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/dock.js" defer></script>
 <script src="/assets/js/video.js" defer></script>
 </body>
 </html>

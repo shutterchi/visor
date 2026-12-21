@@ -100,7 +100,6 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   transition: background-color .2s ease;
 }
 .nav__btn:hover, .nav__btn:focus-visible { background: rgba(0, 0, 0, .18); }
-.nav__btn--round { border-radius: 999px; }
 .nav__btn svg { width: 24px; height: 24px; }
 
 .nav__tip {
@@ -122,12 +121,6 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
 }
 .nav__btn:hover .nav__tip,
 .nav__btn:focus-visible .nav__tip { opacity: 1; transform: translate(-50%, 0); }
-.nav__btn--round .nav__tip {
-  font-family: var(--font);
-  font-size: 12px;
-  line-height: 15px;
-  letter-spacing: -.24px;
-}
 
 .nav__top { display: contents; }
 .nav__menu-btn { display: none; }
@@ -510,11 +503,11 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   .stat span { font-size: 14px; line-height: 16px; }
 }
 
-/* ---------- Mobile ---------- */
+/* ---------- Compact header (hamburger) ----------
+   Below 740px the full header can't fit the docked avatar next to its buttons, so it switches earlier than the
+   rest of the mobile layout (640px). */
 
-@media (max-width: 640px) {
-  :root { --hero-h: 440px; --avatar: 64px; --title-pad: 16px; }
-
+@media (max-width: 739px) {
   .nav {
     top: 10px;
     left: 8px;
@@ -602,6 +595,13 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
     letter-spacing: -.24px;
   }
   .nav__row--round span { border-radius: 64px; }
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 640px) {
+  :root { --hero-h: 440px; --avatar: 64px; --title-pad: 16px; }
+
 
   .page-title { gap: 16px; }
   .page-title__avatar { border-radius: 22px; }
@@ -668,3 +668,33 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
 .back__btn:active { color: #f19a0e; }
 
 @media (max-width: 640px) { .back { padding: 0 16px; } }
+
+/* ---------- Avatar docking into the header (assets/js/dock.js) ----------
+   With the script running, the header's background is drawn behind it by two layers that can stretch and melt:
+   frosted glass, and the white shape that melts together with the avatar. */
+.has-dock .nav:not(.is-open) { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.dock-frost {
+  position: fixed; left: 0; top: 0; z-index: 48;
+  border-radius: 24px;
+  -webkit-backdrop-filter: blur(32px); backdrop-filter: blur(32px);
+  pointer-events: none;
+}
+.dock-goo { position: fixed; left: 0; right: 0; top: 0; z-index: 49; pointer-events: none; overflow: hidden; }
+.dock-goo.is-on { filter: url(#dock-goo) drop-shadow(0 8px 16px rgba(0, 0, 0, .2)); }
+.dock-goo > div { position: absolute; left: 0; top: 0; background: #fff; transform-origin: 0 0; }
+.dock-goo .dock-pill { border-radius: 24px; }
+.dock-goo:not(.is-on) .dock-pill { opacity: .5; box-shadow: 0 8px 16px rgba(0, 0, 0, .2); }
+.dock-goo .dock-bulge, .dock-goo .dock-drop, .dock-goo .dock-blob, .dock-goo .dock-cloud { opacity: 0; }
+.dock-goo .dock-bulge { border-radius: 50%; }
+.dock-goo .dock-drop { border-radius: 50% / 60% 60% 40% 40%; background: #5a76b6; }
+.dock-goo .dock-blob { background: #5a76b6; transform-origin: 50% 100%; }
+.dock-goo .dock-cloud { border-radius: 50%; background: #5a76b6; filter: blur(14px); }
+.dock-goo .dock-cloud--red { background: #a3314a; }      /* the red of the sweater */
+.dock-ghost-layer { position: fixed; inset: 0; z-index: 49; pointer-events: none; overflow: hidden; }
+.dock-ghost { position: absolute; left: 0; top: 0; object-fit: cover; opacity: 0; transform-origin: 50% 100%; }
+
+.page-title.is-melting .page-title__avatar { visibility: hidden; }
+.page-title.is-pinned { position: fixed; left: 0; top: 0; right: auto; z-index: 51; padding-right: 0; pointer-events: none; will-change: transform; }
+/* In the header, both lines take the header's grey */
+.page-title.is-docked .page-title__name { color: var(--black-6); }
+.page-title.is-docked .page-title__sub { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--black-6); }

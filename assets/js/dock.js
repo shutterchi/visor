@@ -1,0 +1,225 @@
+// Shutterchi — the avatar docking into the header
+// As the page title (avatar + name) rises towards the header, the header stretches to the right and reaches down.
+// The moment they kiss, the photo melts into the header on its own clock: the colours of the photo spill into the
+// header, the avatar flies in along a ◜ path, lands with a small bounce and stays there as the page's label.
+// Scrolling back up past the kiss pulls it cleanly back out onto the page.
+(function () {
+  var nav = document.querySelector('.nav');
+  var title = document.querySelector('.page-title');
+  if (!nav || !title || !window.requestAnimationFrame) return;
+  var avatar = title.querySelector('.page-title__avatar');
+  var text = title.querySelector('.page-title__text');
+  if (!avatar || !text) return;
+  var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var NAV_BP = 740;                       // below this the header is the hamburger version (matches site.css)
+  var BLUE = [90, 118, 182];              // the blue-purple at the top of the avatar
+  var clamp = function (v, a, b) { a = a === undefined ? 0 : a; b = b === undefined ? 1 : b; return Math.min(b, Math.max(a, v)); };
+  var lerp = function (a, b, k) { return a + (b - a) * k; };
+  var easeInOut = function (k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+
+  // ---- Layers: frosted glass and the melting shapes behind the header, a copy of the photo for the melt ----
+  var svgNS = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
+  svg.style.position = 'absolute';
+  // Blur, then sharpen the edges: shapes that touch melt into one. White stays see-through like the header (50%),
+  // the photo's colours stay solid.
+  svg.innerHTML = '<filter id="dock-goo" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/>' +
+    '<feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/>' +
+    '<feColorMatrix in="g" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 -2 2 1 -.5"/></filter>';
+  document.body.appendChild(svg);
+
+  var mk = function (cls, parent) { var d = document.createElement('div'); d.className = cls; (parent || document.body).appendChild(d); return d; };
+  var frost = mk('dock-frost');
+  var goo = mk('dock-goo');
+  var pill = mk('dock-pill', goo), cloud = mk('dock-cloud', goo), cloudRed = mk('dock-cloud dock-cloud--red', goo);
+  var bulge = mk('dock-bulge', goo), bulge2 = mk('dock-bulge', goo), blob = mk('dock-blob', goo);
+  var drops = [mk('dock-drop', goo), mk('dock-drop', goo), mk('dock-drop', goo)];
+  var ghostLayer = mk('dock-ghost-layer');
+  var ghost = document.createElement('img');
+  ghost.className = 'dock-ghost'; ghost.alt = ''; ghost.src = avatar.currentSrc || avatar.src;
+  ghostLayer.appendChild(ghost);
+  document.documentElement.classList.add('has-dock');
+
+  // ---- Measuring: once, and again on resize, never while scrolling ----
+  var M = {};
+  function measure() {
+    var vw = window.innerWidth, mobile = vw <= 640, compact = vw < NAV_BP;
+    title.classList.remove('is-pinned', 'is-docked', 'is-melting');
+    title.style.transform = '';
+    var a = avatar.getBoundingClientRect(), tx = text.getBoundingClientRect(), n = nav.getBoundingClientRect();
+    var sy = window.scrollY;
+    var name = nav.querySelector('.nav__name').getBoundingClientRect();
+    var menu = nav.querySelector('.nav__menu-btn').getBoundingClientRect();
+    M = {
+      vw: vw, mobile: mobile, compact: compact,
+      A: a.width,
+      avTop0: a.top + sy,                       // the avatar's top on the page
+      gL: a.left, gW: tx.right - a.left,        // avatar + name, as they sit on the page
+      textOff: tx.left - a.left,
+      navTop: n.top, navH: nav.classList.contains('is-open') ? (M.navH || 60) : n.height,
+      baseL: n.left, baseR: n.right,
+      nameRight: name.right, menuLeft: menu.left
+    };
+    M.navBottom = M.navTop + M.navH;
+    M.S1 = M.avTop0 - M.navBottom;              // scroll at which the avatar's top would reach the header
+    ghost.style.width = ghost.style.height = M.A + 'px';
+    blob.style.width = blob.style.height = M.A + 'px';
+    title.style.transformOrigin = '0 0';
+    // Arriving on a page that's already scrolled past the kiss: dock straight away, no show
+    if (!started) { started = true; if (sy > M.S1 - 30) { target = 1; clock = 1; } }
+    update();
+  }
+
+  // ---- The drop-in runs on its own clock once they kiss ----
+  var clock = 0, target = 0, last = 0, running = false, started = false;
+  var DUR_IN = reduced ? 300 : 1500, DUR_OUT = reduced ? 200 : 800, AVATAR_PART = .63;
+  function setTarget(v) {
+    if (v === target) return;
+    target = v;
+    if (v === 0) clock = Math.min(clock, AVATAR_PART * .65);   // leaving skips the bounce and the colour tail
+    if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); }
+  }
+  function tick(now) {
+    var dt = Math.min(50, now - last); last = now;
+    clock = target > clock ? Math.min(target, clock + dt / DUR_IN) : Math.max(target, clock - dt / DUR_OUT);
+    update();
+    if (clock !== target) requestAnimationFrame(tick); else running = false;
+  }
+
+  function update() {
+    var vw = M.vw, mobile = M.mobile, compact = M.compact, A = M.A;
+    var navTop = M.navTop, navH = M.navH, navBottom = M.navBottom, S1 = M.S1;
+    var y = window.scrollY;
+    var p = clamp(y / Math.max(1, S1));           // rising towards the header
+    var natTop = M.avTop0 - y;                     // where the avatar is on screen while it's part of the page
+    var yReal = Math.max(navBottom, natTop);
+
+    // Has the kiss happened? Worked out from the scroll position alone.
+    var reach0 = easeInOut(clamp((p - .55) / .45));
+    var head0 = navBottom + reach0 * (mobile ? 12 : 20);
+    var rest0 = yReal + A * .1 - head0;
+    var eager0 = easeInOut(clamp(((mobile ? 34 : 50) - rest0) / (mobile ? 34 : 50)));
+    var gap0 = yReal + A * .1 - eager0 * reach0 * (mobile ? 22 : 34) - head0;
+    if (gap0 <= 30) setTarget(1); else if (gap0 > 45) setTarget(0);
+
+    // Header: grows to the right only, done by the time they kiss
+    var R = M.baseR;
+    if (!compact) R = lerp(M.baseR, vw - 20, easeInOut(clamp(p / .9)));
+
+    // Where the avatar and name end up inside the header
+    var dA = mobile ? 36 : 40, s = dA / A, dW = M.gW * s;
+    var dockedRight = compact ? vw - 8 : vw - 20;
+    var dockL = compact ? (function () { var a = M.nameRight + 10, z = M.menuLeft - 6; return a + Math.max(0, (z - a - dW) / 2); })()
+                        : dockedRight - 16 - dW;
+    var dockT = navTop + (navH - dA) / 2;
+
+    // Travel and shrink (first 65%), then a bounce in place that starts with a shrink
+    var t = clamp(clock / AVATAR_PART);
+    var u1 = clamp(t / .65), m = easeInOut(u1);
+    var shrink = 1 - Math.cos(u1 * Math.PI / 2);
+    var u2 = clamp((t - .65) / .35);
+    var leaving = target === 0;
+    var bounce = !leaving && u2 > 0 && u2 < 1 ? -Math.sin(2 * Math.PI * u2) * Math.exp(-2 * u2) * .2 : 0;
+    var sc = lerp(1, s, shrink) * (1 + bounce);
+    var mY = 1 - Math.pow(1 - u1, 4), vX = clamp((u1 - .2) / .8), mX = vX * vX * (3 - 2 * vX);   // ◜ path
+    var x = lerp(M.gL, dockL, mX), top = lerp(yReal, dockT, mY);
+    var off = (lerp(1, s, m) - sc) * A / 2;
+
+    // Docking or docked: pinned to the screen, so scrolling can't nudge it
+    title.classList.toggle('is-pinned', t > 0);
+    title.style.transform = t > 0 ? 'translate(' + (x + off) + 'px,' + (top + off) + 'px) scale(' + sc + ')' : '';
+    title.classList.toggle('is-docked', t > .05);
+
+    // Header background (drawn here so it can stretch and melt); the open mobile menu draws its own
+    var open = nav.classList.contains('is-open');
+    var Rd = lerp(R, dockedRight, m);
+    frost.style.display = pill.style.display = open ? 'none' : '';
+    pill.style.transform = frost.style.transform = 'translate(' + M.baseL + 'px,' + navTop + 'px)';
+    pill.style.width = frost.style.width = (Rd - M.baseL) + 'px';
+    pill.style.height = frost.style.height = navH + 'px';
+
+    if (reduced) { goo.classList.remove('is-on'); title.classList.remove('is-melting'); ghost.style.opacity = 0; return; }
+
+    // ---- The melt ----
+    var near60 = mobile ? 40 : 60;
+    var pull = easeInOut(clamp((near60 - (yReal - navBottom)) / near60)) * (1 - m);
+    var near = p > .5;
+    var melting = near && t < 1 && (pull > 0 || t > 0);
+    goo.classList.toggle('is-on', near);
+    var avX = x + off, avY = top + off, avS = A * sc;
+    goo.style.height = (melting ? Math.min(window.innerHeight, avY + avS + 20) : navBottom + 70) + 'px';
+    var reach = reach0;
+    var merge = Math.sin(Math.PI * clamp(t * 1.25));
+    var cx = avX + avS / 2;
+    var show = near && t < 1 ? 1 : 0;
+    var settle = 1 - easeInOut(clamp((t - .6) / .4));
+    var k2 = lerp(1, s, m);
+
+    // Header side: a soft bell that hangs down once the header is over the avatar
+    var covered = Rd >= cx + A * .55;
+    var ready = easeInOut(clamp((Rd - (cx + A * .55)) / 40));
+    var tipExtra = ready * (reach * (mobile ? 12 : 20) + merge * (mobile ? 12 : 18)) * (1 - m);
+    var headerTip = navBottom + tipExtra;
+    // Avatar side: tucked inside the photo until the header's bell comes close, then it reaches up
+    var inset = avS * .1;
+    var restGap = avY + inset - headerTip;
+    var eager = easeInOut(clamp(((mobile ? 34 : 50) - restGap) / (mobile ? 34 : 50)));
+    var stretch = eager * (mobile ? 22 : 34) * (1 - m) + merge * 6;
+    var gap = avY + inset - stretch - headerTip;
+    var spread = clamp((30 - gap) / 55);
+
+    [[bulge, A * 1.1, .35], [bulge2, A * .55, 1]].forEach(function (b) {
+      var el = b[0], w = b[1], hgt = 30 + tipExtra * b[2];
+      el.style.width = w + 'px'; el.style.height = hgt + 'px';
+      el.style.transform = 'translate(' + (cx - w / 2) + 'px,' + (navBottom - 30) + 'px)';
+      el.style.opacity = show * settle * (covered ? 1 : 0);
+      var c = clamp(spread * 2.5);
+      el.style.background = 'rgb(' + lerp(255, BLUE[0], c) + ',' + lerp(255, BLUE[1], c) + ',' + lerp(255, BLUE[2], c) + ')';
+    });
+    [[.72, .3], [.46, .65], [.26, 1]].forEach(function (d, i) {
+      var w = A * d[0] * k2, h = w * .55, el = drops[i];
+      el.style.width = w + 'px'; el.style.height = h + 'px';
+      el.style.transform = 'translate(' + (cx - w / 2) + 'px,' + (avY + inset - stretch * d[1]) + 'px)';
+      el.style.opacity = melting ? settle : 0;
+    });
+
+    // Colour spill: blue from the point of contact, the sweater red seeping in below it, fading together
+    var cs = easeInOut(spread);
+    var grow = 1 - Math.pow(1 - clock, 2);
+    var cw = lerp(14, A * (.7 + 2.1 * grow), cs), ch = lerp(14, navH * .9, cs);
+    var cy = lerp(headerTip, navTop + navH * .55, cs);
+    var linger = 1 - easeInOut(clamp((clock - .45) / .55));
+    var spill = near && !leaving && spread > 0 && clock < 1;
+    cloud.style.width = cw + 'px'; cloud.style.height = ch + 'px';
+    cloud.style.transform = 'translate(' + (cx - cw / 2) + 'px,' + (cy - ch / 2) + 'px)';
+    cloud.style.opacity = spill ? .9 * Math.min(1, spread * 3) * linger : 0;
+    var rg = easeInOut(clamp((clock - .08) / .42));
+    var rw = cw * lerp(.2, .9, rg), rh = ch * lerp(.25, .5, rg);
+    cloudRed.style.width = rw + 'px'; cloudRed.style.height = rh + 'px';
+    cloudRed.style.transform = 'translate(' + (cx - rw / 2) + 'px,' + (navTop + navH - rh * .6) + 'px)';
+    cloudRed.style.opacity = spill ? Math.min(1, rg * 1.6) * linger : 0;
+
+    // The photo itself stretches towards the header (a copy, so the page's own photo can hide meanwhile)
+    title.classList.toggle('is-melting', melting);
+    var sxx = 1 - .1 * pull, syy = 1 + .16 * pull;
+    var radius = lerp(.375, .5, clamp(pull * 1.4)) * 100 + '%';
+    ghost.style.borderRadius = radius;
+    ghost.style.transform = 'translate(' + (cx - A / 2) + 'px,' + (avY + avS - A) + 'px) scale(' + sc * sxx + ',' + sc * syy + ')';
+    ghost.style.opacity = melting ? 1 : 0;
+    blob.style.borderRadius = radius;
+    blob.style.transform = 'translate(' + (cx - A / 2) + 'px,' + (avY + avS - A - 2) + 'px) scale(' + sc * sxx * .96 + ',' + sc * syy * .97 + ')';
+    blob.style.opacity = melting ? 1 : 0;
+  }
+
+  var queued = false;
+  window.addEventListener('scroll', function () {
+    if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; update(); }); }
+  }, { passive: true });
+  window.addEventListener('resize', measure);
+  if ('MutationObserver' in window) new MutationObserver(update).observe(nav, { attributes: true, attributeFilter: ['class'] });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  window.addEventListener('load', measure);
+  measure();
+})();
