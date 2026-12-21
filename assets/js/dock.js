@@ -174,7 +174,7 @@
   }
 
   // ---- The drop-in runs on its own clock once they kiss ----
-  var lastY = null, relOff = 0;   // relOff: how far the photo's middle is from the page's edge when it lets go
+  var lastY = null;
   var clock = 0, target = 0, last = 0, running = false, started = false;
   var DUR_IN = reduced ? 300 : 1500, DUR_OUT = reduced ? 200 : 500, AVATAR_PART = .63;
   function setTarget(v) {
@@ -210,14 +210,14 @@
 
     // Has the kiss happened? Worked out from the scroll position alone.
     // Going down, they kiss when the photo nearly touches the header. Going back up, it lets go the moment the
-    // edge of the white page reaches the middle of the docked photo, then flies back to its place on its own.
+    // photo's place on the page is just clear of the header (they no longer touch), then it flies back on its own.
     var gap0 = gapAt(y);
     var edge = natTop + A / 2, dockMid = navTop + navH / 2;   // the photo's middle sits on the page's edge
     var down = lastY !== null && y > lastY, up = lastY !== null && y < lastY;
     lastY = y;
     if (gap0 > 45) setTarget(0);                        // well clear of the header: always on the page
     else if (gap0 <= 30 && (down || edge < dockMid)) setTarget(1);   // (or the edge is already above the photo's place)
-    else if (up && edge >= dockMid) { if (target === 1) relOff = dockMid - edge; setTarget(0); }
+    else if (up && natTop - navBottom >= (mobile ? 38 : 44)) setTarget(0);   // photo's place is clear of the header: fly back
 
     // Header: grows to the right only, done by the time they kiss
     // Header: grows to the right only, just past the avatar's right edge, done by the time they kiss
@@ -247,9 +247,6 @@
     }
     var x = lerp(M.gL, dockL, mX), top = lerp(yReal, dockT, mY);
     var off = (lerp(1, s, m) - sc) * A / 2;
-    // Going back out, the photo's middle is held on the page's edge, so it can never fall behind a fast flick;
-    // its size and its slide back to the side still play on their own (fast) clock.
-    if (leaving) top = edge + relOff * mY - A * sc / 2 - off;
 
     // Docking or docked: pinned to the screen, so scrolling can't nudge it
     title.classList.toggle('is-pinned', t > 0);
