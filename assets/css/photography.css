@@ -327,6 +327,7 @@ html.lb-locked body { position: fixed; left: 0; right: 0; width: 100%; }
 }
 .lb__where:not([hidden]) + .lb__settings { margin-top: 0; }
 .lb__caption + .lb__where[hidden] + .lb__settings { margin-top: 8px; }
+.lb__settings[hidden] { display: none; }
 .lb__settings > div { display: contents; }
 .lb__settings dt { text-align: right; }
 .lb__settings dt::after { content: ' :'; }

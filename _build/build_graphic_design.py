@@ -169,14 +169,16 @@ def size(sec, n):
     with Image.open(os.path.join(ROOT, f'assets/img/graphic-design/{sec}/{n:02d}.webp')) as im:
         return im.size
 
-def tile(sec, n, w, h, alt):
-    return (f'<button class="tile reveal-item" type="button" data-index="{n - 1}" style="aspect-ratio:{w}/{h}">'
+def tile(sec, n, w, h, alt, alts=None):
+    # data-index is the picture's place in the section's lightbox list (sorted by number)
+    idx = sorted(alts).index(n) if alts else n - 1
+    return (f'<button class="tile reveal-item" type="button" data-index="{idx}" style="aspect-ratio:{w}/{h}">'
             f'<img src="{IMG}/{sec}/{n:02d}-m.webp" alt="{esc(alt)}" loading="lazy" decoding="async"></button>')
 
 def cols_gallery(sec, cols, kind, alts):
     out = [f'<div class="gallery gallery--{kind}" style="--cols:{len(cols)}">']
     for col in cols:
-        out.append('<div class="gallery__col">' + ''.join(tile(sec, n, w, h, alts[n]) for n, w, h in col) + '</div>')
+        out.append('<div class="gallery__col">' + ''.join(tile(sec, n, w, h, alts[n], alts) for n, w, h in col) + '</div>')
     return ''.join(out) + '</div>'
 
 def rows_gallery(sec, rows, alts):
@@ -184,7 +186,7 @@ def rows_gallery(sec, rows, alts):
     for row in rows:
         # Same height in a row: each box grows in proportion to its width in Figma
         out.append('<div class="gd-row">' + ''.join(
-            tile(sec, n, w, h, alts[n]).replace('style="', f'style="flex:{w} 1 0;')
+            tile(sec, n, w, h, alts[n], alts).replace('style="', f'style="flex:{w} 1 0;')
             for n, w, h in row) + '</div>')
     return ''.join(out) + '</div>'
 

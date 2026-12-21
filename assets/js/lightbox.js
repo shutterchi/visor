@@ -121,6 +121,7 @@
       var dd = document.createElement('dd'); dd.textContent = row[1];
       d.appendChild(dt); d.appendChild(dd); dl.appendChild(d);
     });
+    dl.hidden = !dl.children.length;
     info.hidden = !(p.alt || (p.settings && p.settings.length));
   }
   // Pin the details to the bottom-right corner of the photo as it is shown
