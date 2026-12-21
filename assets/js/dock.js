@@ -42,6 +42,92 @@
   ghostLayer.appendChild(ghost);
   document.documentElement.classList.add('has-dock');
 
+  // ---- The melt is drawn on the graphics chip (WebGL): the same blur-and-sharpen as the SVG filter, worked out per
+  // pixel, so Safari doesn't have to redraw a blurred filter in software on every frame. Falls back to the filter. ----
+  var GL = null, canvas = null, N = 9;
+  var SA = new Float32Array(N * 4), SB = new Float32Array(N * 4), SC = new Float32Array(N * 3);
+  (function () {
+    if (reduced) return;
+    canvas = document.createElement('canvas');
+    canvas.className = 'dock-canvas';
+    var g;
+    try { g = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false, alpha: true }); } catch (e) {}
+    if (!g) { canvas = null; return; }
+    var vs = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+    var fs = [
+      'precision highp float;',
+      'uniform float uH,uDpr,uClip;uniform vec4 uA[9];uniform vec4 uB[9];uniform vec3 uC[9];',
+      'float phi(float x){return 1./(1.+exp(-1.702*x));}',
+      'float shapeA(vec4 A,vec4 B,vec2 p){',
+      '  if(B.z<=0.)return 0.;',
+      '  vec2 q=abs(p-A.xy),h=max(A.zw,vec2(.5));float s=B.y,d;',
+      '  if(B.w<.5){float r=min(B.x,min(h.x,h.y));vec2 k=q-h+r;d=length(max(k,0.))+min(max(k.x,k.y),0.)-r;}',
+      '  else{vec2 u=q/h;float k=length(u);d=(k-1.)*k/max(length(u/h),1e-4);}',
+      '  vec2 e=B.w<.5?h:h*.886;',
+      '  float pk=(2.*phi(e.x/s)-1.)*(2.*phi(e.y/s)-1.);',
+      '  return B.z*pk*phi(-d/s);}',
+      'vec4 field(vec2 p){vec3 c=vec3(0.);float a=0.;',
+      '  for(int i=0;i<9;i++){float ai=shapeA(uA[i],uB[i],p);c=c*(1.-ai)+uC[i]*ai;a=a*(1.-ai)+ai;}',
+      '  return vec4(c,a);}',
+      'float goo(vec4 f,float lo,float k){vec3 c=f.rgb/max(f.a,1e-4);return clamp(clamp(k*f.a-lo,0.,1.)-2.*c.g+2.*c.b-.5,0.,1.);}',
+      'void main(){',
+      '  vec2 p=vec2(gl_FragCoord.x,uH-gl_FragCoord.y)/uDpr;',
+      '  if(p.y>uClip){gl_FragColor=vec4(0.);return;}',
+      '  vec4 f=field(p);float a=goo(f,10.,22.);',
+      '  vec4 fs=field(p-vec2(0.,8.));float sa=goo(fs,.2,1.6)*.2;',
+      '  vec3 c=f.rgb/max(f.a,1e-4);',
+      '  gl_FragColor=vec4(c*a,a+sa*(1.-a));}'
+    ].join('\n');
+    function sh(type, src) { var o = g.createShader(type); g.shaderSource(o, src); g.compileShader(o); return g.getShaderParameter(o, g.COMPILE_STATUS) ? o : null; }
+    var v = sh(g.VERTEX_SHADER, vs), f = sh(g.FRAGMENT_SHADER, fs);
+    if (!v || !f) { canvas = null; return; }
+    var pr = g.createProgram(); g.attachShader(pr, v); g.attachShader(pr, f); g.linkProgram(pr);
+    if (!g.getProgramParameter(pr, g.LINK_STATUS)) { canvas = null; return; }
+    g.useProgram(pr);
+    var buf = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, buf);
+    g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), g.STATIC_DRAW);
+    var loc = g.getAttribLocation(pr, 'a'); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+    GL = { g: g, H: g.getUniformLocation(pr, 'uH'), dpr: g.getUniformLocation(pr, 'uDpr'), clip: g.getUniformLocation(pr, 'uClip'),
+           A: g.getUniformLocation(pr, 'uA'), B: g.getUniformLocation(pr, 'uB'), C: g.getUniformLocation(pr, 'uC'), w: 0, h: 0, d: 1 };
+    goo.parentNode.insertBefore(canvas, goo.nextSibling);
+    goo.classList.add('is-gl');
+  })();
+  // One shape for the melt: a box (left, top, width, height), rounded (radius in px) or an ellipse, its blur, opacity, colour
+  function shape(i, el, x, y, w, h, r, ell, sigma, op, rgb) {
+    if (GL) {
+      SA[i * 4] = x + w / 2; SA[i * 4 + 1] = y + h / 2; SA[i * 4 + 2] = w / 2; SA[i * 4 + 3] = h / 2;
+      SB[i * 4] = r; SB[i * 4 + 1] = sigma; SB[i * 4 + 2] = op; SB[i * 4 + 3] = ell ? 1 : 0;
+      SC[i * 3] = rgb[0] / 255; SC[i * 3 + 1] = rgb[1] / 255; SC[i * 3 + 2] = rgb[2] / 255;
+      return;
+    }
+    if (!el) return;
+    el.style.width = w + 'px'; el.style.height = h + 'px';
+    el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    el.style.opacity = op;
+    if (el === blob) el.style.borderRadius = r / Math.min(w, h) * 100 + '%';
+    if (el.className === 'dock-bulge') el.style.background = 'rgb(' + rgb.join(',') + ')';
+  }
+  var glOn = false;
+  function glDraw(on, clipH) {
+    if (!GL) return;
+    if (on !== glOn) { glOn = on; canvas.style.visibility = on ? 'visible' : 'hidden'; goo.classList.toggle('is-hidden', on); }
+    if (!on) return;
+    var g = GL.g;
+    g.viewport(0, 0, GL.w, GL.h);
+    g.uniform1f(GL.H, GL.h); g.uniform1f(GL.dpr, GL.d); g.uniform1f(GL.clip, clipH);
+    g.uniform4fv(GL.A, SA); g.uniform4fv(GL.B, SB); g.uniform3fv(GL.C, SC);
+    g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
+    g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+  }
+  function glSize() {
+    if (!GL) return;
+    var d = Math.min(2, window.devicePixelRatio || 1);
+    var cw = M.vw, ch = Math.min(window.innerHeight, Math.ceil(M.navBottom + 90 + M.A * 1.3));
+    canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
+    GL.w = Math.round(cw * d); GL.h = Math.round(ch * d); GL.d = d;
+    canvas.width = GL.w; canvas.height = GL.h;
+  }
+
   // ---- Measuring: once, and again on resize, never while scrolling ----
   var M = {};
   function measure() {
@@ -69,8 +155,8 @@
     M.kissY = M.S1;                              // scroll at which they kiss (found below)
     for (var yy = 0; yy <= M.S1; yy += 2) { if (gapAt(yy) <= 30) { M.kissY = Math.max(1, yy); break; } }
     ghost.style.width = ghost.style.height = M.A + 'px';
-    blob.style.width = blob.style.height = M.A + 'px';
     title.style.transformOrigin = '0 0';
+    glSize();
     // Arriving on a page that's already scrolled past the kiss: dock straight away, no show
     if (!started) { started = true; if (sy > M.S1 - 30) { target = 1; clock = 1; } }
     update();
@@ -185,47 +271,40 @@
     var gap = avY + inset - stretch - headerTip;
     var spread = clamp((30 - gap) / 55);
 
-    [[bulge, A * 1.1, .35], [bulge2, A * .55, 1]].forEach(function (b) {
-      var el = b[0], w = b[1], hgt = 30 + tipExtra * b[2];
-      el.style.width = w + 'px'; el.style.height = hgt + 'px';
-      el.style.transform = 'translate(' + (cx - w / 2) + 'px,' + (navBottom - 30) + 'px)';
-      el.style.opacity = show * settle * (covered ? 1 : 0);
-      var c = clamp(spread * 2.5);
-      el.style.background = 'rgb(' + lerp(255, BLUE[0], c) + ',' + lerp(255, BLUE[1], c) + ',' + lerp(255, BLUE[2], c) + ')';
-    });
-    [[.72, .3], [.46, .65], [.26, 1]].forEach(function (d, i) {
-      var w = A * d[0] * k2, h = w * .55, el = drops[i];
-      el.style.width = w + 'px'; el.style.height = h + 'px';
-      el.style.transform = 'translate(' + (cx - w / 2) + 'px,' + (avY + inset - stretch * d[1]) + 'px)';
-      el.style.opacity = melting ? settle : 0;
-    });
-
-    // Colour spill: blue from the point of contact, the sweater red seeping in below it, fading together
+    var WHITE = [255, 255, 255], RED = [163, 49, 74], S9 = 9, S_CLOUD = Math.sqrt(9 * 9 + 14 * 14);
+    shape(0, null, M.baseL, navTop, Rd - M.baseL, navH, 24, false, S9, open ? 0 : 1, WHITE);   // the header itself
     var cs = easeInOut(spread);
     var grow = 1 - Math.pow(1 - clock, 2);
     var cw = lerp(14, A * (.7 + 2.1 * grow), cs), ch = lerp(14, navH * .9, cs);
     var cy = lerp(headerTip, navTop + navH * .55, cs);
     var linger = 1 - easeInOut(clamp((clock - .45) / .55));
     var spill = near && !leaving && spread > 0 && clock < 1;
-    cloud.style.width = cw + 'px'; cloud.style.height = ch + 'px';
-    cloud.style.transform = 'translate(' + (cx - cw / 2) + 'px,' + (cy - ch / 2) + 'px)';
-    cloud.style.opacity = spill ? .9 * Math.min(1, spread * 3) * linger : 0;
+    // Colour spill: blue from the point of contact, the sweater red seeping in below it, fading together
+    shape(1, cloud, cx - cw / 2, cy - ch / 2, cw, ch, 0, true, S_CLOUD, spill ? .9 * Math.min(1, spread * 3) * linger : 0, BLUE);
     var rg = easeInOut(clamp((clock - .08) / .42));
     var rw = cw * lerp(.2, .9, rg), rh = ch * lerp(.25, .5, rg);
-    cloudRed.style.width = rw + 'px'; cloudRed.style.height = rh + 'px';
-    cloudRed.style.transform = 'translate(' + (cx - rw / 2) + 'px,' + (navTop + navH - rh * .6) + 'px)';
-    cloudRed.style.opacity = spill ? Math.min(1, rg * 1.6) * linger : 0;
+    shape(2, cloudRed, cx - rw / 2, navTop + navH - rh * .6, rw, rh, 0, true, S_CLOUD, spill ? Math.min(1, rg * 1.6) * linger : 0, RED);
+    var bc = clamp(spread * 2.5), bcol = [lerp(255, BLUE[0], bc), lerp(255, BLUE[1], bc), lerp(255, BLUE[2], bc)];
+    [[bulge, A * 1.1, .35], [bulge2, A * .55, 1]].forEach(function (b, i) {
+      var w = b[1], hgt = 30 + tipExtra * b[2];
+      shape(3 + i, b[0], cx - w / 2, navBottom - 30, w, hgt, 0, true, S9, show * settle * (covered ? 1 : 0), bcol);
+    });
+    var sxx = 1 - .1 * pull, syy = 1 + .16 * pull;
+    var radius = lerp(.375, .5, clamp(pull * 1.4));
+    var bw = A * sc * sxx * .96, bh = A * sc * syy * .97;
+    shape(5, blob, cx - bw / 2, avY + avS - 2 - bh, bw, bh, radius * Math.min(bw, bh), false, S9, melting ? 1 : 0, BLUE);
+    [[.72, .3], [.46, .65], [.26, 1]].forEach(function (d, i) {
+      var w = A * d[0] * k2, h = w * .55;
+      shape(6 + i, drops[i], cx - w / 2, avY + inset - stretch * d[1], w, h, 0, true, S9, melting ? settle : 0, BLUE);
+    });
+    var gooOn = melting || (clock > 0 && clock < 1 && target === 1);
+    glDraw(gooOn, melting ? Math.min(window.innerHeight, avY + avS + 20) : navBottom + 70);
 
     // The photo itself stretches towards the header (a copy, so the page's own photo can hide meanwhile)
     title.classList.toggle('is-melting', melting);
-    var sxx = 1 - .1 * pull, syy = 1 + .16 * pull;
-    var radius = lerp(.375, .5, clamp(pull * 1.4)) * 100 + '%';
-    ghost.style.borderRadius = radius;
+    ghost.style.borderRadius = radius * 100 + '%';
     ghost.style.transform = 'translate(' + (cx - A / 2) + 'px,' + (avY + avS - A) + 'px) scale(' + sc * sxx + ',' + sc * syy + ')';
     ghost.style.opacity = melting ? 1 : 0;
-    blob.style.borderRadius = radius;
-    blob.style.transform = 'translate(' + (cx - A / 2) + 'px,' + (avY + avS - A - 2) + 'px) scale(' + sc * sxx * .96 + ',' + sc * syy * .97 + ')';
-    blob.style.opacity = melting ? 1 : 0;
   }
 
   var queued = false;

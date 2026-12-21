@@ -690,6 +690,9 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
 .dock-goo .dock-blob { background: #5a76b6; transform-origin: 50% 100%; }
 .dock-goo .dock-cloud { border-radius: 50%; background: #5a76b6; filter: blur(14px); }
 .dock-goo .dock-cloud--red { background: #a3314a; }      /* the red of the sweater */
+.dock-canvas { position: fixed; left: 0; top: 0; z-index: 49; pointer-events: none; visibility: hidden; }
+.dock-goo.is-gl.is-on { filter: none; }          /* drawn on the canvas instead */
+.dock-goo.is-hidden { visibility: hidden; }
 .dock-ghost-layer { position: fixed; inset: 0; z-index: 49; pointer-events: none; overflow: hidden; }
 .dock-ghost { position: absolute; left: 0; top: 0; object-fit: cover; opacity: 0; transform-origin: 50% 100%; }
 
