@@ -688,13 +688,14 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
 .dock-goo .dock-bulge { border-radius: 50%; }
 .dock-goo .dock-drop { border-radius: 50% / 60% 60% 40% 40%; background: #5a76b6; }
 .dock-goo .dock-blob { background: #5a76b6; transform-origin: 50% 100%; }
-.dock-goo .dock-cloud { background: radial-gradient(closest-side, #5a76b6, rgba(90, 118, 182, 0)); }   /* soft edges without a second blur */
-.dock-goo .dock-cloud--red { background: radial-gradient(closest-side, #a3314a, rgba(163, 49, 74, 0)); }      /* the red of the sweater */
+.dock-goo .dock-cloud { border-radius: 50%; background: #5a76b6; filter: blur(14px); }
+.dock-goo .dock-cloud--red { background: #a3314a; }      /* the red of the sweater */
 .dock-ghost-layer { position: fixed; inset: 0; z-index: 49; pointer-events: none; overflow: hidden; }
 .dock-ghost { position: absolute; left: 0; top: 0; object-fit: cover; opacity: 0; transform-origin: 50% 100%; }
 
 .page-title.is-melting .page-title__avatar { visibility: hidden; }
 .page-title.is-pinned { position: fixed; left: 0; top: 0; right: auto; z-index: 51; padding-right: 0; pointer-events: none; will-change: transform; }
 /* In the header, both lines take the header's grey */
+.page-title.is-docked .page-title__text { font-weight: 400; }
 .page-title.is-docked .page-title__name { color: var(--black-6); }
 .page-title.is-docked .page-title__sub { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--black-6); }

@@ -25,7 +25,7 @@
   svg.style.position = 'absolute';
   // Blur, then sharpen the edges: shapes that touch melt into one. White stays see-through like the header (50%),
   // the photo's colours stay solid.
-  svg.innerHTML = '<filter id="dock-goo" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>' +
+  svg.innerHTML = '<filter id="dock-goo" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/>' +
     '<feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/>' +
     '<feColorMatrix in="g" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 -2 2 1 -.5"/></filter>';
   document.body.appendChild(svg);
@@ -47,7 +47,7 @@
   function measure() {
     var vw = window.innerWidth, mobile = vw <= 640, compact = vw < NAV_BP;
     title.classList.remove('is-pinned', 'is-docked', 'is-melting');
-    title.style.transform = '';
+    title.style.transform = ''; text.style.transform = '';
     var a = avatar.getBoundingClientRect(), tx = text.getBoundingClientRect(), n = nav.getBoundingClientRect();
     var sy = window.scrollY;
     var name = nav.querySelector('.nav__name').getBoundingClientRect();
@@ -57,7 +57,8 @@
       A: a.width,
       avTop0: a.top + sy,                       // the avatar's top on the page
       gL: a.left, gW: tx.right - a.left,        // avatar + name, as they sit on the page
-      textOff: tx.left - a.left,
+      textOff: tx.left - a.left, textW: tx.width,
+      fontSize: parseFloat(getComputedStyle(text).fontSize),
       navTop: n.top, navH: nav.classList.contains('is-open') ? (M.navH || 60) : n.height,
       baseL: n.left, baseR: n.right,
       nameRight: name.right, menuLeft: menu.left,
@@ -65,6 +66,8 @@
     };
     M.navBottom = M.navTop + M.navH;
     M.S1 = M.avTop0 - M.navBottom;              // scroll at which the avatar's top would reach the header
+    M.kissY = M.S1;                              // scroll at which they kiss (found below)
+    for (var yy = 0; yy <= M.S1; yy += 2) { if (gapAt(yy) <= 30) { M.kissY = Math.max(1, yy); break; } }
     ghost.style.width = ghost.style.height = M.A + 'px';
     blob.style.width = blob.style.height = M.A + 'px';
     title.style.transformOrigin = '0 0';
@@ -89,6 +92,16 @@
     if (clock !== target) requestAnimationFrame(tick); else running = false;
   }
 
+  function gapAt(y) {
+    var A = M.A, mobile = M.mobile, navBottom = M.navBottom;
+    var p = clamp(y / Math.max(1, M.S1)), yR = Math.max(navBottom, M.avTop0 - y);
+    var reach0 = easeInOut(clamp((p - .55) / .45));
+    var head0 = navBottom + reach0 * (mobile ? 12 : 20);
+    var rest0 = yR + A * .1 - head0;
+    var eager0 = easeInOut(clamp(((mobile ? 34 : 50) - rest0) / (mobile ? 34 : 50)));
+    return yR + A * .1 - eager0 * reach0 * (mobile ? 22 : 34) - head0;
+  }
+
   function update() {
     var vw = M.vw, mobile = M.mobile, compact = M.compact, A = M.A;
     var navTop = M.navTop, navH = M.navH, navBottom = M.navBottom, S1 = M.S1;
@@ -98,20 +111,18 @@
     var yReal = Math.max(navBottom, natTop);
 
     // Has the kiss happened? Worked out from the scroll position alone.
-    var reach0 = easeInOut(clamp((p - .55) / .45));
-    var head0 = navBottom + reach0 * (mobile ? 12 : 20);
-    var rest0 = yReal + A * .1 - head0;
-    var eager0 = easeInOut(clamp(((mobile ? 34 : 50) - rest0) / (mobile ? 34 : 50)));
-    var gap0 = yReal + A * .1 - eager0 * reach0 * (mobile ? 22 : 34) - head0;
+    var gap0 = gapAt(y);
     if (gap0 <= 30) setTarget(1); else if (gap0 > 45) setTarget(0);
 
     // Header: grows to the right only, done by the time they kiss
     // Header: grows to the right only, just past the avatar's right edge, done by the time they kiss
     var R = M.baseR;
-    if (!compact) R = lerp(M.baseR, Math.max(M.baseR, M.gL + A + 24), easeInOut(clamp(p / .9)));
+    if (!compact) R = lerp(M.baseR, Math.max(M.baseR, M.gL + A + 24), clamp(y / M.kissY));   // steady, arrives at the kiss
 
     // Where the avatar and name end up inside the header
-    var dA = mobile ? 36 : 40, s = dA / A, dW = M.gW * s;
+    var dA = mobile ? 36 : 40, s = dA / A;
+    var ts = (mobile ? 11 : 14) / M.fontSize;      // the name ends up 14px (11px on phones), bigger than a plain shrink
+    var dW = (A + 16) * s + M.textW * ts;
     var dockedRight = compact ? vw - 8 : vw - M.pad + 16;   // the name ends where it ends on the page
     var dockL = compact ? (function () { var a = M.nameRight + 10, z = M.menuLeft - 6; return a + Math.max(0, (z - a - dW) / 2); })()
                         : dockedRight - 16 - dW;
@@ -133,6 +144,8 @@
     title.classList.toggle('is-pinned', t > 0);
     title.style.transform = t > 0 ? 'translate(' + (x + off) + 'px,' + (top + off) + 'px) scale(' + sc + ')' : '';
     title.classList.toggle('is-docked', t > .05);
+    text.style.transformOrigin = '0 50%';
+    text.style.transform = t > 0 ? 'scale(' + lerp(1, ts / s, m) + ')' : '';
 
     // Header background (drawn here so it can stretch and melt); the open mobile menu draws its own
     var open = nav.classList.contains('is-open');
@@ -152,7 +165,7 @@
     goo.classList.toggle('is-on', melting || (clock > 0 && clock < 1 && target === 1));
     var avX = x + off, avY = top + off, avS = A * sc;
     goo.style.height = (melting ? Math.min(window.innerHeight, avY + avS + 20) : navBottom + 70) + 'px';
-    var reach = reach0 * easeInOut(clamp((near60 - (yReal - navBottom)) / near60 * 2));   // the header's bell eases down with the pull
+    var reach = easeInOut(clamp((p - .55) / .45)) * easeInOut(clamp((near60 - (yReal - navBottom)) / near60 * 2));   // the header's bell eases down with the pull
     var merge = Math.sin(Math.PI * clamp(t * 1.25));
     var cx = avX + avS / 2;
     var show = near && t < 1 ? 1 : 0;
