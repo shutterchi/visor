@@ -1,0 +1,95 @@
+/* Graphic Design page. Builds on photography.css (sections, galleries, tiles, lightbox). */
+
+/* Fonts shown on the brand type cards (Open Sans: SIL OFL, see /assets/fonts/OFL-OpenSans.txt) */
+@font-face {
+  font-family: "Open Sans";
+  src: url("/assets/fonts/opensans-var.woff") format("woff");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Hero: the photo box follows Figma (Desktop/Tablet 1280×840 and 800×840, Mobile 375×440), filled like Figma's "Fill" */
+.hero--design .hero__media { width: 100%; }
+.hero--design img { width: 100%; min-width: 0; object-fit: cover; object-position: 50% 50%; }
+@media (max-width: 1127px) { .hero--design img { height: 840px; } }
+@media (max-width: 640px) { .hero--design img { height: 440px; } }
+
+/* Section texts run the full width here (872 px in Figma) */
+.gd-section .photo-section__header p { max-width: none; }
+.gd-section { max-width: 1000px; margin: 0 auto; }
+
+/* Columns: the number of columns comes from the Figma variant */
+.gd-section .gallery--desktop, .gd-section .gallery--mobile { grid-template-columns: repeat(var(--cols), 1fr); }
+
+/* Rows of pictures that share one height */
+.gd-rows { display: flex; flex-direction: column; gap: 16px; }
+.gd-row { display: flex; gap: 16px; align-items: flex-start; }
+.gd-row .tile { min-width: 0; }
+
+/* Brand identity sections (new roots, reloTrack) */
+.gd-sub { display: flex; flex-direction: column; gap: 16px; }
+.gd-sub h3 { font-size: 24px; font-weight: 500; line-height: 1.64; letter-spacing: -.4px; }
+.gd-sub > p { font-size: 16px; line-height: 24px; color: #000; }
+
+.gd-logos { display: flex; gap: 16px; }
+.gd-logo { flex: 1 1 0; min-width: 0; aspect-ratio: 1; border-radius: 8px; object-fit: cover; }
+
+.rt-logos { display: flex; gap: 16px; }
+.rt-logos__col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.rt-logo { display: block; border-radius: 8px; object-fit: cover; }
+.rt-logo--wide { width: 100%; aspect-ratio: 428 / 154.3; }
+/* The two small logos keep their Figma positions inside their 428 × 164.9 frame ("Scale" constraints) */
+.rt-logos__pair { position: relative; aspect-ratio: 428 / 164.9; }
+.rt-logo--compact { position: absolute; left: 0; top: 0; width: 55.233%; height: 100%; }
+.rt-logo--mark { position: absolute; left: 57.994%; top: .943%; width: 42.006%; height: 98.115%; }
+
+.swatches { display: flex; gap: 16px; }
+.swatch {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 80px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  line-height: normal;
+}
+.swatch__name { font-weight: 500; }
+.swatch--narrow { flex: 0 0 28px; padding: 0; }
+
+.type-cards { display: flex; gap: 16px; }
+.type-card {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: #ebebeb;
+  color: #1f1e23;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: normal;
+}
+.type-card__aa { font-size: 56px; }
+.type-card__name { font-size: 22px; font-weight: 700; }
+.type-card__use { font-size: 16px; }
+.type-card__note { font-size: 12px; color: #808080; }
+
+.gd-more { display: flex; justify-content: center; }
+
+@media (max-width: 640px) {
+  .gd-section { gap: 64px; }
+  .gd-section .photo-section__header { gap: 24px; }
+  .gd-rows, .gd-row, .gd-logos, .rt-logos, .rt-logos__col, .swatches, .type-cards { gap: 8px; }
+  .swatch { padding: 8px 6px; font-size: 10px; }
+  .swatch--narrow { flex-basis: 16px; padding: 0; }
+  .type-card { padding: 12px; border-radius: 12px; gap: 2px; }
+  .type-card__aa { font-size: 32px; }
+  .type-card__name { font-size: 14px; }
+  .type-card__use { font-size: 11px; }
+  .type-card__note { font-size: 9px; }
+}
+
