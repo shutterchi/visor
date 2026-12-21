@@ -701,4 +701,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
 /* In the header, both lines take the header's grey */
 .page-title.is-docked .page-title__text { font-weight: 400; }
 .page-title.is-docked .page-title__name { color: var(--black-6); font-weight: 600; }
-.page-title.is-docked .page-title__sub { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--black-6); }
+.page-title.is-docked .page-title__sub { color: var(--black-6); }   /* grey covers the gradient, so the two can fade */
+.has-dock .page-title__name, .has-dock .page-title__sub, .has-dock .page-title__text {
+  transition: color var(--dock-fade, 200ms) linear, font-weight var(--dock-fade, 200ms) linear;
+}

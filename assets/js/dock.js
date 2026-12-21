@@ -185,6 +185,7 @@
     if (v === target) return;
     target = v;
     document.documentElement.setAttribute('data-dock', v ? 'in' : 'out');   // handy for testing
+    if (v === 1) title.style.setProperty('--dock-fade', '250ms');
     if (v === 0) clock = Math.min(clock, AVATAR_PART * .65);   // leaving skips the bounce and the colour tail
     if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); }
   }
@@ -223,10 +224,11 @@
     if (lastY !== null && dtS > 0 && dtS < 120) vUp = vUp * .5 + clamp((lastY - y) / dtS, 0, 6) * .5;
     else vUp = 0;
     lastY = y; lastT = now;
-    if (gap0 > 45) { if (target === 1) outDur = DUR_OUT_BASE; setTarget(0); }                        // well clear of the header: always on the page
+    if (gap0 > 45) { if (target === 1) { outDur = DUR_OUT_BASE; title.style.setProperty('--dock-fade', '200ms'); } setTarget(0); }                        // well clear of the header: always on the page
     else if (gap0 <= 30 && (down || edge < dockMid)) setTarget(1);   // (or the edge is already above the photo's place)
     else if (up && natTop - navBottom + vUp * LEAD_MS >= (mobile ? 38 : 44)) {   // photo's place (soon) clear of the header
       outDur = reduced ? DUR_OUT_BASE : clamp(DUR_OUT_BASE * Math.exp(-vUp * 1.8), 110, DUR_OUT_BASE);   // faster flick, quicker flight
+      title.style.setProperty('--dock-fade', Math.round(outDur * AVATAR_PART * .65 / 3) + 'ms');
       setTarget(0);
     }
 
@@ -262,7 +264,8 @@
     // Docking or docked: pinned to the screen, so scrolling can't nudge it
     title.classList.toggle('is-pinned', t > 0);
     title.style.transform = t > 0 ? 'translate(' + (x + off) + 'px,' + (top + off) + 'px) scale(' + sc + ')' : '';
-    title.classList.toggle('is-docked', t > .05);
+    // Text colour: grey in the header. Going back out it fades back during the first third of the flight.
+    title.classList.toggle('is-docked', !leaving && t > .05);
     text.style.transformOrigin = '0 50%';
     text.style.transform = t > 0 ? 'scale(' + lerp(1, ts / s, m) + ')' : '';
 
