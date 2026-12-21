@@ -700,5 +700,5 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
 .page-title.is-pinned { position: fixed; left: 0; top: 0; right: auto; z-index: 51; padding-right: 0; pointer-events: none; will-change: transform; }
 /* In the header, both lines take the header's grey */
 .page-title.is-docked .page-title__text { font-weight: 400; }
-.page-title.is-docked .page-title__name { color: var(--black-6); }
+.page-title.is-docked .page-title__name { color: var(--black-6); font-weight: 600; }
 .page-title.is-docked .page-title__sub { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--black-6); }
