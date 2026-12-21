@@ -22,7 +22,8 @@
 
 /* Hero: the photo box follows Figma (Desktop/Tablet 1280×840 and 800×840, Mobile 375×440), filled like Figma's "Fill" */
 .hero--design .hero__media { width: 100%; }
-.hero--design img { width: 100%; min-width: 0; object-fit: cover; object-position: 50% 50%; }
+/* On wide screens the picture grows upwards only: the bottom stays put, so SHUTTERCHI is never cut off */
+.hero--design img { width: 100%; min-width: 0; object-fit: cover; object-position: 50% 100%; }
 @media (max-width: 1127px) { .hero--design img { height: 840px; } }
 @media (max-width: 640px) { .hero--design img { height: 440px; } }
 
