@@ -18,7 +18,7 @@ PLACE = {
  'cityscape-05':'Bosco Verticale, Milan, Italy','cityscape-06':'Hasan Abad Square, Tehran, Iran',
  'cityscape-07':'Dubai, United Arab Emirates','cityscape-09':'Tabriz, Iran',
  'cityscape-11':'Oscar Fredrik Church, Gothenburg, Sweden','cityscape-12':'Vancouver, Canada',
- 'real-estate-01':'Fasham, Iran','real-estate-09':'Fasham, Iran','night-sky-05':'Gothenburg, Sweden','night-sky-06':'Sauris, Italy','night-sky-07':'Lahijan, Iran','night-sky-10':'Rabac, Croatia',
+ 'real-estate-01':'Maygoon, Iran','real-estate-09':'Maygoon, Iran','night-sky-05':'Gothenburg, Sweden','night-sky-06':'Sauris, Italy','night-sky-07':'Lahijan, Iran','night-sky-10':'Rabac, Croatia',
 }
 CITY = {'Tehran':'Tehran, Iran','Gothenburg':'Gothenburg, Sweden','Gothenburg?':'Gothenburg, Sweden','Pordenone':'Pordenone, Italy','Sauris':'Sauris, Italy'}
 FRAMES = {'night-sky-01':(600,'1 h'),'night-sky-02':(700,'1 h 30 min'),'night-sky-03':(300,'40 min'),'night-sky-04':(100,'10 min'),
