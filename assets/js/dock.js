@@ -226,7 +226,7 @@
     if (gap0 > 45) { if (target === 1) outDur = DUR_OUT_BASE; setTarget(0); }                        // well clear of the header: always on the page
     else if (gap0 <= 30 && (down || edge < dockMid)) setTarget(1);   // (or the edge is already above the photo's place)
     else if (up && natTop - navBottom + vUp * LEAD_MS >= (mobile ? 38 : 44)) {   // photo's place (soon) clear of the header
-      outDur = reduced ? DUR_OUT_BASE : clamp(DUR_OUT_BASE / (1 + vUp * 4.5), 110, DUR_OUT_BASE);   // faster flick, quicker flight
+      outDur = reduced ? DUR_OUT_BASE : clamp(DUR_OUT_BASE * Math.exp(-vUp * 1.8), 110, DUR_OUT_BASE);   // faster flick, quicker flight
       setTarget(0);
     }
 
