@@ -73,10 +73,10 @@
       'void main(){',
       '  vec2 p=vec2(gl_FragCoord.x,uH-gl_FragCoord.y)/uDpr;',
       '  if(p.y>uClip){gl_FragColor=vec4(0.);return;}',
-      '  vec4 f=field(p);float a=goo(f,10.,22.);',
+      '  vec4 f=field(p);float a=goo(f,10.,22.);float solid=clamp(22.*f.a-10.,0.,1.);',
       '  vec4 fs=field(p-vec2(0.,8.));float sa=goo(fs,.2,1.6)*.2;',
       '  vec3 c=f.rgb/max(f.a,1e-4);',
-      '  gl_FragColor=vec4(c*a,a+sa*(1.-a));}'
+      '  gl_FragColor=vec4(c*a,a+sa*(1.-solid));}'
     ].join('\n');
     function sh(type, src) { var o = g.createShader(type); g.shaderSource(o, src); g.compileShader(o); return g.getShaderParameter(o, g.COMPILE_STATUS) ? o : null; }
     var v = sh(g.VERTEX_SHADER, vs), f = sh(g.FRAGMENT_SHADER, fs);
@@ -110,8 +110,7 @@
   var glOn = false;
   function glDraw(on, clipH) {
     if (!GL) return;
-    if (on !== glOn) { glOn = on; canvas.style.visibility = on ? 'visible' : 'hidden'; goo.classList.toggle('is-hidden', on); }
-    if (!on) return;
+    if (!glOn) { glOn = true; canvas.style.visibility = 'visible'; goo.classList.add('is-hidden'); }
     var g = GL.g;
     g.viewport(0, 0, GL.w, GL.h);
     g.uniform1f(GL.H, GL.h); g.uniform1f(GL.dpr, GL.d); g.uniform1f(GL.clip, clipH);
@@ -223,6 +222,9 @@
     var bounce = !leaving && u2 > 0 && u2 < 1 ? -Math.sin(2 * Math.PI * u2) * Math.exp(-2 * u2) * .2 : 0;
     var sc = lerp(1, s, shrink) * (1 + bounce);
     var mY = 1 - Math.pow(1 - u1, 4), vX = clamp((u1 - .2) / .8), mX = vX * vX * (3 - 2 * vX);   // ◜ path
+    if (leaving) {                                 // going back out: drop out of the header first, then slide back
+      mY = u1 * u1 * u1; vX = clamp(u1 / .7); mX = vX * vX * (3 - 2 * vX);
+    }
     var x = lerp(M.gL, dockL, mX), top = lerp(yReal, dockT, mY);
     var off = (lerp(1, s, m) - sc) * A / 2;
 
@@ -247,14 +249,15 @@
     var near60 = mobile ? 40 : 60;
     var pull = easeInOut(clamp((near60 - (yReal - navBottom)) / near60)) * (1 - m);
     var near = pull > 0 || t > 0;                 // only the last ~60px before the kiss, and the drop-in itself
-    var melting = near && t < 1;
+    var out = leaving && clock > 0;               // going back out: no melt, the photo just flies back
+    var melting = near && t < 1 && !out;
     goo.classList.toggle('is-on', melting || (clock > 0 && clock < 1 && target === 1));
     var avX = x + off, avY = top + off, avS = A * sc;
     goo.style.height = (melting ? Math.min(window.innerHeight, avY + avS + 20) : navBottom + 70) + 'px';
     var reach = easeInOut(clamp((p - .55) / .45)) * easeInOut(clamp((near60 - (yReal - navBottom)) / near60 * 2));   // the header's bell eases down with the pull
     var merge = Math.sin(Math.PI * clamp(t * 1.25));
     var cx = avX + avS / 2;
-    var show = near && t < 1 ? 1 : 0;
+    var show = melting ? 1 : 0;
     var settle = 1 - easeInOut(clamp((t - .6) / .4));
     var k2 = lerp(1, s, m);
 
