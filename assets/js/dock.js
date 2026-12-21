@@ -175,6 +175,7 @@
 
   // ---- The drop-in runs on its own clock once they kiss ----
   var lastY = null;
+  var menuWasOpen = false, held = false;   // held: kept in the header after the menu closed above the line
   // How fast the page is being scrolled up (px per ms, smoothed). A faster flick lets the photo go sooner and
   // makes it fly back quicker, so it keeps up with the page.
   var lastT = 0, vUp = 0, outDur = 1500;
@@ -226,10 +227,17 @@
     lastY = y; lastT = now;
     // While the menu is open the photo stays where it is (it would fly out underneath the menu);
     // closing the menu re-checks, so it still lets go if the page was scrolled up meanwhile.
-    if (nav.classList.contains('is-open')) {}
+    var menuOpen = nav.classList.contains('is-open');
+    var thr = mobile ? 38 : 44, clear = natTop - navBottom >= thr;   // "the line": the photo's place is clear of the header
+    // Menu closed while the photo is up in the header and the page is above the line: keep it there. It only goes
+    // back after the page has been scrolled down past the line again (then the usual rules take over).
+    if (menuWasOpen && !menuOpen && target === 1 && clear) held = true;
+    menuWasOpen = menuOpen;
+    if (held && !clear) held = false;
+    if (menuOpen || held) {}
     else if (gap0 > 45) { if (target === 1) { outDur = DUR_OUT_BASE; title.style.setProperty('--dock-fade', '200ms'); } setTarget(0); }                        // well clear of the header: always on the page
     else if (gap0 <= 30 && (down || edge < dockMid)) setTarget(1);   // (or the edge is already above the photo's place)
-    else if (up && natTop - navBottom + vUp * LEAD_MS >= (mobile ? 38 : 44)) {   // photo's place (soon) clear of the header
+    else if (up && natTop - navBottom + vUp * LEAD_MS >= thr) {   // photo's place (soon) clear of the header
       outDur = reduced ? DUR_OUT_BASE : clamp(DUR_OUT_BASE * Math.exp(-vUp * 1.8), 110, DUR_OUT_BASE);   // faster flick, quicker flight
       title.style.setProperty('--dock-fade', Math.round(outDur * AVATAR_PART * .65 / 3) + 'ms');
       setTarget(0);
