@@ -247,7 +247,6 @@
     }
     var x = lerp(M.gL, dockL, mX), top = lerp(yReal, dockT, mY);
     var off = (lerp(1, s, m) - sc) * A / 2;
-    if (leaving) top = lerp(natTop, dockT, mY);   // flies back on its own to its place on the page (not held at the header)
 
     // Docking or docked: pinned to the screen, so scrolling can't nudge it
     title.classList.toggle('is-pinned', t > 0);
