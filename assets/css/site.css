@@ -150,7 +150,9 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   max-width: none;
   height: calc(var(--hero-h) * 840 / 720);
   object-fit: cover;
-  object-position: 0 0;
+  /* Home: pinned to the bottom-left corner. When the screen is wider than the photo,
+     it grows upwards and only the top is cropped. */
+  object-position: 0 100%;
 }
 
 /* Hero colour tint, drawn over the photo so it stretches with the visible area.
