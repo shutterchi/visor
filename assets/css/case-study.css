@@ -237,8 +237,8 @@
 .cs-lights__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .cs-lights p, .cs-lights h3 { transition: color .5s ease; }
 .cs-lights p { color: #1e1e23; }
-.cs-lights .cs-notes > :nth-child(1) h3, .cs-lights .cs-notes > :nth-child(5) h3 { color: var(--blue); }
-.cs-lights .cs-notes > :nth-child(2) h3, .cs-lights .cs-notes > :nth-child(4) h3 { color: var(--green); }
+.cs-lights .cs-notes > :nth-child(1) h3, .cs-lights .cs-notes > :nth-child(4) h3 { color: var(--blue); }
+.cs-lights .cs-notes > :nth-child(2) h3 { color: var(--green); }
 .cs-lights .cs-notes > :nth-child(3) h3 { color: var(--magenta); }
 .cs-switch { flex: none; width: 60px; height: 34px; padding: 3px; border: 0; border-radius: 17px; background: #00926e; cursor: pointer; transition: background .4s ease; }
 .cs-switch i { display: block; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .3); transform: translateX(26px); transition: transform .4s var(--ease-out), background .4s; }

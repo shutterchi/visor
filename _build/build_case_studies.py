@@ -310,8 +310,7 @@ lights = ('<div class="cs-lights reveal-title"><div class="cs-lights__bar"><p da
               ('Workers wear gloves', 'They have to take them off to use a phone, so every task needs as few steps as possible.'),
               ('Phones break on site', 'Workers choose cheaper Android phones for a rough site, so we designed for Android first.'),
               ('Managers could not see the site', 'They could only watch boxes being filled. The web app shows them what is happening.'),
-              ('Months pass between the two ends', 'Projects are handed off with all their data. Assemblers can read, but not change anything.'),
-              ('My colour meanings were an assumption', 'Usability testing proved my first colour story wrong, so I reassigned the colours to follow the journey.')], 3).replace(' reveal-title', '') + '</div>')
+              ('Months pass between the two ends', 'Projects are handed off with all their data. Assemblers can read, but not change anything.')], 2).replace(' reveal-title', '') + '</div>')
 
 rt_phones = [
     ('rt-ph-login', 'Scan from the menu', 'reloTrack app menu with a large tap-to-scan QR button'),
