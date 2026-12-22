@@ -582,7 +582,6 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
     border-radius: 12px;
     background: var(--black-1);
   }
-  .nav__row--round { border-radius: 64px; }
   .nav__row:active { background: rgba(0, 0, 0, .18); }
   .nav__row svg { width: 24px; height: 24px; flex: none; }
   .nav__row span {
@@ -594,7 +593,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
     line-height: 15px;
     letter-spacing: -.24px;
   }
-  .nav__row--round span { border-radius: 64px; }
+  .nav__row--call span { border-radius: 64px; }   /* Figma: only the Call me label is a pill */
 }
 
 /* ---------- Mobile ---------- */
@@ -672,7 +671,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
 /* ---------- Avatar docking into the header (assets/js/dock.js) ----------
    With the script running, the header's background is drawn behind it by two layers that can stretch and melt:
    frosted glass, and the white shape that melts together with the avatar. */
-.has-dock .nav:not(.is-open) { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.has-dock .nav:not(.is-open):not(.is-closing) { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .dock-frost {
   position: fixed; left: 0; top: 0; z-index: 48;
   border-radius: 24px;

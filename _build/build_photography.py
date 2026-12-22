@@ -121,7 +121,7 @@ page = f'''<!doctype html>
     <img class="page-title__avatar" src="/assets/img/home/avatar.webp" alt="Portrait of Farzad Shafai" width="128" height="128">
     <h1 class="page-title__text">
       <span class="page-title__name">Farzad Shafai</span>
-      <span class="page-title__sub">photography portfolio</span>
+      <span class="page-title__sub">photography<span class="visually-hidden"> portfolio</span></span>
     </h1>
   </div>
 

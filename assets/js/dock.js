@@ -156,7 +156,7 @@
       fontSize: parseFloat(getComputedStyle(text).fontSize),
       // From the CSS, not from where the header sits on screen: on iPhone a fast flick back up can bounce the
       // page (and Safari's toolbar resizes at that moment), which would measure the header a notch too low.
-      navTop: parseFloat(getComputedStyle(nav).top) || 20, navH: nav.classList.contains('is-open') ? (M.navH || 60) : nav.offsetHeight,
+      navTop: parseFloat(getComputedStyle(nav).top) || 20, navH: nav.classList.contains('is-open') || nav.classList.contains('is-closing') ? (M.navH || 60) : nav.offsetHeight,
       baseL: n.left, baseR: n.right,
       nameRight: name.right, menuLeft: menu.left,
       pad: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--title-pad')) || 64
@@ -281,7 +281,7 @@
     text.style.transform = t > 0 ? 'scale(' + lerp(1, ts / s, m) + ')' : '';
 
     // Header background (drawn here so it can stretch and melt); the open mobile menu draws its own
-    var open = nav.classList.contains('is-open');
+    var open = nav.classList.contains('is-open') || nav.classList.contains('is-closing');
     var Rd = lerp(R, dockedRight, m);
     frost.style.display = pill.style.display = open ? 'none' : '';
     pill.style.transform = frost.style.transform = 'translate(' + M.baseL + 'px,' + navTop + 'px)';

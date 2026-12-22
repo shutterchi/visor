@@ -40,7 +40,15 @@
   var nav = document.querySelector('.nav');
   var btn = nav && nav.querySelector('.nav__menu-btn');
   if (btn) {
+    var closeTimer = 0;
     var setOpen = function (open) {
+      // Closing: keep the menu's own glass background while the links fold away (same animation as opening)
+      if (!open && nav.classList.contains('is-open')) {
+        nav.classList.add('is-closing');
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(function () { nav.classList.remove('is-closing'); }, 380);
+      }
+      if (open) { clearTimeout(closeTimer); nav.classList.remove('is-closing'); }
       nav.classList.toggle('is-open', open);
       btn.setAttribute('aria-expanded', String(open));
       btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
