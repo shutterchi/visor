@@ -45,3 +45,6 @@
   .uiux-project__header { gap: 24px; }
   .uiux-displays { flex-direction: column; }
 }
+
+/* Links to the case studies */
+.uiux-more { display: flex; justify-content: center; }

@@ -1,0 +1,370 @@
+/* Case study pages (/ui-ux/newroots/, /ui-ux/relotrack/)
+   Same shell as the other pages: hero, page title, white body, 1000px sections with 64px padding,
+   Catamaran, 36px titles and 16/24 grey text. Pictures keep their rows on phones (smaller gaps). */
+
+.body--cs { padding: 32px 0 0; }
+.cs { --accent: #3f84f3; }
+.cs-section {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.cs-section + .cs-section { padding-top: 32px; }
+.cs-head { display: flex; flex-direction: column; gap: 16px; }
+.cs h2 { font-size: 36px; font-weight: 400; line-height: 1.64; letter-spacing: -.4px; color: #000; }
+.cs h3 { font-size: 20px; font-weight: 600; line-height: 1.4; color: #000; }
+.cs p, .cs li { font-size: 16px; line-height: 24px; color: rgba(0, 0, 0, .55); }
+.cs strong { font-weight: 700; color: rgba(0, 0, 0, .75); }
+.cs-kicker { font-size: 12px; letter-spacing: 1.6px; text-transform: uppercase; color: rgba(0, 0, 0, .45); }
+.cs-lead { font-size: 20px !important; line-height: 30px !important; color: rgba(0, 0, 0, .7) !important; }
+
+/* ---------- Facts (role, team, timeline, status) ---------- */
+.cs-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.cs-fact { padding: 16px; border-radius: 16px; background: #f4f4f6; display: flex; flex-direction: column; gap: 4px; }
+.cs-fact span { font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(0, 0, 0, .45); }
+.cs-fact b { font-size: 15px; line-height: 21px; font-weight: 500; color: rgba(0, 0, 0, .8); }
+
+/* ---------- Screenshots (open in the lightbox) ---------- */
+.cs .tile { border-radius: 16px; background: transparent; }
+.cs .tile::after { display: none; }
+.cs-shot {
+  box-shadow:
+    0 25px 20px rgba(0, 0, 0, .07), 0 10.445px 8.355px rgba(0, 0, 0, .05),
+    0 5.585px 4.468px rgba(0, 0, 0, .04), 0 3.13px 2.505px rgba(0, 0, 0, .035),
+    0 .6925px .5525px rgba(0, 0, 0, .02);
+}
+.cs-shot img { display: block; width: 100%; height: auto; }
+.cs-caption { font-size: 14px !important; line-height: 20px !important; color: rgba(0, 0, 0, .45) !important; text-align: center; }
+
+/* A browser window around a screenshot */
+.cs-browser { border-radius: 16px; overflow: hidden; background: #fff; }
+.cs-browser__bar { height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: #ececf0; }
+.cs-browser__bar i { width: 10px; height: 10px; border-radius: 50%; background: #d3d3d9; }
+.cs-browser__bar i:nth-child(1) { background: #ff6159; }
+.cs-browser__bar i:nth-child(2) { background: #ffbd2e; }
+.cs-browser__bar i:nth-child(3) { background: #28c941; }
+.cs-browser__url { margin-left: 12px; flex: 1; height: 16px; border-radius: 8px; background: #fff; font-size: 10px; line-height: 16px; padding: 0 8px; color: rgba(0, 0, 0, .45); max-width: 240px; }
+
+/* ---------- Cards (findings, lessons…) ---------- */
+.cs-cards { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 16px; }
+.cs-card {
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--tint, #f4f4f6);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: background .5s ease;
+}
+.cs-card h3 { font-size: 18px; color: var(--ink, #000); transition: color .5s ease; }
+.cs-card p { font-size: 15px; line-height: 22px; transition: color .5s ease; }
+.cs-card--wide { grid-column: span 2; }
+/* Five cards: three, then two wider ones */
+.cs-cards--five .cs-card { grid-column: span 2; }
+.cs-cards--five .cs-card:nth-child(n+4) { grid-column: span 3; }
+
+/* ---------- Big quote: the words come in one by one ---------- */
+.cs-quote { margin: 0; padding: 16px 0; }
+.cs-quote p {
+  font-size: 32px !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.4px;
+  color: #000 !important;
+  font-weight: 400;
+}
+.cs-quote cite { display: block; margin-top: 12px; font-style: normal; font-size: 15px; color: rgba(0, 0, 0, .45); }
+.cs-quote .w { display: inline-block; opacity: .12; transition: opacity .5s ease; }
+.cs-quote.is-on .w { opacity: 1; }
+.cs-quote--accent p { color: var(--accent) !important; }
+
+/* ---------- Numbers that count up ---------- */
+.cs-stats { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 16px; }
+.cs-stat { padding: 20px; border-radius: 16px; background: #f4f4f6; display: flex; flex-direction: column; gap: 2px; }
+.cs-stat b { font-size: 44px; line-height: 1.1; font-weight: 500; letter-spacing: -1px; color: #000; font-variant-numeric: tabular-nums; }
+.cs-stat span { font-size: 15px; line-height: 21px; color: rgba(0, 0, 0, .55); }
+.cs-band { background: #1f1e23; border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 24px; }
+.cs-band .cs-kicker { color: rgba(255, 255, 255, .5); }
+.cs-band h3 { color: #fff; font-size: 24px; font-weight: 500; }
+.cs-band .cs-stat { background: rgba(255, 255, 255, .06); }
+.cs-band .cs-stat b { color: #fff; }
+.cs-band .cs-stat span { color: rgba(255, 255, 255, .6); }
+
+/* ---------- Chips ---------- */
+.cs-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cs-chip { padding: 6px 14px; border-radius: 999px; background: #f4f4f6; font-size: 14px; color: rgba(0, 0, 0, .7); }
+.cs-chips .cs-arrow { color: rgba(0, 0, 0, .35); font-size: 18px; }
+
+/* ---------- Scattered websites that come together (new roots, problem) ---------- */
+.cs-scatter { position: relative; height: 420px; border-radius: 24px; background: #0b1a33; overflow: hidden; }
+.cs-scatter__win {
+  position: absolute; left: 50%; top: 50%;
+  width: 120px; height: 78px; margin: -39px 0 0 -60px;
+  border-radius: 8px; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  display: flex; flex-direction: column; overflow: hidden;
+  will-change: transform, opacity;
+}
+.cs-scatter__win::before { content: ""; height: 12px; background: #dfe3ea; }
+.cs-scatter__win span { padding: 6px 8px 0; font-size: 10px; line-height: 13px; color: #333; }
+.cs-scatter__win i { margin: 6px 8px 0; height: 5px; border-radius: 3px; background: #e7e9ee; }
+.cs-scatter__win i + i { width: 60%; }
+.cs-scatter__hive { position: absolute; left: 50%; top: 50%; width: 300px; height: 210px; margin: -105px 0 0 -150px; will-change: transform, opacity; }
+.cs-scatter__label {
+  position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; text-align: center;
+  font-size: 20px !important; color: #fff !important;
+}
+.cs-scatter__label--after { top: auto; bottom: 32px; translate: none; }
+
+/* ---------- Every piece fits (new roots, brand) ---------- */
+.cs-fit { border-radius: 24px; overflow: hidden; background: #1c355e; }
+.cs-fit svg { display: block; width: 100%; height: auto; }
+.cs-fit .cell { fill: none; stroke: url(#fit-line); stroke-width: 3; stroke-linejoin: round; }
+.cs-fit .piece { will-change: transform; }
+
+/* Pictures that share one height, side by side at every size (same as the Visual Design page) */
+.cs-row { display: flex; gap: 16px; align-items: flex-start; }
+.cs-row .tile { min-width: 0; border-radius: 8px; }
+.cs-row .tile img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Honeycomb of categories (new roots) ---------- */
+.cs-hive { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.cs-hive svg { width: 100%; max-width: 640px; height: auto; overflow: visible; }
+.cs-hive .hex { cursor: pointer; transition: transform .35s var(--ease-out), opacity .35s; transform-box: fill-box; transform-origin: center; }
+.cs-hive .hex:hover, .cs-hive .hex.is-active { transform: scale(1.08); }
+.cs-hive.has-active .hex:not(.is-active) { opacity: .45; }
+.cs-hive .hex text { font-family: inherit; font-size: 15px; fill: #333; pointer-events: none; text-anchor: middle; }
+.cs-scale { display: flex; width: 100%; max-width: 640px; gap: 6px; }
+.cs-scale i {
+  flex: 1; height: 44px; border-radius: 10px; display: flex; align-items: flex-end; justify-content: center;
+  font-style: normal; font-size: 11px; padding-bottom: 4px; color: rgba(0, 0, 0, .5);
+  transition: background .4s ease;
+}
+.cs-scale i:nth-child(n+4) { color: rgba(255, 255, 255, .7); }
+.cs-hive__name { font-size: 15px !important; min-height: 24px; }
+
+/* ---------- Token explorer: one token, two modes (new roots) ---------- */
+.cs-tokens { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
+.cs-grid { display: grid; grid-template-columns: 72px repeat(6, 1fr); gap: 4px; padding: 16px; border-radius: 16px; background: #f4f4f6; }
+.cs-grid b { font-size: 12px; font-weight: 500; color: rgba(0, 0, 0, .7); align-self: center; }
+.cs-grid em { font-style: normal; font-size: 11px; text-align: center; color: rgba(0, 0, 0, .45); font-family: ui-monospace, monospace; }
+.cs-grid i { height: 26px; border-radius: 6px; }
+.cs-preview { display: flex; flex-direction: column; gap: 12px; }
+.cs-toggle { display: inline-flex; padding: 4px; border-radius: 999px; background: #f4f4f6; align-self: flex-start; }
+.cs-toggle button { padding: 6px 16px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 14px; color: rgba(0, 0, 0, .6); cursor: pointer; transition: background .3s, color .3s; }
+.cs-toggle button[aria-pressed="true"] { background: #1f1e23; color: #fff; }
+.cs-demo { padding: 16px; border-radius: 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; transition: background .5s ease; }
+.cs-demo__card { padding: 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 6px; transition: background .5s ease, color .5s ease; }
+.cs-demo__card b { font-size: 14px; font-weight: 600; transition: color .5s ease; }
+.cs-demo__card i { height: 6px; border-radius: 3px; transition: background .5s ease; }
+.cs-demo__card i + i { width: 60%; }
+.cs-demo__card u { text-decoration: none; align-self: flex-start; padding: 2px 10px; border-radius: 999px; font-size: 11px; transition: background .5s ease, color .5s ease; }
+
+/* ---------- Tabbed screen viewer ---------- */
+.cs-viewer { display: flex; flex-direction: column; gap: 16px; }
+.cs-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.cs-tab {
+  position: relative; overflow: hidden;
+  padding: 8px 16px; border: 0; border-radius: 999px; background: #f4f4f6;
+  font: inherit; font-size: 14px; color: rgba(0, 0, 0, .65); cursor: pointer;
+  transition: background .3s, color .3s;
+}
+.cs-tab[aria-selected="true"] { background: #1f1e23; color: #fff; }
+.cs-tab__bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--accent); }
+.cs-tab[aria-selected="true"] .cs-tab__bar.is-running { animation: cs-tabbar var(--dur, 5s) linear forwards; }
+@keyframes cs-tabbar { to { width: 100%; } }
+.cs-stage { display: grid; }
+.cs-stage > * { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s .5s; }
+.cs-stage > .is-on { opacity: 1; visibility: visible; transition: opacity .5s ease; }
+.cs-panel { display: flex; flex-direction: column; gap: 12px; }
+.cs-panel p { max-width: 640px; }
+
+/* Screens of different shapes sit in one frame, so the page doesn't jump between tabs */
+.cs-viewer--framed .tile { aspect-ratio: 872 / 500; padding: 24px; border-radius: 24px; background: #eaf1f7; box-shadow: none; }
+.cs-viewer--framed .tile img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 16px rgba(28, 53, 94, .14)); }
+
+/* ---------- Devices in a row (responsive) ---------- */
+.cs-devices { display: flex; align-items: flex-end; gap: 16px; }
+.cs-device { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.cs-device .tile { border-radius: 12px; }
+.cs-device span { font-size: 13px; color: rgba(0, 0, 0, .45); text-align: center; }
+
+/* ---------- Timeline (iterations) ---------- */
+.cs-timeline { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding-top: 28px; }
+.cs-timeline::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: #e6e6ea; }
+.cs-timeline__fill { position: absolute; left: 0; top: 7px; height: 2px; width: 100%; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: left; }
+.cs-step { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.cs-step::before {
+  content: ""; position: absolute; left: 0; top: -28px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; border: 2px solid #d5d5db; box-sizing: border-box; transition: border-color .3s, background .3s;
+}
+.cs-step.is-reached::before { border-color: var(--accent); background: var(--accent); }
+
+/* ---------- Phones in a swipeable row (reloTrack) ---------- */
+.cs-phones {
+  display: flex; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory;
+  padding: 8px 4px 24px; margin: 0 -4px; scrollbar-width: none;
+}
+.cs-phones::-webkit-scrollbar { display: none; }
+.cs-phone { flex: 0 0 220px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 10px; }
+.cs-phone .tile {
+  border-radius: 28px; padding: 6px; background: #1f1e23;
+  box-shadow: 0 18px 30px rgba(0, 0, 0, .18);
+}
+.cs-phone .tile img { border-radius: 22px; }
+.cs-phone span { font-size: 14px; line-height: 20px; color: rgba(0, 0, 0, .55); text-align: center; }
+.cs-phones-nav { display: flex; justify-content: center; gap: 8px; }
+.cs-phones-nav button {
+  width: 40px; height: 40px; border: 0; border-radius: 12px; background: #f4f4f6; cursor: pointer;
+  display: grid; place-items: center; font-size: 18px; color: #000; transition: background .3s;
+}
+.cs-phones-nav button:hover { background: #e6e6ea; }
+
+/* ---------- Tall pages that scroll inside their frame (reloTrack website) ---------- */
+.cs-pages { display: flex; gap: 16px; }
+.cs-page { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.cs-page .tile { aspect-ratio: 28 / 36; border-radius: 14px; background: #1f1e23; }
+.cs-page .tile img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: object-position 4s cubic-bezier(.45, 0, .55, 1); }
+.cs-page .tile:hover img, .cs-page .tile:focus-visible img, .cs-page .tile.is-scrolling img { object-position: 50% 100%; }
+.cs-page span { font-size: 14px; color: rgba(0, 0, 0, .55); text-align: center; }
+
+/* ---------- Entity tree (reloTrack) ---------- */
+.cs-tree { display: flex; flex-direction: column; gap: 10px; padding: 24px; border-radius: 24px; background: #1f1e23; }
+.cs-node {
+  border: 0; font-family: inherit; text-align: left;
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px;
+  background: rgba(255, 255, 255, .07); color: #fff; font-size: 14px; cursor: pointer;
+  transition: background .3s, transform .3s var(--ease-out), opacity .4s;
+  margin-left: calc(var(--lvl, 0) * 28px);
+}
+.cs-node:focus-visible, .cs-tab:focus-visible, .cs-toggle button:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
+.cs-node:hover { background: rgba(255, 255, 255, .14); transform: translateX(4px); }
+.cs-node small { margin-left: auto; color: rgba(255, 255, 255, .45); font-size: 12px; }
+.cs-node svg { width: 18px; height: 18px; flex: none; }
+.cs-node.is-path { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.cs-tree.has-path .cs-node:not(.is-path) { opacity: .45; }
+.cs-tree__hint { font-size: 13px !important; color: rgba(255, 255, 255, .5) !important; }
+.js .cs-tree .cs-node { opacity: 0; transform: translateX(-12px); }
+.js .cs-tree.is-in .cs-node { opacity: 1; transform: none; transition-delay: calc(var(--i) * 90ms); }
+
+/* ---------- The logo, taken apart and rebuilt (reloTrack) ---------- */
+.cs-move { border-radius: 24px; background: #ebebeb; overflow: hidden; display: flex; flex-direction: column; }
+.cs-move svg { display: block; width: 100%; height: auto; }
+.cs-move path { transition: transform var(--t, .9s) cubic-bezier(.6, 0, .2, 1); transition-delay: calc(var(--i) * var(--gap, 14ms)); }
+.cs-move__slot { fill: none; stroke: rgba(30, 30, 35, .16); stroke-width: 1.5; stroke-dasharray: 5 6; }
+.cs-move__steps { display: flex; gap: 8px; padding: 0 24px 24px; }
+.cs-move__steps button {
+  flex: 1 1 0; min-width: 0; padding: 12px 8px; border: 0; border-radius: 12px; background: #fff; cursor: pointer;
+  font: inherit; font-size: 15px; color: rgba(0, 0, 0, .6); transition: background .35s, color .35s;
+}
+.cs-move__steps button.is-on { background: var(--c); color: #fff; }
+.cs-move__steps button:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
+
+/* ---------- The factory lights (reloTrack) ---------- */
+.cs-lights { padding: 24px; border-radius: 24px; background: #fff; box-shadow: inset 0 0 0 1px #ececf0; transition: background .5s ease, box-shadow .5s ease; display: flex; flex-direction: column; gap: 24px; }
+.cs-lights__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.cs-lights__bar p { transition: color .5s ease; }
+.cs-switch { flex: none; width: 60px; height: 34px; padding: 3px; border: 0; border-radius: 17px; background: #5cc8b0; cursor: pointer; transition: background .4s ease; }
+.cs-switch i { display: block; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .3); transform: translateX(26px); transition: transform .4s var(--ease-out), background .4s; }
+.cs-switch:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
+.cs-lights.is-dark { background: #121215; box-shadow: inset 0 0 0 1px #121215; --tint: #1e1e23; --ink: #ebebeb; }
+.cs-lights.is-dark p { color: rgba(235, 235, 235, .6); }
+.cs-lights.is-dark .cs-switch { background: #3a3a42; }
+.cs-lights.is-dark .cs-switch i { transform: none; background: #6c91be; }
+
+/* ---------- What we saw, what I changed (reloTrack) ---------- */
+.cs-changes { display: flex; flex-direction: column; }
+.cs-change { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 20px 0; border-top: 1px solid #e6e6ea; }
+.cs-change:last-child { border-bottom: 1px solid #e6e6ea; }
+.cs-change h3 { font-size: 18px; }
+.cs-changes__top { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding-bottom: 12px; }
+.cs-changes__top span { font-size: 14px; color: rgba(0, 0, 0, .45); }
+
+/* ---------- Brand swatches and action colours (reloTrack) ---------- */
+.cs-swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.cs-swatch {
+  height: 72px; border: 0; border-radius: 12px; padding: 10px 12px; cursor: pointer;
+  display: flex; align-items: flex-end; font: inherit; font-size: 13px; letter-spacing: .5px;
+  transition: transform .3s var(--ease-out);
+}
+.cs-swatch:hover { transform: translateY(-3px); }
+.cs-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cs-action { padding: 8px 18px; border-radius: 10px; color: #fff; font-size: 14px; }
+.cs-brand { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; align-items: start; }
+.cs-brand__side { display: flex; flex-direction: column; gap: 16px; }
+
+/* ---------- Two columns: picture and text ---------- */
+.cs-split { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+
+/* ---------- The end of the page ---------- */
+.cs-end { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; padding: 24px; border-radius: 24px; background: #f4f4f6; }
+.cs-end p { color: rgba(0, 0, 0, .7) !important; }
+.cs-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.cs-end .btn svg { fill: currentColor; }
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1127px) {
+  .cs-quote p { font-size: 28px !important; }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  .cs-section { padding: 32px 16px; gap: 24px; }
+  .cs-section + .cs-section { padding-top: 16px; }
+  .cs-head { gap: 12px; }
+  .cs-lead { font-size: 18px !important; line-height: 27px !important; }
+  .cs-facts { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .cs-cards { grid-template-columns: 1fr; gap: 8px; }
+  .cs-stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .cs-stat { padding: 14px; }
+  .cs-stat b { font-size: 30px; }
+  .cs-stat span { font-size: 13px; line-height: 18px; }
+  .cs-band { padding: 20px 16px; border-radius: 20px; }
+  .cs-quote p { font-size: 24px !important; }
+  .cs-scatter { height: 340px; border-radius: 20px; }
+  .cs-scatter__label { font-size: 16px !important; padding: 0 120px; }
+  .cs-scatter__label--after { bottom: 24px; padding: 0; }
+  .cs-fit svg { height: 200px; }
+  .cs-scatter__win { width: 92px; height: 60px; margin: -30px 0 0 -46px; }
+  .cs-scatter__win span { font-size: 8px; line-height: 10px; padding: 4px 6px 0; }
+  .cs-scatter__hive { width: 240px; height: 168px; margin: -84px 0 0 -120px; }
+  .cs-tokens { grid-template-columns: 1fr; }
+  .cs-grid { grid-template-columns: 56px repeat(6, 1fr); padding: 10px; gap: 3px; }
+  .cs-grid b { font-size: 10px; }
+  .cs-grid i { height: 20px; border-radius: 4px; }
+  /* Pictures in a row stay in a row, with smaller gaps */
+  .cs-devices, .cs-pages, .cs-row { gap: 8px; }
+  .cs-card--wide, .cs-cards--five .cs-card, .cs-cards--five .cs-card:nth-child(n+4) { grid-column: auto; }
+  .cs-move, .cs-fit, .cs-lights { border-radius: 20px; }
+  .cs-move__steps { padding: 0 12px 12px; }
+  .cs-move__steps button { font-size: 13px; padding: 10px 4px; }
+  .cs-lights { padding: 16px; gap: 16px; }
+  .cs-change, .cs-changes__top { gap: 16px; }
+  .cs-change { padding: 16px 0; }
+  .cs-change h3 { font-size: 15px; }
+  .cs-change p { font-size: 14px; line-height: 20px; }
+  .cs-page .tile { border-radius: 10px; }
+  .cs-page span, .cs-device span { font-size: 11px; }
+  .cs-timeline { grid-template-columns: 1fr; gap: 20px; padding: 0 0 0 28px; }
+  .cs-timeline::before { left: 7px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+  .cs-timeline__fill { left: 7px; top: 0; width: 2px; height: 100%; transform: scaleY(var(--p, 0)); transform-origin: top; }
+  .cs-step::before { left: -28px; top: 2px; }
+  .cs-viewer--framed .tile { padding: 10px; border-radius: 16px; }
+  .cs-phone { flex-basis: 62%; }
+  .cs-split, .cs-brand { grid-template-columns: 1fr; gap: 20px; }
+  .cs-swatches { gap: 6px; }
+  .cs-swatch { height: 56px; font-size: 10px; padding: 6px 8px; }
+  .cs-node { margin-left: calc(var(--lvl, 0) * 16px); font-size: 13px; }
+  .cs-tree { padding: 16px; }
+  .cs-end { padding: 20px 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-quote .w { opacity: 1; }
+  .cs-page .tile img { transition: none; }
+  .js .cs-tree .cs-node { opacity: 1; transform: none; }
+}
+
+/* Rows start slightly enlarged before they fade in: don't let that widen the page on phones */
+main { overflow-x: clip; }

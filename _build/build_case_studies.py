@@ -1,0 +1,364 @@
+#!/usr/bin/env python3
+"""Builds the case study pages: ui-ux/newroots/ and ui-ux/relotrack/.
+Text comes from the Figma frames "UIUX / newroots" and "UIUX / relotrack", shortened for the web.
+Shared parts (icon sprite, nav, footer) are copied from index.html.
+Run from the repository root:  python3 _build/build_case_studies.py  (then python3 _build/stamp.py)
+"""
+import html, json, math, os
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+home = open(os.path.join(ROOT, 'index.html')).read()
+esc = lambda s: html.escape(s, quote=True)
+
+def between(start, end):
+    a = home.index(start)
+    b = home.index(end, a) + len(end)
+    return home[a:b]
+
+sprite = between('<svg width="0" height="0"', '</svg>').replace('</svg>', '''  <symbol id="i-back" viewBox="0 0 24 24"><path d="M5.17 12.42l5.25 5.4a.58.58 0 0 0 .83-.85L6.99 12.6h11.43a.6.6 0 0 0 0-1.2H6.99l4.26-4.38a.6.6 0 0 0-.83-.85l-5.25 5.4a.6.6 0 0 0 0 .85z" fill="currentColor" stroke="currentColor" stroke-width=".4"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>''')
+nav = between('<nav class="nav"', '</nav>').replace(' aria-current="page"', '')
+footer = between('<footer class="footer">', '</footer>')
+IMG = '/assets/img/case-studies/'
+
+# ---------- Building blocks ----------
+def size(name):
+    with Image.open(os.path.join(ROOT, 'assets/img/case-studies', name + '.webp')) as im:
+        return im.size
+
+def photos(items, title):
+    """The lightbox list for a section: [(name, alt), ...]"""
+    out = []
+    for n, alt in items:
+        w, h = size(n)
+        out.append({'src': f'{IMG}{n}.webp', 'thumb': f'{IMG}{n}-t.webp', 'w': w, 'h': h, 'alt': alt})
+    return f'data-photos="{esc(json.dumps(out, ensure_ascii=False))}" data-title="{esc(title)}"'
+
+def tile(name, alt, idx, cls='cs-shot', eager=False):
+    w, h = size(name)
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return (f'<button class="tile {cls}" type="button" data-index="{idx}" aria-label="Enlarge: {esc(alt)}">'
+            f'<img src="{IMG}{name}.webp" width="{w}" height="{h}" alt="{esc(alt)}" {load} decoding="async"></button>')
+
+def section(sid, title, body, intro='', attrs=''):
+    ps = ''.join(f'<p>{p}</p>' for p in ([intro] if isinstance(intro, str) else intro) if p)
+    return f'''
+    <section class="cs-section" id="{sid}" aria-labelledby="{sid}-title" {attrs}>
+      <div class="cs-head reveal-title"><h2 id="{sid}-title">{title}</h2>{ps}</div>
+      {body}
+    </section>'''
+
+def cards(items, cols=3, tints=None, wide=()):
+    """tints: [(background, title colour), ...]"""
+    out = []
+    for i, (t, p) in enumerate(items):
+        st = f' style="--tint:{tints[i % len(tints)][0]};--ink:{tints[i % len(tints)][1]}"' if tints else ''
+        out.append(f'<article class="cs-card{" cs-card--wide" if i in wide else ""}"{st}><h3>{t}</h3><p>{p}</p></article>')
+    return f'<div class="cs-cards reveal-title" style="--cols:{cols}">{"".join(out)}</div>'
+
+def stats(items, cols=3):
+    return f'<div class="cs-stats" style="--cols:{cols}">' + ''.join(
+        f'<div class="cs-stat"><b data-count="{esc(n)}">{n}</b><span>{l}</span></div>' for n, l in items) + '</div>'
+
+def facts(items):
+    return '<div class="cs-facts reveal-title">' + ''.join(f'<div class="cs-fact"><span>{a}</span><b>{b}</b></div>' for a, b in items) + '</div>'
+
+def quote(text, cite='', accent=False):
+    c = f'<cite>{cite}</cite>' if cite else ''
+    return f'<blockquote class="cs-quote{" cs-quote--accent" if accent else ""}"><p>{text}</p>{c}</blockquote>'
+
+def viewer(tabs, wrap=lambda s: s):
+    """tabs: [(label, name, alt, text)]"""
+    t = ''.join(f'<button class="cs-tab" type="button" role="tab" aria-selected="false">{l}<span class="cs-tab__bar"></span></button>' for l, *_ in tabs)
+    p = ''.join(f'<div class="cs-panel" role="tabpanel"><p>{txt}</p>{wrap(tile(n, alt, i))}</div>' for i, (l, n, alt, txt) in enumerate(tabs))
+    return f'<div class="cs-viewer"><div class="cs-tabs" role="tablist">{t}</div><div class="cs-stage">{p}</div></div>'
+
+def page(slug, title, desc, accent, sections):
+    out = f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Staging site: keep search engines away. Remove this line only on the live site. -->
+<meta name="robots" content="noindex, nofollow">
+<title>{title} case study · Farzad Shafai's creative portfolio</title>
+<meta name="description" content="{desc}">
+<link rel="icon" type="image/png" href="/assets/img/favicon.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1d243f">
+<style>html {{ background: #1d243f; }}</style>
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/photography.css">
+<link rel="stylesheet" href="/assets/css/ui-ux.css">
+<link rel="stylesheet" href="/assets/css/case-study.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+{sprite}
+
+{nav}
+
+<div class="page">
+  <header class="hero hero--uiux">
+    <div class="hero__media"><img src="/assets/img/ui-ux/hero.webp" srcset="/assets/img/ui-ux/hero-1200.webp 1200w, /assets/img/ui-ux/hero.webp 2560w" sizes="(max-width: 640px) 800px, 100vw" alt="A collage of design system components: buttons, toggles, sliders, text styles, cards, lists and input fields" fetchpriority="high"></div>
+  </header>
+
+  <div class="page-title">
+    <img class="page-title__avatar" src="/assets/img/home/avatar.webp" alt="Portrait of Farzad Shafai" width="128" height="128">
+    <h1 class="page-title__text">
+      <span class="page-title__name">Farzad Shafai</span>
+      <span class="page-title__sub">ui / ux design<span class="visually-hidden">: {title} case study</span></span>
+    </h1>
+  </div>
+
+  <main class="body body--cs">
+    <div class="back"><a class="back__btn" href="/ui-ux/"><svg aria-hidden="true"><use href="#i-back"/></svg>Go back</a></div>
+    <div class="cs" style="--accent:{accent}">
+    {"".join(sections)}
+    </div>
+  </main>
+
+  {footer}
+</div>
+
+<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/dock.js" defer></script>
+<script src="/assets/js/lightbox.js" defer></script>
+<script src="/assets/js/case-study.js" defer></script>
+</body>
+</html>
+'''
+    os.makedirs(os.path.join(ROOT, 'ui-ux', slug), exist_ok=True)
+    open(os.path.join(ROOT, 'ui-ux', slug, 'index.html'), 'w').write(out)
+    print('wrote', slug, len(out))
+
+# ---------- new roots ----------
+# Colour tokens, sampled from the "Tokens" slide in Figma: steps 10, 20, 40, 60, 80, 90
+SCALES = {
+    'migration': ['#f5fcef', '#e3f7d4', '#ccf1b1', '#59b31a', '#31620e', '#122405'],
+    'housing':   ['#effcf6', '#d4f7e6', '#b1f1d1', '#1ab266', '#0e6238', '#052414'],
+    'money':     ['#eff9fc', '#d4eef7', '#b1e1f1', '#1a8cb3', '#0e4d62', '#051c24'],
+    'work':      ['#f0effc', '#d7d4f7', '#b6b1f1', '#3c3399', '#211c54', '#0c0a1f'],
+    'school':    ['#fbeffc', '#f5d4f7', '#ecb1f1', '#9929a3', '#54175a', '#1f0821'],
+    'health':    ['#fceff2', '#f7d4da', '#f1b1bc', '#b31a33', '#620e1c', '#24050a'],
+    'legal':     ['#fdf4ef', '#f9e0d3', '#f4c6af', '#b94b15', '#66290c', '#250f04'],
+    'culture':   ['#fdfbee', '#faf3d1', '#f6eaac', '#c8a705', '#6e5c03', '#282101'],
+}
+C60 = {k: v[3] for k, v in SCALES.items()}
+T = lambda *cats: [(SCALES[c][0], SCALES[c][4]) for c in cats]   # step 10 behind, step 80 for the title
+
+def hive(interactive=True, label=True):
+    """Eight hexagons in two rows, like the honeycomb on the new roots home page"""
+    R, gap = 56, 8
+    w = math.sqrt(3) * R
+    dx, dy = w + gap, R * 1.5 + gap * .87
+    out = []
+    for i, c in enumerate(SCALES):
+        row, col = divmod(i, 4)
+        cx = w / 2 + 6 + col * dx + (dx / 2 if row else 0)
+        cy = R + 6 + row * dy
+        pts = ' '.join(f'{cx + (R - 6) * math.sin(math.radians(60 * k)):.1f},{cy - (R - 6) * math.cos(math.radians(60 * k)):.1f}' for k in range(6))
+        a = f' class="hex" tabindex="0" role="button" aria-label="{c}" data-name="{c}" data-scale="{",".join(SCALES[c])}"' if interactive else ''
+        t = f'<text x="{cx:.1f}" y="{cy + 5:.1f}">{c}</text>' if label else ''
+        out.append(f'<g{a}><polygon points="{pts}" fill="{SCALES[c][2]}" stroke="{SCALES[c][2]}" stroke-width="12" stroke-linejoin="round"/>{t}</g>')
+    W, H = 4.5 * dx + 12, 2 * R + dy + 12
+    return f'<svg viewBox="0 0 {W:.0f} {H:.0f}" aria-hidden="{"false" if interactive else "true"}">{"".join(out)}</svg>'
+
+topics = ['taxes', 'healthcare', 'housing', 'permits', 'personnummer', 'BankID', 'bank account', 'renting', 'finding work', 'school',
+          'insurance', 'legal help', 'culture', 'diplomas', 'unions', 'a dentist', 'expat groups', 'translation', 'daycare', 'citizenship']
+scatter = ('<div class="cs-scatter" role="img" aria-label="Twenty scattered websites come together into one honeycomb">'
+           + ''.join(f'<div class="cs-scatter__win"><span>{t}</span><i></i><i></i></div>' for t in topics)
+           + f'<div class="cs-scatter__hive">{hive(False, False)}</div>'
+           + '<p class="cs-scatter__label">More than twenty websites</p><p class="cs-scatter__label cs-scatter__label--after">One place</p></div>')
+
+grid = '<div class="cs-grid" aria-hidden="true"><em></em>' + ''.join(f'<em>{n}</em>' for n in (10, 20, 40, 60, 80, 90)) + ''.join(
+    f'<b>{c}</b>' + ''.join(f'<i style="background:{x}"></i>' for x in s) for c, s in SCALES.items()) + '</div>'
+demo = '<div class="cs-demo">' + ''.join(
+    f'<div class="cs-demo__card" data-cat="{c}"><b>{c}</b><i></i><i></i><u>open</u></div>' for c in ('migration', 'money', 'school', 'culture')) + '</div>'
+tokens = (f'<div class="cs-tokens reveal-title" data-scales="{esc(json.dumps(SCALES))}">{grid}'
+          f'<div class="cs-preview"><h3>One token, two modes</h3><p>In dark mode every token points to another step of the same scale, so each category adapts without new colours.</p>'
+          f'<div class="cs-toggle" role="group" aria-label="Colour mode"><button type="button" data-mode="light" aria-pressed="true">Light</button><button type="button" data-mode="dark" aria-pressed="false">Dark</button></div>{demo}</div></div>')
+
+def fit():
+    """A honeycomb with one empty place, and the logo's hexagon that belongs there"""
+    R = 58; w = math.sqrt(3) * R; W, H = 872, 340
+    hexa = lambda cx, cy, r: ' '.join(f'{cx + r * math.sin(math.radians(60 * k)):.1f},{cy - r * math.cos(math.radians(60 * k)):.1f}' for k in range(6))
+    cells, home_c = [], None
+    for row in range(-1, 5):
+        for col in range(-1, 10):
+            cx = col * w + (w / 2 if row % 2 else 0); cy = row * R * 1.5 + 82
+            if row == 1 and col == 5: home_c = (cx, cy)
+            cells.append(f'<polygon class="cell" points="{hexa(cx, cy, R)}"/>')
+    cx, cy = home_c
+    return (f'<div class="cs-fit" role="img" aria-label="The new roots hexagon finds its place in a honeycomb"><svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
+            f'<defs><radialGradient id="fit-line" gradientUnits="userSpaceOnUse" cx="{cx:.0f}" cy="{cy:.0f}" r="480"><stop offset="0" stop-color="#2fd08a"/><stop offset=".45" stop-color="#1f7f8c" stop-opacity=".7"/><stop offset="1" stop-color="#28508a" stop-opacity=".25"/></radialGradient>'
+            f'<linearGradient id="fit-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6dffc0"/><stop offset="1" stop-color="#6bd0ff"/></linearGradient></defs>'
+            f'{"".join(cells)}<g class="piece" data-dx="-330" data-dy="70" data-c="{cx:.1f} {cy:.1f}"><polygon points="{hexa(cx, cy, R - 14)}" fill="url(#fit-fill)" stroke="url(#fit-fill)" stroke-width="12" stroke-linejoin="round"/></g></svg></div>')
+
+GD = '/assets/img/graphic-design/'
+def gd_size(path):
+    with Image.open(os.path.join(ROOT, 'assets/img/graphic-design', path + '.webp')) as im: return im.size
+def photos_gd(items, title):
+    out = [{'src': f'{GD}{n}.webp', 'thumb': f'{GD}{n}-m.webp', 'w': gd_size(n)[0], 'h': gd_size(n)[1], 'alt': a} for n, a in items]
+    return f'data-photos="{esc(json.dumps(out, ensure_ascii=False))}" data-title="{esc(title)}"'
+def row(items):
+    out = []
+    for i, (n, a) in enumerate(items):
+        w, h = gd_size(n)
+        out.append(f'<button class="tile reveal-item" type="button" data-index="{i}" aria-label="Enlarge: {esc(a)}" style="flex:{w / h:.4f} 1 0;aspect-ratio:{w}/{h}"><img src="{GD}{n}-m.webp" alt="{esc(a)}" loading="lazy" decoding="async"></button>')
+    return '<div class="cs-row" data-reveal-row>' + ''.join(out) + '</div>'
+nr_brand = [('new-roots/01', 'new roots logo over a honeycomb pattern'), ('new-roots/05', 'Invitation to the Roots and Routes event'), ('new-roots/08', 'Networking bingo card made of hexagons'), ('new-roots/10', 'Roll-up banner with the new roots logo')]
+
+NR_HOME = 'new roots home page: the honeycomb of categories'
+nr_screens = [
+    ('Category', 'nr-category', 'new roots category page: migration, with its own honeycomb and introduction', 'Each category opens with its own honeycomb and a short, plain introduction.'),
+    ('Article', 'nr-article', 'The top of a new roots article: the table of contents and the TL;DR', 'Every article starts with a TL;DR and keeps the same structure, so you can skim it.'),
+    ('Expert', 'nr-expert', 'new roots expert profile page', 'Experts people can contact, because many people in the survey preferred talk to text.'),
+]
+nr_devices = [('nr-home', 'Desktop', 1841 / 1300), ('nr-tablet', 'Tablet', 800 / 1290), ('nr-landscape', 'Mobile landscape', 605 / 1305), ('nr-portrait', 'Mobile portrait', 375 / 1417)]
+
+nr = [
+    f'''
+    <section class="cs-section" id="overview" aria-labelledby="overview-title" {photos([('nr-home', NR_HOME)], 'new roots')}>
+      <div class="cs-head reveal-title"><h2 id="overview-title">new roots</h2>
+      <p class="cs-lead">A human-centred platform that helps newcomers settle into a new life in Sweden, one clear step at a time.</p></div>
+      {facts([('Role', 'Co-founder and creative director'), ('Team', 'Four co-founders, plus the UI/UX and video interns I led'), ('Timeline', 'October 2025 – June 2026'), ('Status', 'Soft launch at newroots.se')])}
+      <div class="reveal-title">{tile('nr-home', NR_HOME, 0)}</div>
+    </section>''',
+    section('problem', 'The problem', scatter + cards([
+        ('Scattered and unclear', 'Guidance on taxes, healthcare, housing and permits is spread over many websites, and it is not always consistent.'),
+        ('Mostly in Swedish', 'Many official resources are only in Swedish, and several do not work well with machine translation.'),
+        ('Hard to feel at home', 'Newcomers struggle to build a social network and often depend on scattered expat groups.')], 3, T('money', 'legal', 'school'))
+        + quote('How might we help newcomers find clear, trustworthy guidance and feel at home in Sweden, from the moment they decide to move?', accent=True)),
+    section('research', 'Research',
+        '<div class="cs-chips reveal-title"><span class="cs-chip">Survey</span><span class="cs-chip">Competitor review</span><span class="cs-chip">Keyword research</span><span class="cs-arrow" aria-hidden="true">→</span><span class="cs-chip">8 proto-personas</span><span class="cs-chip">Journey map</span></div>'
+        + cards([
+        ('The personnummer is the first domino', 'Without it, a BankID and a bank account, people cannot rent, bank or log in. So our guides start there.'),
+        ('People want a roadmap', 'They asked for one clear order of steps, which led to step-by-step guides.'),
+        ('The process is the barrier', 'Browser translation cannot read text in images, so we write in plain English and keep text out of images.'),
+        ('Edge cases have no answers', 'So every article has FAQs, and experts people can contact.'),
+        ('Belonging comes from peers', 'Friends made people feel at home, which led to events, the community and the podcast.'),
+        ('Trust is earned through clarity', 'Every article shows its author, its date and, where possible, its sources.')], 3, T(*[c for c in SCALES if c not in ('money', 'legal')]))
+        + quote('“Making friends with Swedish people is harder than sending a human to Mars and living there.”', 'Survey participant')),
+    section('architecture', 'Information architecture',
+        f'<div class="cs-hive reveal-title">{hive()}<div class="cs-scale" aria-hidden="true">' + ''.join(f'<i>{n}</i>' for n in (10, 20, 40, 60, 80, 90)) + '</div><p class="cs-hive__name" data-default="Pick a category"></p></div>',
+        'The structure changed three times as we learned how newcomers think about their problems. Four broad sections became life areas, because that is how people describe what they need. Today there are eight, each with its own colour, so you always know where you are. The hexagons echo the logo, so the brand and the navigation become the same thing.'),
+    section('brand', 'Brand identity', fit() + row(nr_brand),
+        'When a plant moves to new soil, it needs time, care and the right conditions to grow new roots. So does every newcomer. The logo is a rounded hexagon: in a honeycomb, every piece fits, just like a newcomer finding their place. The voice is friendly, never like a government office.',
+        photos_gd(nr_brand, 'new roots, brand identity')),
+    section('design-system', 'Design system', stats([('450+', 'variables'), ('8 × 6', 'category colour scales'), ('2', 'modes: light and dark'), ('41', 'icons, each in five sizes'), ('3', 'hexagon sizes'), ('8', 'categories')]) + tokens),
+    section('screens', 'Key screens', viewer(nr_screens).replace('cs-viewer', 'cs-viewer cs-viewer--framed', 1), attrs=photos([(n, a) for _, n, a, _ in nr_screens], 'new roots screens')),
+    section('responsive', 'Responsive design',
+        '<div class="cs-devices" data-reveal-row>' + ''.join(f'<div class="cs-device reveal-item" style="flex:{r:.3f} 1 0">{tile(n, "new roots home page on " + l.lower(), i)}<span>{l}</span></div>' for i, (n, l, r) in enumerate(nr_devices)) + '</div>',
+        'Four breakpoints. On phones the honeycomb takes up less height, and the footer folds into an accordion.',
+        photos([(n, 'new roots home page on ' + l.lower()) for n, l, _ in nr_devices], 'new roots, responsive')),
+    section('iterations', 'Iterations',
+        '<div class="cs-timeline"><span class="cs-timeline__fill"></span>'
+        '<div class="cs-step"><h3>Concepts we left behind</h3><p>A bookshelf layout and photo-led category pages, explored and archived in favour of the honeycomb.</p></div>'
+        '<div class="cs-step"><h3>From V1.0 to V1.1</h3><p>The header and breadcrumbs merged into one sticky bar, and the mobile honeycomb got smaller because it pushed content off the screen.</p></div>'
+        '<div class="cs-step"><h3>Decisions on the canvas</h3><p>Every page has a change log next to it, and new pages start from a short brief.</p></div></div>'),
+    section('status', 'Status and next steps',
+        stats([('130+', 'articles published by our content team'), ('10–20', 'newcomers in the next round of moderated tests')], 2)
+        + '<p class="reveal-title">new roots soft-launched in June 2026 at the Roots and Routes event. The admin panel our content team uses was my idea: I mapped out its structure and supervised the intern who built it.</p><p class="reveal-title">The tests will measure how quickly people find a guide, where they get confused, and what they search for but cannot find. The goal is simple: newcomers find what they need on their own.</p>'),
+    section('learned', 'What I learned', cards([
+        ('Good design goes unnoticed', 'Nobody mentioned the colours, the shapes or the icons, yet the colour coding works for everyone who uses the site.'),
+        ('Look at data, not opinions', 'The survey changed our categories and pushed me towards the podcast. Opinions are a starting point, but data makes the final call.'),
+        ('Delegating is not letting go', 'Leading the interns often meant being even more involved: setting the direction, answering questions and reviewing every step.'),
+        ('The canvas is only part of the job', 'Some weeks went by without me drawing a single line, because meetings, the team and reviews came first.')], 2, T('housing', 'money', 'school', 'legal'))
+        + '''<div class="cs-end reveal-title"><p>There is more to this story in the full case study.</p><div class="cs-links">
+        <a class="btn" href="/assets/pdf/Farzad-Shafai-Case-Study-new-roots.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-file"/></svg>Read the PDF</a>
+        <a class="btn" href="https://newroots.se" target="_blank" rel="noopener">Visit newroots.se</a>
+        <a class="btn" href="/ui-ux/relotrack/">Next: reloTrack<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div></div>'''),
+]
+page('newroots', 'new roots', 'Case study: new roots, a human-centred platform that helps newcomers settle into a new life in Sweden. Research, information architecture, brand, design system and screens by Farzad Shafai.', '#1a8cb3', nr)
+
+# ---------- reloTrack ----------
+LOGO = json.load(open(os.path.join(ROOT, '_build/relotrack-logo.json')))
+BLUE, GREEN, MAGENTA = '#0064d7', '#00926e', '#960796'
+move = ('<div class="cs-move"><svg viewBox="0 0 640 260" role="img" aria-label="The reloTrack logo is taken apart, moved and put back together">'
+        '<rect class="cs-move__slot" x="26" y="26" width="248" height="208" rx="20"/><rect class="cs-move__slot" x="366" y="26" width="248" height="208" rx="20"/>'
+        + ''.join(f'<path d="{d}" fill="{c}"/>' for k, c in (('tri', BLUE), ('sq', GREEN), ('ci', MAGENTA)) for d in LOGO[k])
+        + f'</svg><div class="cs-move__steps"><button type="button" style="--c:{BLUE}">Dismantle</button><button type="button" style="--c:{MAGENTA}">Relocate</button><button type="button" style="--c:{GREEN}">Reassemble</button></div></div>')
+
+qr = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm8-2h3v3h-3v-3zm5 0h3v3h-3v-3zm-2.500 3h3v3h-3v-3zM13 18h3v3h-3v-3zm5 0h3v3h-3v-3z"/></svg>'
+# Names taken from the app's own container screen
+nodes = [(0, '01. 40 ft. OT', 'container'), (1, 'Wooden Crate 37', 'package'), (2, 'cBelt', 'part'), (3, 'cBeltEComponents', 'part'), (3, 'cBeltDisplayHolder', 'part'), (2, 'cPanelPartB', 'part'), (1, 'Wooden Crate 92', 'package'), (2, 'GripBoltA234', 'part')]
+tree = ('<div class="cs-tree">' + ''.join(f'<button class="cs-node" type="button" data-lvl="{l}" style="--lvl:{l}">{qr}{n}<small>{d}</small></button>' for l, n, d in nodes)
+        + '<p class="cs-tree__hint">Pick any item to see where it belongs.</p></div>')
+
+lights = ('<div class="cs-lights reveal-title"><div class="cs-lights__bar"><p data-on="Factories are dark. Try switching off the lights." data-off="Much easier on the eyes. Dark mode was part of the design from day one.">Factories are dark. Try switching off the lights.</p>'
+          '<button class="cs-switch" type="button" role="switch" aria-checked="true" aria-label="Factory lights"><i></i></button></div>'
+          + cards([
+              ('Workers wear gloves', 'They have to take them off to use a phone, so every task needs as few steps as possible.'),
+              ('Phones break on site', 'Workers choose cheaper Android phones for a rough site, so we designed for Android first.'),
+              ('Managers could not see the site', 'They could only watch boxes being filled. The web app shows them what is happening.'),
+              ('Months pass between the two ends', 'Projects are handed off with all their data. Assemblers can read, but not change anything.'),
+              ('My colour meanings were an assumption', 'Usability testing proved my first colour story wrong, so I reassigned the colours to follow the journey.')], 6).replace('cs-cards reveal-title', 'cs-cards cs-cards--five') + '</div>')
+
+rt_phones = [
+    ('rt-ph-login', 'Scan from the menu', 'reloTrack app menu with a large tap-to-scan QR button'),
+    ('rt-ph-tree', 'Parts and their children', 'reloTrack app: a tree of parts and their children'),
+    ('rt-ph-part', 'Every part, measured', 'reloTrack app: part details with its size, weight, package and container'),
+    ('rt-ph-photos', 'Photos saved to the part', 'reloTrack app: selecting photos of a package'),
+    ('rt-ph-plan', 'Limits you can see', 'reloTrack app: the plan, storage and QR codes left'),
+    ('rt-ph-profile', 'Profile', 'reloTrack app: editing contact details'),
+]
+phones = ('<div class="cs-phones-wrap"><div class="cs-phones" tabindex="0" role="group" aria-label="Screens of the mobile app">'
+          + ''.join(f'<div class="cs-phone">{tile(n, a, i, "")}<span>{l}</span></div>' for i, (n, l, a) in enumerate(rt_phones))
+          + '</div><div class="cs-phones-nav"><button type="button" data-dir="-1" aria-label="Previous screens"><svg width="20" height="20" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><button type="button" data-dir="1" aria-label="More screens"><svg width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div></div>')
+
+RT_PEOPLE = 'reloTrack web app: people by project, with a role menu open'
+rt_web = [
+    ('Containers', 'rt-containers', 'reloTrack web app: the containers of a project, with photos and documents', 'Every container, document and photo of a project, from a desk far away from the site.'),
+    ('Exports', 'rt-web-export', 'reloTrack web app: exporting projects, with the progress of each export', 'When the dismantling is done, a project is handed off with all its images and data. It only takes a phone number.'),
+    ('Subscription', 'rt-web-subs', 'reloTrack web app: changing storage and seats of a subscription', 'Quotas change colour as they fill up, so admins can act before work stops.'),
+]
+rt_pages = [('rt-web-dismantle', 'Dismantling', 'reloTrack website: the dismantling page, in blue', BLUE), ('rt-web-relocation', 'Relocation', 'reloTrack website: the relocation page, in magenta', MAGENTA), ('rt-web-reassemble', 'Re-assembly', 'reloTrack website: the re-assembly page, in green', GREEN)]
+changes = [
+    ('People lost their place when they were interrupted.', 'A breadcrumb on every screen', 'From the camera to the details. People noticed it and were happy with it.'),
+    ('They opened the edit screen just to see where a part belonged.', 'A hierarchy tree', 'Parents, package and container, right in the details tab.'),
+    ('The contact cards on the project page went unused.', 'An activity log', 'A live feed of everything logged. It was so useful that the company put it behind a paywall.'),
+    ('Most people looked for a way to make the list bigger.', 'A full-screen list', 'It later held batch editing and reporting tools.'),
+    ('On the factory floor, people tapped the drawer handle instead of swiping.', 'A menu button', 'Planned, but not built while I was there.'),
+]
+
+rt = [
+    f'''
+    <section class="cs-section" id="overview" aria-labelledby="overview-title" {photos([('rt-people', RT_PEOPLE)], 'reloTrack')}>
+      <div class="cs-head reveal-title"><h2 id="overview-title">reloTrack</h2>
+      <p class="cs-lead">Relocating machinery and whole factory lines, one QR code at a time.</p></div>
+      {facts([('Role', 'Brand designer and UI/UX designer'), ('Team', 'Sole designer in a team of six'), ('Timeline', 'Late 2021 – October 2025'), ('Status', 'Live on the app stores and the web')])}
+      <div class="reveal-title">{tile('rt-people', RT_PEOPLE, 0)}</div>
+      <p class="reveal-title">A product by Centroid. I designed the web app, the Android app and the website, plus the brand identity, sixteen email templates and a design system.</p>
+    </section>''',
+    '<section class="cs-section" id="numbers" aria-labelledby="numbers-title"><div class="cs-band reveal-title"><h3 id="numbers-title">Production lines for a major German car maker, moved in four months</h3>'
+        + stats([('7', 'production lines dismantled'), ('2,000+', 'QR codes generated'), ('1,500+', 'parts catalogued'), ('10,000+', 'photos stored'), ('600+', 'packages prepared'), ('2,000+ t', 'of equipment moved')]) + '</div></section>',
+    section('problem', 'The problem', f'''<div class="cs-split">{tree}<div class="cs-brand__side reveal-title"><h3>Everything is an entity</h3><p>A part, a package or a container. Each gets a QR code with its data and photos. Parts sit in a parent-and-child tree, so the structure of each machine survives the move.</p>
+        <h3>Two companies, two ends of the journey</h3><p>One takes the line apart and logs every part. Two to five months later, the other scans each box to see what is inside.</p>
+        <h3>One design, every role</h3><p>I designed every screen for a user with all permissions. What each person can do is decided by their role.</p></div></div>''',
+        'Relocating a production line means taking thousands of parts apart, packing them, shipping them and putting them back together somewhere else. Without one shared record, assets go missing, teams fall out of sync, and time and money leak away.'),
+    section('site', 'What we learned on site', lights, 'The company needed the app for its own relocation work, so its project manager became our first user, interviewee and test subject.'),
+    section('brand', 'Brand identity', move + f'''<div class="cs-actions reveal-title"><span class="cs-action" style="background:{BLUE}">Blue informs</span><span class="cs-action" style="background:{GREEN}">Green confirms</span><span class="cs-action" style="background:{MAGENTA}">Magenta cancels</span></div>''',
+        'Tiny lines build simple shapes, and simple shapes build the whole, just like a machine is made of small parts. Each shape and colour stands for one phase of a relocation, and in the apps the same colours guide every action.'),
+    section('mobile', 'Mobile app: built for the field', phones, 'Dismantlers work in noisy halls, often with gloves on, against a deadline. Scan a code, assign it, measure the part, done.', photos([(n, a) for n, _, a in rt_phones], 'reloTrack mobile app')),
+    section('web', 'Web app: the big picture', viewer(rt_web), attrs=photos([(n, a) for _, n, a, _ in rt_web], 'reloTrack web app')),
+    section('design-system', 'Design system', f'''<div class="reveal-title">{tile('rt-ds', 'Overview of the reloTrack design system: type, buttons, inputs, cards and lists in light and dark', 0)}</div>''',
+        'It started with one table of every colour, its hex code and where it was used. That alone made life easier for the developers. Over four months, as a side project, it grew into a full system, applied step by step so the product never had to pause.', photos([('rt-ds', 'Overview of the reloTrack design system')], 'reloTrack design system')),
+    section('website', 'Website, plans and emails', '<div class="cs-pages" data-reveal-row>' + ''.join(f'<div class="cs-page reveal-item">{tile(n, a, i, "")}<span style="color:{c}">{l}</span></div>' for i, (n, l, a, c) in enumerate(rt_pages)) + '</div>',
+        'One landing page for each phase, each in its own colour. I also designed the plans and payments from scratch, and sixteen email templates that I built in HTML and CSS.', photos([(n, a) for n, _, a, _ in rt_pages], 'reloTrack website')),
+    section('changes', 'Changed by real use', '<div class="cs-changes"><div class="cs-changes__top"><span>What people did</span><span>What I changed</span></div>'
+        + ''.join(f'<div class="cs-change reveal-title"><p>{a}</p><div><h3>{b}</h3><p>{c}</p></div></div>' for a, b, c in changes) + '</div>'),
+    section('learned', 'What I learned', cards([
+        ('Simplicity is what I am proud of', 'Organising extremely complicated, connected data, and showing all of it without overloading the user.'),
+        ('Fresh eyes', 'As the only designer, I let my designs rest for a few days before going back to them.'),
+        ('Let it grow', 'I was in a rush to build a design system. Next time, I would let it grow with the product.'),
+        ('UX first, then UI', 'Presenting the flow and the details at once made things harder for the developers.'),
+        ('Document everything', 'I had all the frames, but not always the story behind them.')], 3, wide=(0,))
+        + '''<div class="cs-end reveal-title"><p>See how new roots came together.</p><div class="cs-links">
+        <a class="btn" href="/ui-ux/newroots/">new roots<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div></div>'''),
+]
+page('relotrack', 'reloTrack', 'Case study: reloTrack, an app for relocating machinery and whole factory lines with QR codes. Brand, mobile app, web app, website and design system by Farzad Shafai.', GREEN, rt)
