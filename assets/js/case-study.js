@@ -54,8 +54,8 @@
     function draw() {
       ticking = false;
       var r = box.getBoundingClientRect(), vh = window.innerHeight;
-      // Starts once most of the box is in view, and is done when the box sits in the middle of the screen
-      var from = vh - r.height * .8, to = vh * .42 - r.height / 2;
+      // Starts once most of the box is in view, and is done just before the box reaches the middle of the screen
+      var from = vh - r.height * .8, to = vh * .55 - r.height / 2;
       var p = reduced ? 1 : clamp((from - r.top) / (from - to), 0, 1);
       var W = r.width / 2, H = r.height / 2;
       wins.forEach(function (w, i) {
@@ -200,7 +200,8 @@
     function draw() {
       ticking = false;
       var r = box.getBoundingClientRect(), vh = window.innerHeight;
-      var from = vh - r.height * .6, to = vh * .42 - r.height / 2;
+      // Done while the picture is still a little below the middle of the screen
+      var from = vh - r.height * .6, to = vh * .62 - r.height / 2;
       var p = reduced ? 1 : clamp((from - r.top) / (from - to), 0, 1);
       var k = 1 - Math.pow(1 - p, 2);
       piece.setAttribute('transform', 'translate(' + dx * (1 - k) + ' ' + (dy * (1 - k) - Math.sin(k * Math.PI) * 40) + ') rotate(' + 60 * (1 - k) + ' ' + piece.getAttribute('data-c') + ')');
