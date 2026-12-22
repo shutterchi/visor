@@ -313,6 +313,12 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
 
 .card__collage { width: 100%; height: auto; aspect-ratio: 1020 / 786; }
 
+/* The collage builds itself up, picture by picture (assets/js/cards.js); the canvas sits on top of the normal picture until it is done */
+.card[data-build] { position: relative; }
+.card__build { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 510 / 393; pointer-events: none; transition: opacity .35s linear; }
+.card__build.is-gone { opacity: 0; }
+.is-building .card__collage { opacity: 0; }
+
 .card__content {
   margin-top: 8px;
   padding: 0 36px;
