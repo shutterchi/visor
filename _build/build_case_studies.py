@@ -280,7 +280,7 @@ nr = [
         ['new roots soft-launched in June 2026 at the Roots and Routes event, and our content team has published more than 130 articles so far. The admin panel they use was my idea: I mapped out its structure and supervised the intern who built it.',
          'Next, we will run moderated tests with 10 to 20 newcomers. They will show us how quickly people find a guide, where they get confused, and what they search for but cannot find. The goal is simple: newcomers find what they need on their own.']),
     section('learned', 'What I learned', notes([
-        ('Good design goes unnoticed', 'Nobody mentioned the colours, the shapes or the icons, yet the colour coding works for everyone who uses the site.'),
+        ('Good design goes unnoticed', 'When the design does its job, people simply find their way. They follow the colours without having to think about them.'),
         ('Look at data, not opinions', 'The survey changed our categories and pushed me towards the podcast. Opinions are a starting point, but data makes the final call.'),
         ('Delegating is not letting go', 'Leading the interns often meant being even more involved: setting the direction, answering questions and reviewing every step.'),
         ('The canvas is only part of the job', 'Some weeks went by without me drawing a single line, because meetings, the team and reviews came first.')], 2)
