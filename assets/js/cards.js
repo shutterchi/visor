@@ -1,6 +1,6 @@
 // Home page cards: each collage starts as one picture filling the space, and makes room for the next one,
 // and the next, until the grid is complete. When it is done, the normal collage picture takes over.
-// To go back to the old version: see the tag "before-card-build" in the repository.
+// To go back to the old version: undo commit 1ddee19 (the version before it is 9a3f4ff).
 (function () {
   var cards = document.querySelectorAll('.card[data-build]');
   if (!cards.length || !('IntersectionObserver' in window)) return;
