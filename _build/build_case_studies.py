@@ -4,7 +4,7 @@ Text comes from the Figma frames "UIUX / newroots" and "UIUX / relotrack", short
 Shared parts (icon sprite, nav, footer) are copied from index.html.
 Run from the repository root:  python3 _build/build_case_studies.py  (then python3 _build/stamp.py)
 """
-import html, json, math, os
+import html, json, math, os, re
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -51,14 +51,6 @@ def section(sid, title, body, intro='', attrs=''):
       {body}
     </section>'''
 
-def cards(items, cols=3, tints=None, wide=()):
-    """tints: [(background, title colour), ...]"""
-    out = []
-    for i, (t, p) in enumerate(items):
-        st = f' style="--tint:{tints[i % len(tints)][0]};--ink:{tints[i % len(tints)][1]}"' if tints else ''
-        out.append(f'<article class="cs-card{" cs-card--wide" if i in wide else ""}"{st}><h3>{t}</h3><p>{p}</p></article>')
-    return f'<div class="cs-cards reveal-title" style="--cols:{cols}">{"".join(out)}</div>'
-
 def notes(items, cols=2):
     """Plain title and text in columns, like the sub-sections on the Visual Design page"""
     return f'<div class="cs-notes reveal-title" style="--cols:{cols}">' + ''.join(f'<div><h3>{t}</h3><p>{p}</p></div>' for t, p in items) + '</div>'
@@ -68,24 +60,18 @@ def stats(items, cols=3):
         f'<div class="cs-stat"><b data-count="{esc(n)}">{n}</b><span>{l}</span></div>' for n, l in items) + '</div>'
 
 def facts(items):
-    return '<div class="cs-facts reveal-title">' + ''.join(f'<div class="cs-fact"><span>{a}</span><b>{b}</b></div>' for a, b in items) + '</div>'
+    return '<div class="cs-facts reveal-title">' + ''.join(f'<div><span>{a}</span><b>{b}</b></div>' for a, b in items) + '</div>'
 
 def quote(text, cite='', accent=False):
     c = f'<cite>{cite}</cite>' if cite else ''
     return f'<blockquote class="cs-quote{" cs-quote--accent" if accent else ""}"><p>{text}</p>{c}</blockquote>'
 
 def split_viewer(tabs):
-    """Tabs in a box with the text below them (1/3), the screen next to them (2/3). Same tabs format as viewer()."""
+    """Tabs in a box with the text below them (1/3), the screen next to them (2/3). tabs: [(label, name, alt, text)]"""
     t = ''.join(f'<button class="cs-tab" type="button" role="tab" aria-selected="false">{l}<span class="cs-tab__bar"></span></button>' for l, *_ in tabs)
     x = ''.join(f'<p>{txt}</p>' for *_, txt in tabs)
     p = ''.join(f'<div role="tabpanel">{tile(n, alt, i)}</div>' for i, (l, n, alt, txt) in enumerate(tabs))
     return f'<div class="cs-viewer cs-viewer--split"><div class="cs-side"><div class="cs-tabs" role="tablist">{t}</div><div class="cs-stage">{x}</div></div><div class="cs-stage">{p}</div></div>'
-
-def viewer(tabs, wrap=lambda s: s):
-    """tabs: [(label, name, alt, text)]"""
-    t = ''.join(f'<button class="cs-tab" type="button" role="tab" aria-selected="false">{l}<span class="cs-tab__bar"></span></button>' for l, *_ in tabs)
-    p = ''.join(f'<div class="cs-panel" role="tabpanel"><p>{txt}</p>{wrap(tile(n, alt, i))}</div>' for i, (l, n, alt, txt) in enumerate(tabs))
-    return f'<div class="cs-viewer"><div class="cs-tabs" role="tablist">{t}</div><div class="cs-stage">{p}</div></div>'
 
 def page(slug, title, desc, accent, sections):
     out = f'''<!doctype html>
@@ -299,10 +285,18 @@ page('newroots', 'new roots', 'Case study: new roots, a human-centred platform t
 # ---------- reloTrack ----------
 LOGO = json.load(open(os.path.join(ROOT, '_build/relotrack-logo.json')))
 BLUE, GREEN, MAGENTA = '#0064d7', '#00926e', '#960796'
-move = ('<div class="cs-move"><svg viewBox="0 0 640 260" role="img" aria-label="The reloTrack logo is taken apart, moved and put back together">'
-        '<rect class="cs-move__slot" x="26" y="26" width="248" height="208" rx="20"/><rect class="cs-move__slot" x="366" y="26" width="248" height="208" rx="20"/>'
-        + ''.join(f'<path d="{d}" fill="{c}"/>' for k, c in (('tri', BLUE), ('sq', GREEN), ('ci', MAGENTA)) for d in LOGO[k])
-        + f'</svg><div class="cs-move__steps"><button type="button" style="--c:{BLUE}">Dismantle</button><button type="button" style="--c:{MAGENTA}">Relocate</button><button type="button" style="--c:{GREEN}">Reassemble</button></div></div>')
+PARTS = (('tri', BLUE), ('sq', GREEN), ('ci', MAGENTA))
+def mark(k, c):
+    """One shape of the logo as a small icon, made of its own lines"""
+    n = [float(v) for d in LOGO[k] for v in re.findall(r'-?[0-9.]+', d)]
+    x, y = min(n[::2]), min(n[1::2]); w, h = max(n[::2]) - x, max(n[1::2]) - y; m = max(w, h)
+    return f'<svg viewBox="{x - (m - w) / 2:.1f} {y - (m - h) / 2:.1f} {m:.1f} {m:.1f}" fill="{c}" aria-hidden="true">' + ''.join(f'<path d="{d}"/>' for d in LOGO[k]) + '</svg>'
+# The logo's lines, huge and faint: the same background texture the apps use
+texture = '<g class="cs-move__texture" transform="translate(-20 -330) scale(3.4)">' + ''.join(f'<path d="{d}"/>' for k, _ in PARTS for d in LOGO[k]) + '</g>'
+move = ('<div class="cs-move"><svg viewBox="0 0 640 270" role="img" aria-label="The reloTrack logo is taken apart, moved and put back together">' + texture
+        + ''.join(f'<path class="cs-move__line" d="{d}" fill="{c}"/>' for k, c in PARTS for d in LOGO[k])
+        + f'</svg><div class="cs-toggle cs-move__steps" role="group" aria-label="Phases of a relocation"><button type="button" style="--c:{BLUE}">Dismantle</button><button type="button" style="--c:{MAGENTA}">Relocate</button><button type="button" style="--c:{GREEN}">Reassemble</button></div></div>')
+meanings = '<div class="cs-meanings reveal-title">' + ''.join(f'<div>{mark(k, c)}<h3>{t}</h3></div>' for k, c, t in (('tri', BLUE, 'Blue informs'), ('sq', GREEN, 'Green confirms'), ('ci', MAGENTA, 'Magenta cancels'))) + '</div>'
 
 qr = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm8-2h3v3h-3v-3zm5 0h3v3h-3v-3zm-2.500 3h3v3h-3v-3zM13 18h3v3h-3v-3zm5 0h3v3h-3v-3z"/></svg>'
 # Names taken from the app's own container screen
@@ -312,12 +306,12 @@ tree = ('<div class="cs-tree">' + ''.join(f'<button class="cs-node" type="button
 
 lights = ('<div class="cs-lights reveal-title"><div class="cs-lights__bar"><p data-on="Factories are dark. Try switching off the lights." data-off="Much easier on the eyes. Dark mode was part of the design from day one.">Factories are dark. Try switching off the lights.</p>'
           '<button class="cs-switch" type="button" role="switch" aria-checked="true" aria-label="Factory lights"><i></i></button></div>'
-          + cards([
+          + notes([
               ('Workers wear gloves', 'They have to take them off to use a phone, so every task needs as few steps as possible.'),
               ('Phones break on site', 'Workers choose cheaper Android phones for a rough site, so we designed for Android first.'),
               ('Managers could not see the site', 'They could only watch boxes being filled. The web app shows them what is happening.'),
               ('Months pass between the two ends', 'Projects are handed off with all their data. Assemblers can read, but not change anything.'),
-              ('My colour meanings were an assumption', 'Usability testing proved my first colour story wrong, so I reassigned the colours to follow the journey.')], 6).replace('cs-cards reveal-title', 'cs-cards cs-cards--five') + '</div>')
+              ('My colour meanings were an assumption', 'Usability testing proved my first colour story wrong, so I reassigned the colours to follow the journey.')], 3).replace(' reveal-title', '') + '</div>')
 
 rt_phones = [
     ('rt-ph-login', 'Scan from the menu', 'reloTrack app menu with a large tap-to-scan QR button'),
@@ -327,8 +321,8 @@ rt_phones = [
     ('rt-ph-plan', 'Limits you can see', 'reloTrack app: the plan, storage and QR codes left'),
     ('rt-ph-profile', 'Profile', 'reloTrack app: editing contact details'),
 ]
-phones = ('<div class="cs-phones-wrap"><div class="cs-phones" tabindex="0" role="group" aria-label="Screens of the mobile app">'
-          + ''.join(f'<div class="cs-phone">{tile(n, a, i, "")}<span>{l}</span></div>' for i, (n, l, a) in enumerate(rt_phones))
+phones = ('<div class="cs-phones-wrap"><div class="cs-phones" data-steps tabindex="0" role="group" aria-label="Screens of the mobile app">'
+          + ''.join(f'<div class="cs-phone" style="--i:{i}">{tile(n, a, i)}<span>{l}</span></div>' for i, (n, l, a) in enumerate(rt_phones))
           + '</div><div class="cs-phones-nav"><button type="button" data-dir="-1" aria-label="Previous screens"><svg width="20" height="20" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><button type="button" data-dir="1" aria-label="More screens"><svg width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div></div>')
 
 RT_PEOPLE = 'reloTrack web app: people by project, with a role menu open'
@@ -350,35 +344,35 @@ rt = [
     f'''
     <section class="cs-section" id="overview" aria-labelledby="overview-title" {photos([('rt-people', RT_PEOPLE)], 'reloTrack')}>
       <div class="cs-head reveal-title"><h2 id="overview-title">reloTrack</h2>
-      <p class="cs-lead">Relocating machinery and whole factory lines, one QR code at a time.</p></div>
+      <p>Relocating machinery and whole factory lines, one QR code at a time.</p></div>
       {facts([('Role', 'Brand designer and UI/UX designer'), ('Team', 'Sole designer in a team of six'), ('Timeline', 'Late 2021 – October 2025'), ('Status', 'Live on the app stores and the web')])}
       <div class="reveal-title">{tile('rt-people', RT_PEOPLE, 0)}</div>
       <p class="reveal-title">A product by Centroid. I designed the web app, the Android app and the website, plus the brand identity, sixteen email templates and a design system.</p>
     </section>''',
-    '<section class="cs-section" id="numbers" aria-labelledby="numbers-title"><div class="cs-band reveal-title"><h3 id="numbers-title">Production lines for a major German car maker, moved in four months</h3>'
-        + stats([('7', 'production lines dismantled'), ('2,000+', 'QR codes generated'), ('1,500+', 'parts catalogued'), ('10,000+', 'photos stored'), ('600+', 'packages prepared'), ('2,000+ t', 'of equipment moved')]) + '</div></section>',
-    section('problem', 'The problem', f'''<div class="cs-split">{tree}<div class="cs-brand__side reveal-title"><h3>Everything is an entity</h3><p>A part, a package or a container. Each gets a QR code with its data and photos. Parts sit in a parent-and-child tree, so the structure of each machine survives the move.</p>
-        <h3>Two companies, two ends of the journey</h3><p>One takes the line apart and logs every part. Two to five months later, the other scans each box to see what is inside.</p>
-        <h3>One design, every role</h3><p>I designed every screen for a user with all permissions. What each person can do is decided by their role.</p></div></div>''',
+    section('numbers', 'Production lines for a major German car maker, moved in four months',
+        stats([('7', 'production lines dismantled'), ('2,000+', 'QR codes generated'), ('1,500+', 'parts catalogued'), ('10,000+', 'photos stored'), ('600+', 'packages prepared'), ('2,000+ t', 'of equipment moved')])),
+    section('problem', 'The problem', f'''<div class="cs-split">{tree}<div class="cs-notes reveal-title" style="--cols:1"><div><h3>Everything is an entity</h3><p>A part, a package or a container. Each gets a QR code with its data and photos. Parts sit in a parent-and-child tree, so the structure of each machine survives the move.</p></div>
+        <div><h3>Two companies, two ends of the journey</h3><p>One takes the line apart and logs every part. Two to five months later, the other scans each box to see what is inside.</p></div>
+        <div><h3>One design, every role</h3><p>I designed every screen for a user with all permissions. What each person can do is decided by their role.</p></div></div></div>''',
         'Relocating a production line means taking thousands of parts apart, packing them, shipping them and putting them back together somewhere else. Without one shared record, assets go missing, teams fall out of sync, and time and money leak away.'),
     section('site', 'What we learned on site', lights, 'The company needed the app for its own relocation work, so its project manager became our first user, interviewee and test subject.'),
-    section('brand', 'Brand identity', move + f'''<div class="cs-actions reveal-title"><span class="cs-action" style="background:{BLUE}">Blue informs</span><span class="cs-action" style="background:{GREEN}">Green confirms</span><span class="cs-action" style="background:{MAGENTA}">Magenta cancels</span></div>''',
+    section('brand', 'Brand identity', move + meanings,
         'Tiny lines build simple shapes, and simple shapes build the whole, just like a machine is made of small parts. Each shape and colour stands for one phase of a relocation, and in the apps the same colours guide every action.'),
     section('mobile', 'Mobile app: built for the field', phones, 'Dismantlers work in noisy halls, often with gloves on, against a deadline. Scan a code, assign it, measure the part, done.', photos([(n, a) for n, _, a in rt_phones], 'reloTrack mobile app')),
-    section('web', 'Web app: the big picture', viewer(rt_web), attrs=photos([(n, a) for _, n, a, _ in rt_web], 'reloTrack web app')),
+    section('web', 'Web app: the big picture', split_viewer(rt_web), attrs=photos([(n, a) for _, n, a, _ in rt_web], 'reloTrack web app')),
     section('design-system', 'Design system', f'''<div class="reveal-title">{tile('rt-ds', 'Overview of the reloTrack design system: type, buttons, inputs, cards and lists in light and dark', 0)}</div>''',
         'It started with one table of every colour, its hex code and where it was used. That alone made life easier for the developers. Over four months, as a side project, it grew into a full system, applied step by step so the product never had to pause.', photos([('rt-ds', 'Overview of the reloTrack design system')], 'reloTrack design system')),
-    section('website', 'Website, plans and emails', '<div class="cs-pages" data-reveal-row>' + ''.join(f'<div class="cs-page reveal-item">{tile(n, a, i, "")}<span style="color:{c}">{l}</span></div>' for i, (n, l, a, c) in enumerate(rt_pages)) + '</div>',
+    section('website', 'Website, plans and emails', '<div class="cs-pages" data-steps>' + ''.join(f'<div class="cs-page" style="--i:{i}">{tile(n, a, i)}<span>{l}</span></div>' for i, (n, l, a, c) in enumerate(rt_pages)) + '</div>',
         'One landing page for each phase, each in its own colour. I also designed the plans and payments from scratch, and sixteen email templates that I built in HTML and CSS.', photos([(n, a) for n, _, a, _ in rt_pages], 'reloTrack website')),
     section('changes', 'Changed by real use', '<div class="cs-changes"><div class="cs-changes__top"><span>What people did</span><span>What I changed</span></div>'
         + ''.join(f'<div class="cs-change reveal-title"><p>{a}</p><div><h3>{b}</h3><p>{c}</p></div></div>' for a, b, c in changes) + '</div>'),
-    section('learned', 'What I learned', cards([
+    section('learned', 'What I learned', notes([
         ('Simplicity is what I am proud of', 'Organising extremely complicated, connected data, and showing all of it without overloading the user.'),
         ('Fresh eyes', 'As the only designer, I let my designs rest for a few days before going back to them.'),
         ('Let it grow', 'I was in a rush to build a design system. Next time, I would let it grow with the product.'),
         ('UX first, then UI', 'Presenting the flow and the details at once made things harder for the developers.'),
-        ('Document everything', 'I had all the frames, but not always the story behind them.')], 3, wide=(0,))
-        + '''<div class="cs-end reveal-title"><p>See how new roots came together.</p><div class="cs-links">
-        <a class="btn" href="/ui-ux/newroots/">new roots<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div></div>'''),
+        ('Document everything', 'I had all the frames, but not always the story behind them.')], 3)
+        + '''<div class="cs-more reveal-title"><p>See how new roots came together.</p>
+        <a class="btn" href="/ui-ux/newroots/">new roots<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>'''),
 ]
 page('relotrack', 'reloTrack', 'Case study: reloTrack, an app for relocating machinery and whole factory lines with QR codes. Brand, mobile app, web app, website and design system by Farzad Shafai.', GREEN, rt)
