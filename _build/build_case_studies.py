@@ -352,8 +352,7 @@ rt = [
     section('numbers', 'Production lines for a major German car maker, moved in four months',
         stats([('7', 'production lines dismantled'), ('2,000+', 'QR codes generated'), ('1,500+', 'parts catalogued'), ('10,000+', 'photos stored'), ('600+', 'packages prepared'), ('2,000+ t', 'of equipment moved')])),
     section('problem', 'The problem', f'''<div class="cs-split">{tree}<div class="cs-notes reveal-title" style="--cols:1"><div><h3>Everything is an entity</h3><p>A part, a package or a container. Each gets a QR code with its data and photos. Parts sit in a parent-and-child tree, so the structure of each machine survives the move.</p></div>
-        <div><h3>Two companies, two ends of the journey</h3><p>One takes the line apart and logs every part. Two to five months later, the other scans each box to see what is inside.</p></div>
-        <div><h3>One design, every role</h3><p>I designed every screen for a user with all permissions. What each person can do is decided by their role.</p></div></div></div>''',
+        <div><h3>Two companies, two ends of the journey</h3><p>One takes the line apart and logs every part. Two to five months later, the other scans each box to see what is inside.</p></div></div></div>''',
         'Relocating a production line means taking thousands of parts apart, packing them, shipping them and putting them back together somewhere else. Without one shared record, assets go missing, teams fall out of sync, and time and money leak away.'),
     section('site', 'What we learned on site', lights, 'The company needed the app for its own relocation work, so its project manager became our first user, interviewee and test subject.'),
     section('brand', 'Brand identity', move + meanings,
