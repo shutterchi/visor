@@ -104,12 +104,13 @@
     var MAP = { light: { bg: 10, card: 20, pos: 40, neg: 60, text: 80 }, dark: { bg: 90, card: 80, pos: 60, neg: 40, text: 20 } };
     function paint(mode) {
       var m = MAP[mode];
+      box.setAttribute('data-mode', mode);
       demo.style.background = mode === 'dark' ? '#000' : '#fff';
       all('.cs-demo__card', demo).forEach(function (c) {
         var s = data[c.getAttribute('data-cat')];
         c.style.background = s[IDX[m.bg]];
         c.querySelector('b').style.color = s[IDX[m.text]];
-        all('i', c).forEach(function (i) { i.style.background = s[IDX[m.card]]; });
+        all('i', c).forEach(function (i, n) { i.style.background = s[IDX[n ? m.card : m.pos]]; });
         var u = c.querySelector('u'); u.style.background = s[IDX[m.neg]]; u.style.color = s[IDX[m.bg]];
       });
       btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); });

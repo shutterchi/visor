@@ -184,13 +184,19 @@ scatter = ('<div class="cs-scatter" role="img" aria-label="Twenty scattered webs
            + f'<div class="cs-scatter__hive">{hive(glyphs=False)}</div>'
            + '<p class="cs-scatter__label">More than twenty websites</p><p class="cs-scatter__label cs-scatter__label--after">One place</p></div>')
 
-grid = '<div class="cs-grid" aria-hidden="true"><em></em>' + ''.join(f'<em>{n}</em>' for n in (10, 20, 40, 60, 80, 90)) + ''.join(
-    f'<b>{c}</b>' + ''.join(f'<i style="background:{x}"></i>' for x in s) for c, s in SCALES.items()) + '</div>'
+# Each role points to one step in light mode and another in dark mode (page 15 of the case study PDF)
+STEPS = [10, 20, 40, 60, 80, 90]
+ROLES = [('10', 10, 90), ('20', 20, 80), ('positive', 40, 60), ('negative', 60, 40), ('80', 80, 20)]
+strip = lambda n, m: f'<span class="cs-roles__strip" data-side="{m}">' + ''.join(f'<i style="background:{v[STEPS.index(n)]}"></i>' for v in SCALES.values()) + '</span>'
+grid = ('<div class="cs-roles" role="img" aria-label="Every role and its colours in light mode and in dark mode. Positive is a soft shade in light mode and a bright one in dark mode.">'
+        '<b></b><em data-side="light">Light</em><em data-side="dark">Dark</em>'
+        + ''.join(f'<b>{r}<small>{a} → {b}</small></b>{strip(a, "light")}{strip(b, "dark")}' for r, a, b in ROLES) + '</div>')
 demo = '<div class="cs-demo">' + ''.join(
     f'<div class="cs-demo__card" data-cat="{c}"><b>{c}</b><i></i><i></i><u>open</u></div>' for c in ('migration', 'money', 'school', 'culture')) + '</div>'
-tokens = (f'<div class="cs-tokens reveal-title" data-scales="{esc(json.dumps(SCALES))}">{grid}'
-          f'<div class="cs-preview"><h3>One token, two modes</h3><p>In dark mode every token points to another step of the same scale, so each category adapts without new colours.</p>'
-          f'<div class="cs-toggle" role="group" aria-label="Colour mode"><button type="button" data-mode="light" aria-pressed="true">Light</button><button type="button" data-mode="dark" aria-pressed="false">Dark</button></div>{demo}</div></div>')
+tokens = (f'<div class="cs-tokens reveal-title" data-scales="{esc(json.dumps(SCALES))}">'
+          f'<div class="cs-tokens__text"><h3>One token, two modes</h3><p>Every colour has a role, and each role points to one step of the scale in light mode and another one in dark mode. “Positive”, for example, is a soft shade in light mode and a bright one in dark mode. So every category adapts without new colours.</p>'
+          f'<div class="cs-toggle" role="group" aria-label="Colour mode"><button type="button" data-mode="light" aria-pressed="true">Light</button><button type="button" data-mode="dark" aria-pressed="false">Dark</button></div></div>'
+          f'{grid}{demo}</div>')
 
 def fit():
     """The logo's sharp grid with one empty place, and the soft hexagon that belongs there.
