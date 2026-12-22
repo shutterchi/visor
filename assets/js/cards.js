@@ -43,8 +43,9 @@
     if (va) { if (across) place(n.a, x, y, size, h, put); else place(n.a, x, y, w, size, put); }
     if (vb) { if (across) place(n.b, x + size + g, y, room - size, h, put); else place(n.b, x, y + size + g, w, room - size, put); }
   }
-  // Snappy: a quick push that lands with a tiny bounce (about 3% too far, then back), like a spring
-  function ease(t) { return t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.exp(-8.5 * t) * (Math.cos(7.6 * t) + 8.5 / 7.6 * Math.sin(7.6 * t)); }
+  // Quick start, long soft landing. It never goes past its place (no bounce).
+  function settle(t) { return 1 - Math.exp(-9 * t) * (1 + 9 * t); }
+  function ease(t) { return t <= 0 ? 0 : t >= 1 ? 1 : settle(t) / settle(1); }
 
   function setUp(card) {
     var still = card.querySelector('.card__collage'), tree = layouts[card.getAttribute('data-build')]();
