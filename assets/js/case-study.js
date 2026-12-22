@@ -127,7 +127,7 @@
 
   // ---- Tabbed screen viewer: moves on by itself until someone picks a tab ----
   all('.cs-viewer').forEach(function (v) {
-    var tabs = all('.cs-tab', v), panels = all('.cs-stage > *', v), cur = 0, auto = !reduced, timer = null;
+    var tabs = all('.cs-tab', v), stages = all('.cs-stage', v), cur = 0, auto = !reduced, timer = null;
     var DUR = 5000;
     v.style.setProperty('--dur', DUR + 'ms');
     function show(i) {
@@ -138,7 +138,7 @@
         bar.classList.remove('is-running'); void bar.offsetWidth;
         if (auto && k === i) bar.classList.add('is-running');
       });
-      panels.forEach(function (p, k) { p.classList.toggle('is-on', k === i); });
+      stages.forEach(function (s) { [].forEach.call(s.children, function (p, k) { p.classList.toggle('is-on', k === i); }); });
       clearTimeout(timer);
       if (auto) timer = setTimeout(function () { show((cur + 1) % tabs.length); }, DUR);
     }

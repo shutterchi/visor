@@ -74,6 +74,13 @@ def quote(text, cite='', accent=False):
     c = f'<cite>{cite}</cite>' if cite else ''
     return f'<blockquote class="cs-quote{" cs-quote--accent" if accent else ""}"><p>{text}</p>{c}</blockquote>'
 
+def split_viewer(tabs):
+    """Tabs in a box with the text below them (1/3), the screen next to them (2/3). Same tabs format as viewer()."""
+    t = ''.join(f'<button class="cs-tab" type="button" role="tab" aria-selected="false">{l}<span class="cs-tab__bar"></span></button>' for l, *_ in tabs)
+    x = ''.join(f'<p>{txt}</p>' for *_, txt in tabs)
+    p = ''.join(f'<div role="tabpanel">{tile(n, alt, i)}</div>' for i, (l, n, alt, txt) in enumerate(tabs))
+    return f'<div class="cs-viewer cs-viewer--split"><div class="cs-side"><div class="cs-tabs" role="tablist">{t}</div><div class="cs-stage">{x}</div></div><div class="cs-stage">{p}</div></div>'
+
 def viewer(tabs, wrap=lambda s: s):
     """tabs: [(label, name, alt, text)]"""
     t = ''.join(f'<button class="cs-tab" type="button" role="tab" aria-selected="false">{l}<span class="cs-tab__bar"></span></button>' for l, *_ in tabs)
@@ -264,7 +271,7 @@ nr = [
     section('design-system', 'Design system', f'<div class="reveal-title">{tile("nr-system", NR_SYSTEM, 0)}</div>' + tokens,
         'We are not rushing to build a full design system, because the product does not need one yet. Instead, it grows one component at a time, as new pages ask for them. Underneath are more than 450 variables, 41 icons and a six-step colour scale for each of the eight categories.',
         photos([('nr-system', NR_SYSTEM)], 'new roots, design system')),
-    section('screens', 'Key screens', viewer(nr_screens).replace('cs-viewer', 'cs-viewer cs-viewer--framed', 1), attrs=photos([(n, a) for _, n, a, _ in nr_screens], 'new roots screens')),
+    section('screens', 'Key screens', split_viewer(nr_screens), attrs=photos([(n, a) for _, n, a, _ in nr_screens], 'new roots screens')),
     section('responsive', 'Responsive design',
         '<div class="cs-devices" data-reveal-row>' + ''.join(f'<div class="cs-device reveal-item" style="flex:{r:.3f} 1 0">{tile(n, NR_ON[l], i)}<span>{l}</span></div>' for i, (n, l, r) in enumerate(nr_devices)) + '</div>',
         'Four breakpoints. On phones the honeycomb takes up less height, and the footer folds into an accordion.',
