@@ -99,18 +99,13 @@
   all('.cs-tokens').forEach(function (box) {
     var data = JSON.parse(box.getAttribute('data-scales'));   // {category: [10,20,40,60,80,90]}
     var demo = box.querySelector('.cs-demo'), btns = all('.cs-toggle button', box);
-    // Light mode → dark mode, as in the Figma slide: 10→90, 20→80, positive 40→60, negative 60→40, 80→20
-    var IDX = { 10: 0, 20: 1, 40: 2, 60: 3, 80: 4, 90: 5 };
-    var MAP = { light: { bg: 10, card: 20, pos: 40, neg: 60, text: 80 }, dark: { bg: 90, card: 80, pos: 60, neg: 40, text: 20 } };
+    // As on the site: light mode uses step 40 with dark icons, dark mode step 60 with light icons
     function paint(mode) {
-      var m = MAP[mode];
-      demo.style.background = mode === 'dark' ? '#000' : '#fff';
-      all('.cs-demo__card', demo).forEach(function (c) {
-        var s = data[c.getAttribute('data-cat')];
-        c.style.background = s[IDX[m.bg]];
-        c.querySelector('b').style.color = s[IDX[m.text]];
-        all('i', c).forEach(function (i) { i.style.background = s[IDX[m.card]]; });
-        var u = c.querySelector('u'); u.style.background = s[IDX[m.neg]]; u.style.color = s[IDX[m.bg]];
+      var dark = mode === 'dark';
+      demo.style.background = dark ? '#000' : '#fff';
+      all('.hex', demo).forEach(function (h) {
+        h.querySelector('.hex__shape').style.fill = data[h.getAttribute('data-name')][dark ? 3 : 2];
+        h.querySelector('.hex__glyph').style.fill = dark ? 'rgba(255,255,255,.75)' : '';
       });
       btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); });
     }
@@ -146,20 +141,6 @@
     show(0);
     clearTimeout(timer);
     onView([v], function () { show(0); }, .4);
-  });
-
-  // ---- Timeline: the line fills as you scroll past it ----
-  all('.cs-timeline').forEach(function (tl) {
-    var fill = tl.querySelector('.cs-timeline__fill'), steps = all('.cs-step', tl), ticking = false;
-    function draw() {
-      ticking = false;
-      var r = tl.getBoundingClientRect(), vh = window.innerHeight;
-      var p = reduced ? 1 : clamp((vh * .8 - r.top) / (r.height + vh * .3), 0, 1);
-      fill.style.setProperty('--p', p.toFixed(3));
-      steps.forEach(function (s, i) { s.classList.toggle('is-reached', p >= i / steps.length + .02); });
-    }
-    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(draw); } }, { passive: true });
-    draw();
   });
 
   // ---- Phones: arrows scroll the row by one phone ----

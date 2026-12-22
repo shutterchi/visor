@@ -59,6 +59,10 @@ def cards(items, cols=3, tints=None, wide=()):
         out.append(f'<article class="cs-card{" cs-card--wide" if i in wide else ""}"{st}><h3>{t}</h3><p>{p}</p></article>')
     return f'<div class="cs-cards reveal-title" style="--cols:{cols}">{"".join(out)}</div>'
 
+def notes(items, cols=2):
+    """Plain title and text in columns, like the sub-sections on the Visual Design page"""
+    return f'<div class="cs-notes reveal-title" style="--cols:{cols}">' + ''.join(f'<div><h3>{t}</h3><p>{p}</p></div>' for t, p in items) + '</div>'
+
 def stats(items, cols=3):
     return f'<div class="cs-stats" style="--cols:{cols}">' + ''.join(
         f'<div class="cs-stat"><b data-count="{esc(n)}">{n}</b><span>{l}</span></div>' for n, l in items) + '</div>'
@@ -148,56 +152,60 @@ SCALES = {
     'legal':     ['#fdf4ef', '#f9e0d3', '#f4c6af', '#b94b15', '#66290c', '#250f04'],
     'culture':   ['#fdfbee', '#faf3d1', '#f6eaac', '#c8a705', '#6e5c03', '#282101'],
 }
-C60 = {k: v[3] for k, v in SCALES.items()}
-T = lambda *cats: [(SCALES[c][0], SCALES[c][4]) for c in cats]   # step 10 behind, step 80 for the title
+# The real shapes, exported from Figma: the category hexagon (140 x 153) with its icon and label, and the logo's hexagon
+SHAPES = json.load(open(os.path.join(ROOT, '_build/newroots-shapes.json')))
+shape_defs = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true">'
+    + f'<symbol id="nr-hex" viewBox="0 0 140 153"><path d="{SHAPES["hexagon"]}"/></symbol>'
+    + ''.join(f'<symbol id="nr-{c}" viewBox="0 0 140 153">' + ''.join(f'<path d="{d}"{" fill-rule=" + chr(34) + "evenodd" + chr(34) if eo else ""}/>' for d, eo in SHAPES['glyphs'][c]) + '</symbol>' for c in SCALES)
+    + '</svg>')
 
-def hive(interactive=True, label=True):
-    """Eight hexagons in two rows, like the honeycomb on the new roots home page"""
-    R, gap = 56, 8
-    w = math.sqrt(3) * R
-    dx, dy = w + gap, R * 1.5 + gap * .87
+def hive(cats=None, per_row=4, interactive=False):
+    """Category hexagons in two rows, with the same spacing as the new roots home page (148 across, 123 down)"""
+    cats = cats or list(SCALES)
     out = []
-    for i, c in enumerate(SCALES):
-        row, col = divmod(i, 4)
-        cx = w / 2 + 6 + col * dx + (dx / 2 if row else 0)
-        cy = R + 6 + row * dy
-        pts = ' '.join(f'{cx + (R - 6) * math.sin(math.radians(60 * k)):.1f},{cy - (R - 6) * math.cos(math.radians(60 * k)):.1f}' for k in range(6))
-        a = f' class="hex" tabindex="0" role="button" aria-label="{c}" data-name="{c}" data-scale="{",".join(SCALES[c])}"' if interactive else ''
-        t = f'<text x="{cx:.1f}" y="{cy + 5:.1f}">{c}</text>' if label else ''
-        out.append(f'<g{a}><polygon points="{pts}" fill="{SCALES[c][2]}" stroke="{SCALES[c][2]}" stroke-width="12" stroke-linejoin="round"/>{t}</g>')
-    W, H = 4.5 * dx + 12, 2 * R + dy + 12
-    return f'<svg viewBox="0 0 {W:.0f} {H:.0f}" aria-hidden="{"false" if interactive else "true"}">{"".join(out)}</svg>'
+    for i, c in enumerate(cats):
+        r, col = divmod(i, per_row)
+        x, y = col * 148 + (74 if r else 0), r * 123
+        a = f' tabindex="0" role="button" aria-label="{c}" data-scale="{",".join(SCALES[c])}"' if interactive else ''
+        out.append(f'<g class="hex" data-name="{c}"{a}><use class="hex__shape" href="#nr-hex" x="{x}" y="{y}" width="140" height="153" fill="{SCALES[c][2]}"/>'
+                   f'<use class="hex__glyph" href="#nr-{c}" x="{x}" y="{y}" width="140" height="153"/></g>')
+    return f'<svg viewBox="0 0 {per_row * 148 + 66} 276" aria-hidden="{"false" if interactive else "true"}">{"".join(out)}</svg>'
 
 topics = ['taxes', 'healthcare', 'housing', 'permits', 'personnummer', 'BankID', 'bank account', 'renting', 'finding work', 'school',
           'insurance', 'legal help', 'culture', 'diplomas', 'unions', 'a dentist', 'expat groups', 'translation', 'daycare', 'citizenship']
 scatter = ('<div class="cs-scatter" role="img" aria-label="Twenty scattered websites come together into one honeycomb">'
            + ''.join(f'<div class="cs-scatter__win"><span>{t}</span><i></i><i></i></div>' for t in topics)
-           + f'<div class="cs-scatter__hive">{hive(False, False)}</div>'
+           + f'<div class="cs-scatter__hive">{hive()}</div>'
            + '<p class="cs-scatter__label">More than twenty websites</p><p class="cs-scatter__label cs-scatter__label--after">One place</p></div>')
 
 grid = '<div class="cs-grid" aria-hidden="true"><em></em>' + ''.join(f'<em>{n}</em>' for n in (10, 20, 40, 60, 80, 90)) + ''.join(
     f'<b>{c}</b>' + ''.join(f'<i style="background:{x}"></i>' for x in s) for c, s in SCALES.items()) + '</div>'
-demo = '<div class="cs-demo">' + ''.join(
-    f'<div class="cs-demo__card" data-cat="{c}"><b>{c}</b><i></i><i></i><u>open</u></div>' for c in ('migration', 'money', 'school', 'culture')) + '</div>'
+demo = f'<div class="cs-demo">{hive(["migration", "money", "school", "culture"], 2)}</div>'
 tokens = (f'<div class="cs-tokens reveal-title" data-scales="{esc(json.dumps(SCALES))}">{grid}'
           f'<div class="cs-preview"><h3>One token, two modes</h3><p>In dark mode every token points to another step of the same scale, so each category adapts without new colours.</p>'
           f'<div class="cs-toggle" role="group" aria-label="Colour mode"><button type="button" data-mode="light" aria-pressed="true">Light</button><button type="button" data-mode="dark" aria-pressed="false">Dark</button></div>{demo}</div></div>')
 
 def fit():
-    """A honeycomb with one empty place, and the logo's hexagon that belongs there"""
-    R = 58; w = math.sqrt(3) * R; W, H = 872, 340
-    hexa = lambda cx, cy, r: ' '.join(f'{cx + r * math.sin(math.radians(60 * k)):.1f},{cy - r * math.cos(math.radians(60 * k)):.1f}' for k in range(6))
+    """The logo's sharp grid with one empty place, and the soft hexagon that belongs there.
+    Proportions measured on the logo: the grid repeats every 197.5, its lines are 11 wide, the hexagon is 146 wide."""
+    w = 118; R = w / math.sqrt(3); W, H = 872, 380
+    k = w / 197.5; mw = 146 * k; ms = mw / 99.08; mh = 108.27 * ms
+    hexa = lambda cx, cy: ' '.join(f'{cx + R * math.sin(math.radians(60 * i)):.1f},{cy - R * math.cos(math.radians(60 * i)):.1f}' for i in range(6))
     cells, home_c = [], None
-    for row in range(-1, 5):
-        for col in range(-1, 10):
-            cx = col * w + (w / 2 if row % 2 else 0); cy = row * R * 1.5 + 82
-            if row == 1 and col == 5: home_c = (cx, cy)
-            cells.append(f'<polygon class="cell" points="{hexa(cx, cy, R)}"/>')
+    for r in range(-1, 5):
+        for col in range(-1, 9):
+            cx = col * w + (w / 2 if r % 2 else 0); cy = r * R * 1.5 + H / 2 - R * 1.5
+            if r == 1 and col == 5: home_c = (cx, cy)
+            cells.append(f'<polygon points="{hexa(cx, cy)}"/>')
     cx, cy = home_c
+    # The colours of the grid, sampled from the logo
+    glows = [(330, 120, 210, '#2cd87b'), (210, 240, 150, '#308240'), (640, 200, 260, '#196a9a'), (860, 60, 230, '#143c79'), (40, 60, 220, '#11567e'), (500, 340, 220, '#1c6a74'), (60, 360, 190, '#1e5053')]
+    g = ''.join(f'<radialGradient id="fit-g{i}" gradientUnits="userSpaceOnUse" cx="{x}" cy="{y}" r="{r}"><stop offset="0" stop-color="{c}"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>' for i, (x, y, r, c) in enumerate(glows))
     return (f'<div class="cs-fit" role="img" aria-label="The new roots hexagon finds its place in a honeycomb"><svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'
-            f'<defs><radialGradient id="fit-line" gradientUnits="userSpaceOnUse" cx="{cx:.0f}" cy="{cy:.0f}" r="480"><stop offset="0" stop-color="#2fd08a"/><stop offset=".45" stop-color="#1f7f8c" stop-opacity=".7"/><stop offset="1" stop-color="#28508a" stop-opacity=".25"/></radialGradient>'
-            f'<linearGradient id="fit-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6dffc0"/><stop offset="1" stop-color="#6bd0ff"/></linearGradient></defs>'
-            f'{"".join(cells)}<g class="piece" data-dx="-330" data-dy="70" data-c="{cx:.1f} {cy:.1f}"><polygon points="{hexa(cx, cy, R - 14)}" fill="url(#fit-fill)" stroke="url(#fit-fill)" stroke-width="12" stroke-linejoin="round"/></g></svg></div>')
+            f'<defs>{g}<mask id="fit-lines" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><g fill="none" stroke="#fff" stroke-width="{11 * k:.1f}">{"".join(cells)}</g></mask>'
+            f'<linearGradient id="fit-fill" x1=".12" y1=".1" x2=".88" y2=".9"><stop offset="0" stop-color="#6cffcc"/><stop offset="1" stop-color="#6ed8ff"/></linearGradient></defs>'
+            f'<g mask="url(#fit-lines)"><rect width="{W}" height="{H}" fill="#17506f"/>' + ''.join(f'<rect width="{W}" height="{H}" fill="url(#fit-g{i})"/>' for i in reversed(range(len(glows))))
+            + f'</g><g class="piece" data-dx="-354" data-dy="68" data-c="{cx:.1f} {cy:.1f}"><path transform="translate({cx - mw / 2:.2f} {cy - mh / 2:.2f}) scale({ms:.4f})" d="{SHAPES["mark"]}" fill="url(#fit-fill)"/></g></svg></div>')
 
 GD = '/assets/img/graphic-design/'
 def gd_size(path):
@@ -213,66 +221,64 @@ def row(items):
     return '<div class="cs-row" data-reveal-row>' + ''.join(out) + '</div>'
 nr_brand = [('new-roots/01', 'new roots logo over a honeycomb pattern'), ('new-roots/05', 'Invitation to the Roots and Routes event'), ('new-roots/08', 'Networking bingo card made of hexagons'), ('new-roots/10', 'Roll-up banner with the new roots logo')]
 
+NR_SYSTEM = 'Components from the new roots design system: category hexagons, headers, tags, cards and a share dialog'
 NR_HOME = 'new roots home page: the honeycomb of categories'
 nr_screens = [
     ('Category', 'nr-category', 'new roots category page: migration, with its own honeycomb and introduction', 'Each category opens with its own honeycomb and a short, plain introduction.'),
     ('Article', 'nr-article', 'The top of a new roots article: the table of contents and the TL;DR', 'Every article starts with a TL;DR and keeps the same structure, so you can skim it.'),
     ('Expert', 'nr-expert', 'new roots expert profile page', 'Experts people can contact, because many people in the survey preferred talk to text.'),
 ]
-nr_devices = [('nr-home', 'Desktop', 1841 / 1300), ('nr-tablet', 'Tablet', 800 / 1290), ('nr-landscape', 'Mobile landscape', 605 / 1305), ('nr-portrait', 'Mobile portrait', 375 / 1417)]
+NR_ON = {'Desktop': 'new roots home page on desktop', 'Tablet': 'new roots home page on a tablet', 'Landscape': 'new roots home page on a phone held sideways', 'Portrait': 'new roots home page on a phone'}
+nr_devices = [('nr-home', 'Desktop', 1841 / 1300), ('nr-tablet', 'Tablet', 800 / 1290), ('nr-landscape', 'Landscape', 605 / 1305), ('nr-portrait', 'Portrait', 375 / 1417)]
 
 nr = [
-    f'''
+    shape_defs + f'''
     <section class="cs-section" id="overview" aria-labelledby="overview-title" {photos([('nr-home', NR_HOME)], 'new roots')}>
       <div class="cs-head reveal-title"><h2 id="overview-title">new roots</h2>
-      <p class="cs-lead">A human-centred platform that helps newcomers settle into a new life in Sweden, one clear step at a time.</p></div>
-      {facts([('Role', 'Co-founder and creative director'), ('Team', 'Four co-founders, plus the UI/UX and video interns I led'), ('Timeline', 'October 2025 – June 2026'), ('Status', 'Soft launch at newroots.se')])}
+      <p>new roots is a human-centred platform that helps newcomers settle into a new life in Sweden, one clear step at a time.</p>
+      <p>I am a co-founder and the creative director. We are four co-founders, and I also led our UI/UX and video interns. We started in October 2025 and soft-launched at <a class="cs-link" href="https://newroots.se" target="_blank" rel="noopener">newroots.se</a> in June 2026.</p></div>
       <div class="reveal-title">{tile('nr-home', NR_HOME, 0)}</div>
     </section>''',
-    section('problem', 'The problem', scatter + cards([
+    section('problem', 'The problem', scatter + notes([
         ('Scattered and unclear', 'Guidance on taxes, healthcare, housing and permits is spread over many websites, and it is not always consistent.'),
         ('Mostly in Swedish', 'Many official resources are only in Swedish, and several do not work well with machine translation.'),
-        ('Hard to feel at home', 'Newcomers struggle to build a social network and often depend on scattered expat groups.')], 3, T('money', 'legal', 'school'))
-        + quote('How might we help newcomers find clear, trustworthy guidance and feel at home in Sweden, from the moment they decide to move?', accent=True)),
+        ('Hard to feel at home', 'Newcomers struggle to build a social network and often depend on scattered expat groups.')], 3)
+        + quote('How might we help newcomers find clear, trustworthy guidance and feel at home in Sweden, from the moment they decide to move?')),
     section('research', 'Research',
-        '<div class="cs-chips reveal-title"><span class="cs-chip">Survey</span><span class="cs-chip">Competitor review</span><span class="cs-chip">Keyword research</span><span class="cs-arrow" aria-hidden="true">→</span><span class="cs-chip">8 proto-personas</span><span class="cs-chip">Journey map</span></div>'
-        + cards([
+        notes([
         ('The personnummer is the first domino', 'Without it, a BankID and a bank account, people cannot rent, bank or log in. So our guides start there.'),
         ('People want a roadmap', 'They asked for one clear order of steps, which led to step-by-step guides.'),
         ('The process is the barrier', 'Browser translation cannot read text in images, so we write in plain English and keep text out of images.'),
         ('Edge cases have no answers', 'So every article has FAQs, and experts people can contact.'),
         ('Belonging comes from peers', 'Friends made people feel at home, which led to events, the community and the podcast.'),
-        ('Trust is earned through clarity', 'Every article shows its author, its date and, where possible, its sources.')], 3, T(*[c for c in SCALES if c not in ('money', 'legal')]))
-        + quote('“Making friends with Swedish people is harder than sending a human to Mars and living there.”', 'Survey participant')),
+        ('Trust is earned through clarity', 'Every article shows its author, its date and, where possible, its sources.')], 2)
+        + quote('“Making friends with Swedish people is harder than sending a human to Mars and living there.”', 'Survey participant'),
+        'We started with a survey, a competitor review and keyword research. They gave us eight proto-personas and a journey map, and six findings that shaped the product.'),
     section('architecture', 'Information architecture',
-        f'<div class="cs-hive reveal-title">{hive()}<div class="cs-scale" aria-hidden="true">' + ''.join(f'<i>{n}</i>' for n in (10, 20, 40, 60, 80, 90)) + '</div><p class="cs-hive__name" data-default="Pick a category"></p></div>',
+        f'<div class="cs-hive reveal-title">{hive(interactive=True)}<div class="cs-scale" aria-hidden="true">' + ''.join(f'<i>{n}</i>' for n in (10, 20, 40, 60, 80, 90)) + '</div><p class="cs-hive__name" data-default="Pick a category"></p></div>',
         'The structure changed three times as we learned how newcomers think about their problems. Four broad sections became life areas, because that is how people describe what they need. Today there are eight, each with its own colour, so you always know where you are. The hexagons echo the logo, so the brand and the navigation become the same thing.'),
     section('brand', 'Brand identity', fit() + row(nr_brand),
         'When a plant moves to new soil, it needs time, care and the right conditions to grow new roots. So does every newcomer. The logo is a rounded hexagon: in a honeycomb, every piece fits, just like a newcomer finding their place. The voice is friendly, never like a government office.',
         photos_gd(nr_brand, 'new roots, brand identity')),
-    section('design-system', 'Design system', stats([('450+', 'variables'), ('8 × 6', 'category colour scales'), ('2', 'modes: light and dark'), ('41', 'icons, each in five sizes'), ('3', 'hexagon sizes'), ('8', 'categories')]) + tokens),
+    section('design-system', 'Design system', f'<div class="reveal-title">{tile("nr-system", NR_SYSTEM, 0)}</div>' + tokens,
+        'We are not rushing to build a full design system, because the product does not need one yet. Instead, it grows one component at a time, as new pages ask for them. Underneath are more than 450 variables, 41 icons and a six-step colour scale for each of the eight categories.',
+        photos([('nr-system', NR_SYSTEM)], 'new roots, design system')),
     section('screens', 'Key screens', viewer(nr_screens).replace('cs-viewer', 'cs-viewer cs-viewer--framed', 1), attrs=photos([(n, a) for _, n, a, _ in nr_screens], 'new roots screens')),
     section('responsive', 'Responsive design',
-        '<div class="cs-devices" data-reveal-row>' + ''.join(f'<div class="cs-device reveal-item" style="flex:{r:.3f} 1 0">{tile(n, "new roots home page on " + l.lower(), i)}<span>{l}</span></div>' for i, (n, l, r) in enumerate(nr_devices)) + '</div>',
+        '<div class="cs-devices" data-reveal-row>' + ''.join(f'<div class="cs-device reveal-item" style="flex:{r:.3f} 1 0">{tile(n, NR_ON[l], i)}<span>{l}</span></div>' for i, (n, l, r) in enumerate(nr_devices)) + '</div>',
         'Four breakpoints. On phones the honeycomb takes up less height, and the footer folds into an accordion.',
-        photos([(n, 'new roots home page on ' + l.lower()) for n, l, _ in nr_devices], 'new roots, responsive')),
-    section('iterations', 'Iterations',
-        '<div class="cs-timeline"><span class="cs-timeline__fill"></span>'
-        '<div class="cs-step"><h3>Concepts we left behind</h3><p>A bookshelf layout and photo-led category pages, explored and archived in favour of the honeycomb.</p></div>'
-        '<div class="cs-step"><h3>From V1.0 to V1.1</h3><p>The header and breadcrumbs merged into one sticky bar, and the mobile honeycomb got smaller because it pushed content off the screen.</p></div>'
-        '<div class="cs-step"><h3>Decisions on the canvas</h3><p>Every page has a change log next to it, and new pages start from a short brief.</p></div></div>'),
-    section('status', 'Status and next steps',
-        stats([('130+', 'articles published by our content team'), ('10–20', 'newcomers in the next round of moderated tests')], 2)
-        + '<p class="reveal-title">new roots soft-launched in June 2026 at the Roots and Routes event. The admin panel our content team uses was my idea: I mapped out its structure and supervised the intern who built it.</p><p class="reveal-title">The tests will measure how quickly people find a guide, where they get confused, and what they search for but cannot find. The goal is simple: newcomers find what they need on their own.</p>'),
-    section('learned', 'What I learned', cards([
+        photos([(n, NR_ON[l]) for n, l, _ in nr_devices], 'new roots, responsive')),
+    section('status', 'Status and next steps', '',
+        ['new roots soft-launched in June 2026 at the Roots and Routes event, and our content team has published more than 130 articles so far. The admin panel they use was my idea: I mapped out its structure and supervised the intern who built it.',
+         'Next, we will run moderated tests with 10 to 20 newcomers. They will show us how quickly people find a guide, where they get confused, and what they search for but cannot find. The goal is simple: newcomers find what they need on their own.']),
+    section('learned', 'What I learned', notes([
         ('Good design goes unnoticed', 'Nobody mentioned the colours, the shapes or the icons, yet the colour coding works for everyone who uses the site.'),
         ('Look at data, not opinions', 'The survey changed our categories and pushed me towards the podcast. Opinions are a starting point, but data makes the final call.'),
         ('Delegating is not letting go', 'Leading the interns often meant being even more involved: setting the direction, answering questions and reviewing every step.'),
-        ('The canvas is only part of the job', 'Some weeks went by without me drawing a single line, because meetings, the team and reviews came first.')], 2, T('housing', 'money', 'school', 'legal'))
-        + '''<div class="cs-end reveal-title"><p>There is more to this story in the full case study.</p><div class="cs-links">
-        <a class="btn" href="/assets/pdf/Farzad-Shafai-Case-Study-new-roots.pdf" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-file"/></svg>Read the PDF</a>
-        <a class="btn" href="https://newroots.se" target="_blank" rel="noopener">Visit newroots.se</a>
-        <a class="btn" href="/ui-ux/relotrack/">Next: reloTrack<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div></div>'''),
+        ('The canvas is only part of the job', 'Some weeks went by without me drawing a single line, because meetings, the team and reviews came first.')], 2)
+        + '''<div class="cs-more reveal-title">
+        <a class="btn" href="/assets/pdf/Farzad-Shafai-Case-Study-new-roots.pdf" target="_blank" rel="noopener">Read the full case study</a>
+        <a class="btn" href="/ui-ux/relotrack/">Next: reloTrack<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>'''),
 ]
 page('newroots', 'new roots', 'Case study: new roots, a human-centred platform that helps newcomers settle into a new life in Sweden. Research, information architecture, brand, design system and screens by Farzad Shafai.', '#1a8cb3', nr)
 
