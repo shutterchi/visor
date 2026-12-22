@@ -184,9 +184,9 @@ scatter = ('<div class="cs-scatter" role="img" aria-label="Twenty scattered webs
            + f'<div class="cs-scatter__hive">{hive(glyphs=False)}</div>'
            + '<p class="cs-scatter__label">More than twenty websites</p><p class="cs-scatter__label cs-scatter__label--after">One place</p></div>')
 
-# Each role points to one step in light mode and another in dark mode (page 15 of the case study PDF)
+# Each role points to one step in light mode and another in dark mode (page 15 of the case study PDF; 90 is in the Figma variables, categories/90, but not in the PDF)
 STEPS = [10, 20, 40, 60, 80, 90]
-ROLES = [('10', 10, 90), ('20', 20, 80), ('positive', 40, 60), ('negative', 60, 40), ('80', 80, 20)]
+ROLES = [('10', 10, 90), ('20', 20, 80), ('positive', 40, 60), ('negative', 60, 40), ('80', 80, 20), ('90', 90, 10)]
 strip = lambda n, m: f'<span class="cs-roles__strip" data-side="{m}">' + ''.join(f'<i style="background:{v[STEPS.index(n)]}"></i>' for v in SCALES.values()) + '</span>'
 grid = ('<div class="cs-roles" role="img" aria-label="Every role and its colours in light mode and in dark mode. Positive is a soft shade in light mode and a bright one in dark mode.">'
         '<b></b><em data-side="light">Light</em><em data-side="dark">Dark</em>'
