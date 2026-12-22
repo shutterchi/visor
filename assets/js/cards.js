@@ -9,7 +9,7 @@
 
   // Sizes from the card in Figma: the card is 510 wide, the pictures sit in a 478 x 361 area with 16 around it
   var W = 510, H = 393, PAD = 16, AW = 478, AH = 361, GAP = 8, R = 8, R_OUT = 16, SCALE = 3;
-  var HOLD = 525, STEP = 465, GROW = 750;   // ms: first picture alone, between two pictures, one picture arriving
+  var HOLD = 350, STEP = 310, GROW = 500;   // ms: first picture alone, between two pictures, one picture arriving
 
   // Every collage is a tree of splits: row = side by side, col = on top of each other.
   // A picture is [order, x, y, width, height, focus across, focus down]: where it ends up, and what stays in view while it is cropped.
