@@ -9,7 +9,7 @@
 
   // Sizes from the card in Figma: the card is 510 wide, the pictures sit in a 478 x 361 area with 16 around it
   var W = 510, H = 393, PAD = 16, AW = 478, AH = 361, GAP = 8, R = 8, R_OUT = 16, SCALE = 3;
-  var HOLD = 700, STEP = 620, GROW = 1000;   // ms: first picture alone, between two pictures, one picture arriving
+  var HOLD = 525, STEP = 465, GROW = 750;   // ms: first picture alone, between two pictures, one picture arriving
 
   // Every collage is a tree of splits: row = side by side, col = on top of each other.
   // A picture is [order, x, y, width, height, focus across, focus down]: where it ends up, and what stays in view while it is cropped.
@@ -36,14 +36,15 @@
   // Share the space between both sides, by their final size and by how far each has arrived
   function place(n, x, y, w, h, put) {
     if (!n.dir) { put(n, x, y, w, h); return; }
-    var va = seen(n.a), vb = seen(n.b), g = GAP * Math.min(va, vb), across = n.dir === 'row';
+    var va = seen(n.a), vb = seen(n.b), g = GAP * Math.min(va, vb, 1), across = n.dir === 'row';
     var sa = (across ? n.a.w : n.a.h) * va, sb = (across ? n.b.w : n.b.h) * vb;
     if (!sa && !sb) return;
     var room = (across ? w : h) - g, size = room * sa / (sa + sb);
     if (va) { if (across) place(n.a, x, y, size, h, put); else place(n.a, x, y, w, size, put); }
     if (vb) { if (across) place(n.b, x + size + g, y, room - size, h, put); else place(n.b, x, y + size + g, w, room - size, put); }
   }
-  function ease(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2; }
+  // Snappy: a quick push that lands with a tiny bounce (about 3% too far, then back), like a spring
+  function ease(t) { return t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.exp(-8.5 * t) * (Math.cos(7.6 * t) + 8.5 / 7.6 * Math.sin(7.6 * t)); }
 
   function setUp(card) {
     var still = card.querySelector('.card__collage'), tree = layouts[card.getAttribute('data-build')]();
