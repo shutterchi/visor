@@ -159,37 +159,38 @@ shape_defs = ('<svg width="0" height="0" style="position:absolute" aria-hidden="
     + ''.join(f'<symbol id="nr-{c}" viewBox="0 0 140 153">' + ''.join(f'<path d="{d}"{" fill-rule=" + chr(34) + "evenodd" + chr(34) if eo else ""}/>' for d, eo in SHAPES['glyphs'][c]) + '</symbol>' for c in SCALES)
     + '</svg>')
 
-def hive(cats=None, per_row=4, interactive=False):
-    """Category hexagons in two rows, with the same spacing as the new roots home page (148 across, 123 down)"""
-    cats = cats or list(SCALES)
+def hive(interactive=False, glyphs=True):
+    """Category hexagons in two rows, like the new roots home page: 148 across, and 125.1 down so the gap is 8 on every side"""
     out = []
-    for i, c in enumerate(cats):
-        r, col = divmod(i, per_row)
-        x, y = col * 148 + (74 if r else 0), r * 123
+    for i, c in enumerate(SCALES):
+        r, col = divmod(i, 4)
+        x, y = col * 148 + (74 if r else 0), r * 125.1
         a = f' tabindex="0" role="button" aria-label="{c}" data-scale="{",".join(SCALES[c])}"' if interactive else ''
-        out.append(f'<g class="hex" data-name="{c}"{a}><use class="hex__shape" href="#nr-hex" x="{x}" y="{y}" width="140" height="153" fill="{SCALES[c][2]}"/>'
-                   f'<use class="hex__glyph" href="#nr-{c}" x="{x}" y="{y}" width="140" height="153"/></g>')
-    return f'<svg viewBox="0 0 {per_row * 148 + 66} 276" aria-hidden="{"false" if interactive else "true"}">{"".join(out)}</svg>'
+        g = f'<use class="hex__glyph" href="#nr-{c}" x="{x}" y="{y}" width="140" height="153"/>' if glyphs else ''
+        out.append(f'<g class="hex" data-name="{c}"{a}><use class="hex__shape" href="#nr-hex" x="{x}" y="{y}" width="140" height="153" fill="{SCALES[c][2]}"/>{g}</g>')
+    return f'<svg viewBox="0 0 658 278.1" aria-hidden="{"false" if interactive else "true"}">{"".join(out)}</svg>'
 
 topics = ['taxes', 'healthcare', 'housing', 'permits', 'personnummer', 'BankID', 'bank account', 'renting', 'finding work', 'school',
           'insurance', 'legal help', 'culture', 'diplomas', 'unions', 'a dentist', 'expat groups', 'translation', 'daycare', 'citizenship']
 scatter = ('<div class="cs-scatter" role="img" aria-label="Twenty scattered websites come together into one honeycomb">'
            + ''.join(f'<div class="cs-scatter__win"><span>{t}</span><i></i><i></i></div>' for t in topics)
-           + f'<div class="cs-scatter__hive">{hive()}</div>'
+           + f'<div class="cs-scatter__hive">{hive(glyphs=False)}</div>'
            + '<p class="cs-scatter__label">More than twenty websites</p><p class="cs-scatter__label cs-scatter__label--after">One place</p></div>')
 
 grid = '<div class="cs-grid" aria-hidden="true"><em></em>' + ''.join(f'<em>{n}</em>' for n in (10, 20, 40, 60, 80, 90)) + ''.join(
     f'<b>{c}</b>' + ''.join(f'<i style="background:{x}"></i>' for x in s) for c, s in SCALES.items()) + '</div>'
-demo = f'<div class="cs-demo">{hive(["migration", "money", "school", "culture"], 2)}</div>'
+demo = '<div class="cs-demo">' + ''.join(
+    f'<div class="cs-demo__card" data-cat="{c}"><b>{c}</b><i></i><i></i><u>open</u></div>' for c in ('migration', 'money', 'school', 'culture')) + '</div>'
 tokens = (f'<div class="cs-tokens reveal-title" data-scales="{esc(json.dumps(SCALES))}">{grid}'
           f'<div class="cs-preview"><h3>One token, two modes</h3><p>In dark mode every token points to another step of the same scale, so each category adapts without new colours.</p>'
           f'<div class="cs-toggle" role="group" aria-label="Colour mode"><button type="button" data-mode="light" aria-pressed="true">Light</button><button type="button" data-mode="dark" aria-pressed="false">Dark</button></div>{demo}</div></div>')
 
 def fit():
     """The logo's sharp grid with one empty place, and the soft hexagon that belongs there.
-    Proportions measured on the logo: the grid repeats every 197.5, its lines are 11 wide, the hexagon is 146 wide."""
+    Proportions measured on the logo: the grid repeats every 197.5, its lines are 11 wide.
+    The hexagon is 146 wide there; here it is 168, because it looked too small on its own."""
     w = 118; R = w / math.sqrt(3); W, H = 872, 380
-    k = w / 197.5; mw = 146 * k; ms = mw / 99.08; mh = 108.27 * ms
+    k = w / 197.5; mw = 168 * k; ms = mw / 99.08; mh = 108.27 * ms
     hexa = lambda cx, cy: ' '.join(f'{cx + R * math.sin(math.radians(60 * i)):.1f},{cy - R * math.cos(math.radians(60 * i)):.1f}' for i in range(6))
     cells, home_c = [], None
     for r in range(-1, 5):

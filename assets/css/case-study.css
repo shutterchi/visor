@@ -163,9 +163,12 @@
 .cs-toggle { display: inline-flex; padding: 4px; border-radius: 999px; background: #f4f4f6; align-self: flex-start; }
 .cs-toggle button { padding: 6px 16px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 14px; color: rgba(0, 0, 0, .6); cursor: pointer; transition: background .3s, color .3s; }
 .cs-toggle button[aria-pressed="true"] { background: #1f1e23; color: #fff; }
-.cs-demo { padding: 24px; border-radius: 16px; transition: background .5s ease; }
-.cs-demo svg { display: block; width: 100%; max-width: 320px; margin: 0 auto; height: auto; }
-.cs-demo .hex__shape, .cs-demo .hex__glyph { transition: fill .5s ease; }
+.cs-demo { padding: 16px; border-radius: 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; transition: background .5s ease; }
+.cs-demo__card { padding: 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 6px; transition: background .5s ease, color .5s ease; }
+.cs-demo__card b { font-size: 14px; font-weight: 600; transition: color .5s ease; }
+.cs-demo__card i { height: 6px; border-radius: 3px; transition: background .5s ease; }
+.cs-demo__card i + i { width: 60%; }
+.cs-demo__card u { text-decoration: none; align-self: flex-start; padding: 2px 10px; border-radius: 999px; font-size: 11px; transition: background .5s ease, color .5s ease; }
 
 /* ---------- Tabbed screen viewer ---------- */
 .cs-viewer { display: flex; flex-direction: column; gap: 16px; }
@@ -186,9 +189,9 @@
 .cs-panel { display: flex; flex-direction: column; gap: 12px; }
 .cs-panel p { max-width: 640px; }
 
-/* Screens of different shapes sit in one frame, so the page doesn't jump between tabs */
-.cs-viewer--framed .tile { aspect-ratio: 872 / 500; padding: 24px; border-radius: 24px; background: #eaf1f7; box-shadow: none; }
-.cs-viewer--framed .tile img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 16px rgba(28, 53, 94, .14)); }
+/* All tabs show the same shape, from the top of the page, so nothing jumps. The lightbox shows the whole picture. */
+.cs-viewer--framed .tile { aspect-ratio: 1841 / 766; }
+.cs-viewer--framed .tile img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 
 /* ---------- Devices in a row (responsive) ---------- */
 .cs-devices { display: flex; align-items: flex-end; gap: 16px; }
@@ -344,7 +347,6 @@
   .cs .cs-shot { border-radius: 6px; }
   .cs .cs-device .tile { border-radius: 1px; }
   .cs-notes { grid-template-columns: 1fr; gap: 24px; }
-  .cs-viewer--framed .tile { padding: 10px; border-radius: 16px; }
   .cs-phone { flex-basis: 62%; }
   .cs-split, .cs-brand { grid-template-columns: 1fr; gap: 20px; }
   .cs-swatches { gap: 6px; }

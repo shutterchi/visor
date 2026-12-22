@@ -99,13 +99,18 @@
   all('.cs-tokens').forEach(function (box) {
     var data = JSON.parse(box.getAttribute('data-scales'));   // {category: [10,20,40,60,80,90]}
     var demo = box.querySelector('.cs-demo'), btns = all('.cs-toggle button', box);
-    // As on the site: light mode uses step 40 with dark icons, dark mode step 60 with light icons
+    // Light mode → dark mode, as in the Figma slide: 10→90, 20→80, positive 40→60, negative 60→40, 80→20
+    var IDX = { 10: 0, 20: 1, 40: 2, 60: 3, 80: 4, 90: 5 };
+    var MAP = { light: { bg: 10, card: 20, pos: 40, neg: 60, text: 80 }, dark: { bg: 90, card: 80, pos: 60, neg: 40, text: 20 } };
     function paint(mode) {
-      var dark = mode === 'dark';
-      demo.style.background = dark ? '#000' : '#fff';
-      all('.hex', demo).forEach(function (h) {
-        h.querySelector('.hex__shape').style.fill = data[h.getAttribute('data-name')][dark ? 3 : 2];
-        h.querySelector('.hex__glyph').style.fill = dark ? 'rgba(255,255,255,.75)' : '';
+      var m = MAP[mode];
+      demo.style.background = mode === 'dark' ? '#000' : '#fff';
+      all('.cs-demo__card', demo).forEach(function (c) {
+        var s = data[c.getAttribute('data-cat')];
+        c.style.background = s[IDX[m.bg]];
+        c.querySelector('b').style.color = s[IDX[m.text]];
+        all('i', c).forEach(function (i) { i.style.background = s[IDX[m.card]]; });
+        var u = c.querySelector('u'); u.style.background = s[IDX[m.neg]]; u.style.color = s[IDX[m.bg]];
       });
       btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode)); });
     }
