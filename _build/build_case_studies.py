@@ -226,7 +226,7 @@ NR_SYSTEM = 'Components from the new roots design system: category hexagons, hea
 NR_HOME = 'new roots home page: the honeycomb of categories'
 nr_screens = [
     ('Category', 'nr-category', 'new roots category page: migration, with its own honeycomb and introduction', 'Each category opens with its own honeycomb and a short, plain introduction.'),
-    ('Article', 'nr-article', 'The top of a new roots article: the table of contents and the TL;DR', 'Every article starts with a TL;DR and keeps the same structure, so you can skim it.'),
+    ('Article', 'nr-article', 'new roots article about permanent right of residence, with the table of contents, the TL;DR and an expert', 'Every article starts with a TL;DR and keeps the same structure, so you can skim it.'),
     ('Expert', 'nr-expert', 'new roots expert profile page', 'Experts people can contact, because many people in the survey preferred talk to text.'),
 ]
 NR_ON = {'Desktop': 'new roots home page on desktop', 'Tablet': 'new roots home page on a tablet', 'Landscape': 'new roots home page on a phone held sideways', 'Portrait': 'new roots home page on a phone'}
