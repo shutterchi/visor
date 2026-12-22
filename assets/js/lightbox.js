@@ -247,8 +247,16 @@
 
   // ---- Closing: Back, Esc, or a click on the empty background ----
   backBtn.addEventListener('click', function () { close(false); });
+  // The empty part of the filmstrip, next to the thumbnails, counts as background too.
+  // The small gaps between thumbnails do not, so a near miss never closes the lightbox.
+  function besideThumbs(e) {
+    if (e.target !== strip) return false;
+    var t = strip.querySelectorAll('.lb__thumb');
+    if (!t.length) return true;
+    return e.clientX < t[0].getBoundingClientRect().left - 12 || e.clientX > t[t.length - 1].getBoundingClientRect().right + 12;
+  }
   lb.addEventListener('click', function (e) {
-    if (e.target === lb || e.target === stage || e.target.classList.contains('lb__bar') || e.target.classList.contains('lb__strip-wrap')) close(false);
+    if (besideThumbs(e) || e.target === lb || e.target === stage || e.target.classList.contains('lb__bar') || e.target.classList.contains('lb__strip-wrap')) close(false);
   });
 
   // ---- Keyboard ----

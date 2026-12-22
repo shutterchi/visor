@@ -148,6 +148,13 @@
     onView([v], function () { show(0); }, .4);
   });
 
+  // ---- Rows that appear one by one: wait until every picture is ready, so they always come in order
+  onView(all('[data-steps]'), function (row) {
+    var go = function () { row.classList.add('is-in'); };
+    var ready = all('img', row).map(function (i) { i.loading = 'eager'; return i.decode ? i.decode().catch(function () {}) : null; });
+    Promise.race([Promise.all(ready), new Promise(function (ok) { setTimeout(ok, 1500); })]).then(go);
+  }, .3);
+
   // ---- Phones: arrows scroll the row by one phone ----
   all('.cs-phones-wrap').forEach(function (w) {
     var row = w.querySelector('.cs-phones');

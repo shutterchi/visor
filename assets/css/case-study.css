@@ -199,6 +199,9 @@
 
 /* ---------- Devices in a row (responsive) ---------- */
 .cs-devices { display: flex; align-items: flex-end; gap: 16px; }
+/* They fade in and move up one by one, from the left */
+.js [data-steps] > * { opacity: 0; transform: translateY(28px); }
+.js [data-steps].is-in > * { opacity: 1; transform: none; transition: opacity .6s var(--ease-out), transform .6s var(--ease-out); transition-delay: calc(var(--i) * .16s); }
 .cs-device { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .cs .cs-device .tile { border-radius: 4px; }
 .cs-device > span { align-self: center; white-space: nowrap; font-size: 14px; color: rgba(0, 0, 0, .45); text-align: center; }
@@ -366,6 +369,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .js [data-steps] > * { opacity: 1; transform: none; transition: none; }
   .cs-quote .w { opacity: 1; }
   .cs-page .tile img { transition: none; }
   .js .cs-tree .cs-node { opacity: 1; transform: none; }

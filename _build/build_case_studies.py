@@ -273,7 +273,7 @@ nr = [
         photos([('nr-system', NR_SYSTEM)], 'new roots, design system')),
     section('screens', 'Key screens', split_viewer(nr_screens), attrs=photos([(n, a) for _, n, a, _ in nr_screens], 'new roots screens')),
     section('responsive', 'Responsive design',
-        '<div class="cs-devices" data-reveal-row>' + ''.join(f'<div class="cs-device reveal-item" style="flex:{r:.3f} 1 0">{tile(n, NR_ON[l], i)}<span>{l}</span></div>' for i, (n, l, r) in enumerate(nr_devices)) + '</div>',
+        '<div class="cs-devices" data-steps>' + ''.join(f'<div class="cs-device" style="flex:{r:.3f} 1 0;--i:{i}">{tile(n, NR_ON[l], i)}<span>{l}</span></div>' for i, (n, l, r) in enumerate(nr_devices)) + '</div>',
         'Four breakpoints. On phones the honeycomb takes up less height, and the footer folds into an accordion.',
         photos([(n, NR_ON[l]) for n, l, _ in nr_devices], 'new roots, responsive')),
     section('status', 'Status and next steps', '',
