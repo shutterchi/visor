@@ -234,7 +234,7 @@ NR_HOME = 'new roots home page: the honeycomb of categories'
 nr_screens = [
     ('Category', 'nr-category', 'new roots category page: migration, with its own honeycomb and introduction', 'Each category opens with its own honeycomb and a short, plain introduction.'),
     ('Article', 'nr-article', 'new roots article about permanent right of residence, with the table of contents, the TL;DR and an expert', 'Every article starts with a TL;DR and keeps the same structure, so you can skim it.'),
-    ('Expert', 'nr-expert', 'new roots expert profile page', 'Experts people can contact, because many people in the survey preferred talk to text.'),
+    ('Expert', 'nr-expert', 'new roots expert profile page', 'Every expert is vetted and has a page with their background, contact details and related content.'),
 ]
 NR_ON = {'Desktop': 'new roots home page on desktop', 'Tablet': 'new roots home page on a tablet', 'Landscape': 'new roots home page on a phone held sideways', 'Portrait': 'new roots home page on a phone'}
 nr_devices = [('nr-home', 'Desktop', 1841 / 1300), ('nr-tablet', 'Tablet', 800 / 1290), ('nr-landscape', 'Landscape', 605 / 1305), ('nr-portrait', 'Portrait', 375 / 1417)]
@@ -254,10 +254,10 @@ nr = [
         + quote('How might we help newcomers find clear, trustworthy guidance and feel at home in Sweden, from the moment they decide to move?')),
     section('research', 'Research',
         notes([
-        ('The personnummer is the first domino', 'Without it, a BankID and a bank account, people cannot rent, bank or log in. So our guides start there.'),
-        ('People want a roadmap', 'They asked for one clear order of steps, which led to step-by-step guides.'),
-        ('The process is the barrier', 'Browser translation cannot read text in images, so we write in plain English and keep text out of images.'),
-        ('Edge cases have no answers', 'So every article has FAQs, and experts people can contact.'),
+        ('The personnummer is the first domino', 'Without a personnummer, BankID and a bank account, people cannot rent, bank or log in. So our guides start there.'),
+        ('People want a roadmap', 'People in our survey asked for one clear order of steps, which led to step-by-step guides.'),
+        ('The process is the barrier', 'Even people who speak Swedish struggle with how things work. Many also rely on browser translation, which cannot read text in images. So we write in plain English and keep text out of images.'),
+        ('Edge cases have no answers', 'Questions about diplomas, unions or finding a dentist could not be answered online. So every article has FAQs, and there are experts people can contact.'),
         ('Belonging comes from peers', 'Friends made people feel at home, which led to events, the community and the podcast.'),
         ('Trust is earned through clarity', 'Every article shows its author, its date and, where possible, its sources.')], 2)
         + quote('“Making friends with Swedish people is harder than sending a human to Mars and living there.”', 'Survey participant'),
@@ -281,9 +281,9 @@ nr = [
          'Next, we will run moderated tests with 10 to 20 newcomers. They will show us how quickly people find a guide, where they get confused, and what they search for but cannot find. The goal is simple: newcomers find what they need on their own.']),
     section('learned', 'What I learned', notes([
         ('Good design goes unnoticed', 'When the design does its job, people simply find their way. They follow the colours without having to think about them.'),
-        ('Look at data, not opinions', 'The survey changed our categories and pushed me towards the podcast. Opinions are a starting point, but data makes the final call.'),
-        ('Delegating is not letting go', 'Leading the interns often meant being even more involved: setting the direction, answering questions and reviewing every step.'),
-        ('The canvas is only part of the job', 'Some weeks went by without me drawing a single line, because meetings, the team and reviews came first.')], 2)
+        ('Look at data, not opinions', 'The survey changed our categories and pushed me towards the podcast. Opinions, including my own, are a good starting point, but data should make the final call.'),
+        ('Delegating is not letting go', 'Leading the interns taught me that handing over work does not mean stepping away. Often it means being even more involved: setting the direction, answering questions and reviewing every step.'),
+        ('The canvas is only part of the job', 'Besides UI/UX, I cover video, marketing material and board meetings. Some weeks went by without me drawing a single line, because meetings, the team and reviews came first.')], 2)
         + '''<div class="cs-more reveal-title">
         <a class="btn" href="/assets/pdf/Farzad-Shafai-Case-Study-new-roots.pdf" target="_blank" rel="noopener">Read the full case study</a>
         <a class="btn" href="/ui-ux/relotrack/">Next: reloTrack<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>'''),

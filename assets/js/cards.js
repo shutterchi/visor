@@ -72,17 +72,23 @@
       ctx.translate(PAD, PAD);
       place(tree, 0, 0, AW, AH, function (p, x, y, w, h) {
         if (w < .5 || h < .5) return;
-        var m = Math.min(w, h) / 2, r = AW - x - w, b = AH - y - h;
+        var m = Math.min(w, h) / 2, r = AW - x - w, b = AH - y - h, radii = [corner(x, y, m), corner(r, y, m), corner(r, b, m), corner(x, b, m)];
         ctx.save();
         ctx.beginPath();
-        ctx.roundRect(x, y, w, h, [corner(x, y, m), corner(r, y, m), corner(r, b, m), corner(x, b, m)]);
-        ctx.fillStyle = '#fff';
-        [[4, .12], [8, .08], [16, .04]].forEach(function (s) { ctx.shadowBlur = s[0] * k; ctx.shadowColor = 'rgba(0,0,0,' + s[1] + ')'; ctx.fill(); });
-        ctx.shadowColor = 'transparent';
+        ctx.roundRect(x, y, w, h, radii);
         ctx.clip();
         // Fill the frame with the picture, without stretching it
         var z = Math.max(w / p.w, h / p.h), sw = w / z, sh = h / z;
         ctx.drawImage(sheet, (p.x + (p.w - sw) * p.fx) * SCALE, (p.y + (p.h - sh) * p.fy) * SCALE, sw * SCALE, sh * SCALE, x, y, w, h);
+        // The same inner shadow as the photo grids: a frame around the picture casts its shadow inwards.
+        // The frame itself is drawn far outside the canvas, so only its shadow can be seen.
+        var far = 2000;
+        ctx.beginPath();
+        ctx.rect(x - 60 - far, y - 60, w + 120, h + 120);
+        ctx.roundRect(x - far, y, w, h, radii);
+        ctx.fillStyle = '#000';
+        ctx.shadowOffsetX = far * k;
+        [[4, .24], [14, .16]].forEach(function (s) { ctx.shadowBlur = s[0] * k; ctx.shadowColor = 'rgba(0,0,0,' + s[1] + ')'; ctx.fill('evenodd'); });
         ctx.restore();
       });
     }

@@ -3,7 +3,7 @@ The stamp only changes when the file itself changes, so browsers (Safari especia
 right away instead of keeping an old copy. Run after the other build scripts: python3 _build/stamp.py"""
 import hashlib, pathlib, re
 root = pathlib.Path(__file__).resolve().parent.parent
-pat = re.compile(r'(/assets/(?:(?:css|js)/[\w.-]+\.(?:css|js)|img/(?:case-studies|ui-ux)/[\w.-]+\.webp))(\?v=[0-9a-f]+)?')
+pat = re.compile(r'(/assets/(?:(?:css|js)/[\w.-]+\.(?:css|js)|img/(?:case-studies|ui-ux|home)/[\w.-]+\.webp))(\?v=[0-9a-f]+)?')
 def stamp(m):
     f = root / m.group(1).lstrip('/')
     return m.group(1) + ('?v=' + hashlib.sha1(f.read_bytes()).hexdigest()[:8] if f.exists() else '')
