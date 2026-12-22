@@ -229,16 +229,22 @@
 .cs-meanings svg { width: 56px; height: 56px; flex: none; }
 .cs-meanings h3 { font-size: 24px; font-weight: 500; line-height: 1.4; letter-spacing: -.4px; }
 
-/* ---------- The factory lights (reloTrack) ---------- */
-.cs-lights { padding: 32px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); transition: background .5s ease; display: flex; flex-direction: column; gap: 32px; }
+/* ---------- The factory lights (reloTrack) ----------
+   The brand's own colours, from the brand system slide: one set for light mode, a softer set for dark mode */
+.cs-lights { --blue: #0064d7; --green: #00926e; --magenta: #960796; }
+.cs-lights.is-dark { --blue: #6c91be; --green: #5cc8b0; --magenta: #b130af; }
+.cs-lights { padding: 32px; border-radius: 16px; background: #ebebeb; box-shadow: var(--shadow); transition: background .5s ease; display: flex; flex-direction: column; gap: 32px; }
 .cs-lights__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .cs-lights p, .cs-lights h3 { transition: color .5s ease; }
-.cs-switch { flex: none; width: 60px; height: 34px; padding: 3px; border: 0; border-radius: 17px; background: #5cc8b0; cursor: pointer; transition: background .4s ease; }
+.cs-lights p { color: rgba(30, 30, 35, .7); }
+.cs-lights .cs-notes > :nth-child(1) h3, .cs-lights .cs-notes > :nth-child(5) h3 { color: var(--blue); }
+.cs-lights .cs-notes > :nth-child(2) h3, .cs-lights .cs-notes > :nth-child(4) h3 { color: var(--green); }
+.cs-lights .cs-notes > :nth-child(3) h3 { color: var(--magenta); }
+.cs-switch { flex: none; width: 60px; height: 34px; padding: 3px; border: 0; border-radius: 17px; background: #00926e; cursor: pointer; transition: background .4s ease; }
 .cs-switch i { display: block; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .3); transform: translateX(26px); transition: transform .4s var(--ease-out), background .4s; }
 .cs-switch:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
 .cs-lights.is-dark { background: #1e1e23; }
-.cs-lights.is-dark p { color: rgba(235, 235, 235, .6); }
-.cs-lights.is-dark h3 { color: #ebebeb; }
+.cs-lights.is-dark p { color: rgba(235, 235, 235, .7); }
 .cs-lights.is-dark .cs-switch { background: #3a3a42; }
 .cs-lights.is-dark .cs-switch i { transform: none; background: #6c91be; }
 
