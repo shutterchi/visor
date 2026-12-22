@@ -73,7 +73,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   padding: 8px 16px;
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 16px;   /* Figma: 16 between shutterchi.com and the icons */
   border-radius: 24px;
   background: rgba(255, 255, 255, .5);
   -webkit-backdrop-filter: blur(32px);
@@ -700,7 +700,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
 /* In the header, both lines take the header's grey */
 .page-title.is-docked .page-title__text { font-weight: 400; }
 .page-title.is-docked .page-title__name { color: var(--black-6); font-weight: 600; }
-.page-title.is-docked .page-title__sub { color: var(--black-6); }   /* grey covers the gradient, so the two can fade */
+.page-title.is-docked .page-title__sub { color: #666; }   /* solid grey (= black 60% on the light header) covers the gradient, so the two can fade */
 .has-dock .page-title__name, .has-dock .page-title__sub, .has-dock .page-title__text {
   transition: color var(--dock-fade, 200ms) linear, font-weight var(--dock-fade, 200ms) linear;
 }
