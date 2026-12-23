@@ -285,11 +285,7 @@ nr = [
 ]
 # The floating button (assets/js/toy.js): the logo's own hexagon
 nr_toy = (f'<a class="toy toy--newroots" data-toy="newroots" href="/assets/pdf/Farzad-Shafai-Case-Study-new-roots.pdf" target="_blank" rel="noopener" aria-label="Full PDF: the new roots case study">'
-          # Frosted glass, like the site's header. The shadow is a layer of its own and stays outside the shape, so it doesn't darken the glass
-          f'<span class="toy__shade" aria-hidden="true"><svg viewBox="0 0 99.08 108.27"><path d="{SHAPES["mark"]}"/></svg></span>'
-          f'<svg class="toy__defs" width="0" height="0" aria-hidden="true">'
-          f'<filter id="toy-shade" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dy="8"/><feComposite operator="out" in2="SourceAlpha"/></filter></svg>'
-          f'<i class="toy__glass"></i><span class="toy__body"><span class="toy__label">Full<br>PDF</span></span></a>')
+          f'<span class="toy__body"><svg viewBox="0 0 99.08 108.27" aria-hidden="true"><path class="toy__shape" d="{SHAPES["mark"]}" fill="#1b365a"/></svg><span class="toy__label">Full<br>PDF</span></span></a>')
 page('newroots', 'new roots', 'Case study: new roots, a human-centred platform that helps newcomers settle into a new life in Sweden. Research, information architecture, brand, design system and screens by Farzad Shafai.', '#1a8cb3', nr, nr_toy)
 
 # ---------- reloTrack ----------
