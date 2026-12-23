@@ -1,6 +1,6 @@
 /* UI/UX page (Figma: UIUX - Desktop / Tablet / Mobile, components "new roots" and "reloTrack") */
 
-.body--uiux { padding: 32px 0; overflow-x: clip; }   /* pictures that still have to slide in must not widen the page */
+.body--uiux { padding: 32px 0; }
 
 .uiux-project {
   max-width: 1000px;
@@ -34,6 +34,11 @@
 .uiux-pair { display: flex; gap: 24px; }
 .uiux-pair .uiux-shot { flex: 1.4043 1 0; min-width: 0; }
 .uiux-pair .uiux-shot + .uiux-shot { flex-grow: .5625; }
+/* They fade in and move up one after the other, like the four screen sizes in the new roots case study */
+.js .uiux-pair .reveal-item { transform: translateY(28px); }
+.js .uiux-pair .reveal-item.is-in { transform: none; transition: opacity .6s var(--ease-out), transform .6s var(--ease-out); }
+.js .uiux-pair .reveal-item + .reveal-item.is-in { transition-delay: .16s; }
+@media (prefers-reduced-motion: reduce) { .js .uiux-pair .reveal-item { transform: none; } }
 
 /* Hero: same box as Photography and Video (Figma: 1280×840, 800×840, 375×440), with its colour tint */
 .hero--uiux .hero__media { width: 100%; }

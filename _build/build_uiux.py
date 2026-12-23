@@ -49,7 +49,7 @@ relotrack = f'''
         <p>"<strong>reloTrack</strong> is designed to streamline the intricate process of machinery relocation. From disassembly to reassembly, this platform ensures that every component is meticulously tracked and managed. The use of advanced QR code technology in reloTrack not only simplifies tracking but also enhances the overall efficiency and accuracy of the relocation process."</p>
         <p>I joined the team as the UI/UX designer a few months after they started. The product had no design and was nothing but black text on white background. I started the design-overhaul with the web app (admin panel), and then moved on to the android and iOS app and an intricate landing page.</p>
       </div>
-      <div class="uiux-pair" data-reveal-row>
+      <div class="uiux-pair">
         {shot('relotrack-people.webp', 1438, 1024, 'The reloTrack web app: the People page, grouped by project, with team member cards and a role menu open')}
         <figure class="uiux-shot reveal-item"><img src="/assets/img/case-studies/rt-ph-tree.webp" width="720" height="1280" alt="The reloTrack mobile app: the parts of a machine as a tree, each part with its smaller parts below it" loading="lazy" decoding="async"></figure>
       </div>
