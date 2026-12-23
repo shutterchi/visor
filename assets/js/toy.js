@@ -88,6 +88,16 @@
     press = { ax: ax, dir: dir, t: 0, T: .1 - soft * .12, soft: soft };
     pull[ax] = 0; nextShape();
   }
+  // The wall has grip, like rubber. What counts is how fast the side that touches it slides along it, from flying and spinning together:
+  // the wall holds that back, which changes the direction and the spin at the same time. So a spinning one kicks off sideways, and a slanting hit makes it spin
+  var FAST = 1300;                                             // the fastest it may spin, degrees per second
+  function grip(ax, dir, speed, h) {
+    var s = ax ? -dir : dir, w = clamp(spin, -FAST, FAST) * Math.PI / 180;
+    var slide = (ax ? vx : vy) + s * w * h, most = speed * 1.1;  // a harder hit has more grip
+    var kick = clamp(-slide * .55, -most, most);
+    if (ax) vx += kick; else vy += kick;
+    spin = clamp((w + s * kick / (.5 * h)) * 180 / Math.PI, -FAST, FAST);
+  }
   function pressed(dt) {
     var p = press, ax = p.ax; p.t += dt;
     var u = Math.min(1, p.t / p.T), q = p.soft * Math.sin(Math.PI * Math.pow(u, .8)), h = reach(ax, p.dir) * (1 - q);
@@ -107,10 +117,11 @@
         var vel = ax ? vy : vx, dir = vel < 0 ? -1 : 1, far = reach(ax, dir), at = ax ? y : x;
         var end = dir < 0 ? (ax ? T : 2) + far : (ax ? H : W) - 2 - far;
         if (!vel || (dir < 0 ? at >= end : at <= end)) continue;
-        if (ax) { y = end; vy = -vy * .86; spin += dir * vx * .12; } else { x = end; vx = -vx * .86; spin -= dir * vy * .12; }
+        if (ax) { y = end; vy = -vy * .86; } else { x = end; vx = -vx * .86; }
+        grip(ax, dir, Math.abs(vel), far);
         if (Math.abs(vel) >= 90 && !press) hit(ax, dir, Math.abs(vel));
       }
-      var w = Math.abs(clamp(spin, -900, 900)); w = Math.max(0, w * Math.exp(-.5 * dt) - 14 * dt); spin = spin < 0 ? -w : w;
+      var w = Math.abs(clamp(spin, -FAST, FAST)); w = Math.max(0, w * Math.exp(-.5 * dt) - 14 * dt); spin = spin < 0 ? -w : w;
       turn += spin * dt;
       if (nv < 3 && w < 3) { vx = vy = spin = 0; mode = 'rest'; }          // done: it stays right here
     } else if (mode === 'home') {
