@@ -215,19 +215,27 @@
 .js .cs-tree:not(.is-in) .cs-node { opacity: 0; transform: translateY(16px); }
 .cs-tree.is-in:not(.is-ready) .cs-node { transition-delay: calc(var(--i) * 90ms); }
 
-/* ---------- The logo, taken apart and rebuilt with the scroll (reloTrack) ---------- */
+/* ---------- The logo, taken apart, moved in a box and rebuilt (reloTrack) ---------- */
 .cs-move { border-radius: 24px; background: #ebebeb; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-bottom: 24px; }
 .cs-move svg { display: block; width: 100%; height: auto; }
-.cs-move__texture { fill: rgba(30, 30, 35, .05); }
-.cs-move.is-manual .cs-move__line { transition: transform .9s cubic-bezier(.6, 0, .2, 1); transition-delay: calc(var(--i) * 14ms); }
+.cs-move__texture { fill: rgba(30, 30, 35, .045); }
+/* The script sets --t (how long), --d (when) and --e (how) for every step */
+.cs-move__line, .cs-move__box { transform-box: fill-box; transform-origin: center; }
+.cs-move.is-live .cs-move__line { transition: transform var(--t, 0s) var(--e, ease) var(--d, 0s); }
+.cs-move__box { opacity: 0; }
+.cs-move.is-live .cs-move__box { transition: transform var(--t, 0s) var(--e, ease) var(--d, 0s), opacity .25s ease var(--d, 0s); }
 .cs-move .cs-move__steps { position: relative; align-self: center; background: #fff; }
 .cs-move__steps button.is-on { background: var(--c); color: #fff; }
 
-/* What the colours mean, next to the logo's own shapes */
-.cs-meanings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
-.cs-meanings > div { display: flex; align-items: center; gap: 16px; }
-.cs-meanings svg { width: 56px; height: 56px; flex: none; }
-.cs-meanings h3 { font-size: 24px; font-weight: 500; line-height: 1.4; letter-spacing: -.4px; }
+/* What the colours mean, shown as the app's own buttons */
+@font-face {
+  font-family: "Open Sans";
+  src: url("/assets/fonts/opensans-var.woff") format("woff");
+  font-weight: 300 800;
+  font-display: swap;
+}
+.cs-meanings { display: flex; justify-content: center; gap: 16px; }
+.cs-meanings span { padding: 10px 24px; border-radius: 10px; font: 500 16px/24px "Open Sans", sans-serif; color: #fff; white-space: nowrap; text-align: center; }
 
 /* ---------- The factory lights (reloTrack) ----------
    The brand's own colours, from the brand system slide: one set for light mode, a softer set for dark mode */
@@ -296,9 +304,7 @@
   .cs-move, .cs-fit { border-radius: 20px; }
   .cs-move { padding-bottom: 16px; }
   .cs-meanings { gap: 8px; }
-  .cs-meanings > div { flex-direction: column; gap: 8px; text-align: center; }
-  .cs-meanings svg { width: 48px; height: 48px; }
-  .cs-meanings h3 { font-size: 16px; }
+  .cs-meanings span { flex: 1 1 auto; padding: 8px 4px; border-radius: 8px; font-size: 13px; }
   .cs-lights { padding: 24px 16px; gap: 24px; }
   .cs-change, .cs-changes__top { gap: 16px; }
   .cs-changes { gap: 24px; }

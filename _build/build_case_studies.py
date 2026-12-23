@@ -4,7 +4,7 @@ Text comes from the Figma frames "UIUX / newroots" and "UIUX / relotrack", short
 Shared parts (icon sprite, nav, footer) are copied from index.html.
 Run from the repository root:  python3 _build/build_case_studies.py  (then python3 _build/stamp.py)
 """
-import html, json, math, os, re
+import html, json, math, os
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -286,17 +286,13 @@ page('newroots', 'new roots', 'Case study: new roots, a human-centred platform t
 LOGO = json.load(open(os.path.join(ROOT, '_build/relotrack-logo.json')))
 BLUE, GREEN, MAGENTA = '#0064d7', '#00926e', '#960796'
 PARTS = (('tri', BLUE), ('sq', GREEN), ('ci', MAGENTA))
-def mark(k, c):
-    """One shape of the logo as a small icon, made of its own lines"""
-    n = [float(v) for d in LOGO[k] for v in re.findall(r'-?[0-9.]+', d)]
-    x, y = min(n[::2]), min(n[1::2]); w, h = max(n[::2]) - x, max(n[1::2]) - y; m = max(w, h)
-    return f'<svg viewBox="{x - (m - w) / 2:.1f} {y - (m - h) / 2:.1f} {m:.1f} {m:.1f}" fill="{c}" aria-hidden="true">' + ''.join(f'<path d="{d}"/>' for d in LOGO[k]) + '</svg>'
 # The logo's lines, huge and faint: the same background texture the apps use
 texture = '<g class="cs-move__texture" transform="translate(-20 -330) scale(3.4)">' + ''.join(f'<path d="{d}"/>' for k, _ in PARTS for d in LOGO[k]) + '</g>'
 move = ('<div class="cs-move"><svg viewBox="0 0 640 270" role="img" aria-label="The reloTrack logo is taken apart, moved and put back together">' + texture
         + ''.join(f'<path class="cs-move__line" d="{d}" fill="{c}"/>' for k, c in PARTS for d in LOGO[k])
+        + f'<rect class="cs-move__box" x="-62" y="-46" width="124" height="92" rx="16" fill="{MAGENTA}"/>'
         + f'</svg><div class="cs-toggle cs-move__steps" role="group" aria-label="Phases of a relocation"><button type="button" style="--c:{BLUE}">Dismantle</button><button type="button" style="--c:{MAGENTA}">Relocate</button><button type="button" style="--c:{GREEN}">Reassemble</button></div></div>')
-meanings = '<div class="cs-meanings reveal-title">' + ''.join(f'<div>{mark(k, c)}<h3>{t}</h3></div>' for k, c, t in (('tri', BLUE, 'Blue informs'), ('sq', GREEN, 'Green confirms'), ('ci', MAGENTA, 'Magenta cancels'))) + '</div>'
+meanings = '<div class="cs-meanings reveal-title">' + ''.join(f'<span style="background:{c}">{t}</span>' for c, t in ((BLUE, 'Blue informs'), (GREEN, 'Green confirms'), (MAGENTA, 'Magenta cancels'))) + '</div>'
 
 qr = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm8-2h3v3h-3v-3zm5 0h3v3h-3v-3zm-2.500 3h3v3h-3v-3zM13 18h3v3h-3v-3zm5 0h3v3h-3v-3z"/></svg>'
 # Names taken from the app's own container screen
