@@ -10,6 +10,8 @@
     0 25px 20px rgba(0, 0, 0, .07), 0 10.445px 8.355px rgba(0, 0, 0, .05),
     0 5.585px 4.468px rgba(0, 0, 0, .04), 0 3.13px 2.505px rgba(0, 0, 0, .035),
     0 .6925px .5525px rgba(0, 0, 0, .02);
+  /* The inner shadow of the home cards and the photo grids */
+  --inner: inset 0 0 14px rgba(0, 0, 0, .16), inset 0 0 4px rgba(0, 0, 0, .24);
 }
 .cs-section {
   max-width: 1000px;
@@ -220,8 +222,8 @@
 .cs-tree.is-in:not(.is-ready) .cs-node { transition-delay: calc(var(--i) * 90ms); }
 
 /* ---------- The logo, taken apart, moved in a box and rebuilt (reloTrack) ---------- */
-.cs-move { border-radius: 24px; background: #ebebeb; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-bottom: 24px; }
-.cs-move svg { display: block; width: 100%; height: auto; }
+.cs-move { border-radius: 24px; background: #ebebeb; box-shadow: var(--inner); overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-bottom: 24px; }
+.cs-move svg { display: block; width: 100%; height: auto; overflow: visible; }   /* the texture runs on behind the tabs */
 .cs-move__texture { fill: rgba(30, 30, 35, .045); }
 /* The script sets --t (how long), --d (when) and --e (how) for every step */
 .cs-move__line { transform-box: fill-box; transform-origin: center; }
@@ -232,7 +234,7 @@
 
 /* The two tab designs from the reloTrack design system.
    "2-Way Tab", for the logo: one grey outline, the chosen tab in its colour on a 10% tint */
-.rt-tabs { display: inline-flex; align-self: center; border-radius: 8px; box-shadow: inset 0 0 0 1px #afafaf; }
+.rt-tabs { position: relative; display: inline-flex; align-self: center; border-radius: 8px; box-shadow: inset 0 0 0 1px #afafaf; }
 .rt-tabs button, .cs-side .rt-line-tabs .cs-tab {
   position: relative; overflow: visible; border: 0; background: none; cursor: pointer;
   font: 300 16px/22px "Open Sans", sans-serif; color: #707070; white-space: nowrap;
@@ -289,24 +291,22 @@
    The brand's own colours, from the brand system slide: one set for light mode, a softer set for dark mode */
 .cs-lights { --blue: #0064d7; --green: #00926e; --magenta: #960796; }
 .cs-lights.is-dark { --blue: #6c91be; --green: #5cc8b0; --magenta: #b130af; }
-/* The gradient of reloTrack's info cards. In Figma it is a colour with a white gradient on soft light; this is the same result in one gradient.
-   Dark is a layer of its own, so the two can fade */
-.cs-lights { position: relative; isolation: isolate; background: linear-gradient(122deg, #fdfdfd 8%, #ebebeb 95%); }
-.cs-lights::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(122deg, #383841 8%, #1e1e23 95%); opacity: 0; transition: opacity .5s ease; }
-.cs-lights.is-dark::before { opacity: 1; }
-.cs-lights { padding: 32px; border-radius: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 32px; }
+.cs-lights { padding: 32px; border-radius: 16px; background: #ebebeb; box-shadow: var(--inner); transition: background .5s ease; display: flex; flex-direction: column; gap: 32px; }
 .cs-lights__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .cs-lights p, .cs-lights h3 { transition: color .5s ease; }
 .cs-lights p { color: #1e1e23; }
 .cs-lights .cs-notes > :nth-child(1) h3, .cs-lights .cs-notes > :nth-child(4) h3 { color: var(--blue); }
 .cs-lights .cs-notes > :nth-child(2) h3 { color: var(--green); }
 .cs-lights .cs-notes > :nth-child(3) h3 { color: var(--magenta); }
-.cs-switch { flex: none; width: 60px; height: 34px; padding: 3px; border: 0; border-radius: 17px; background: #00926e; cursor: pointer; transition: background .4s ease; }
-.cs-switch i { display: block; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .3); transform: translateX(26px); transition: transform .4s var(--ease-out), background .4s; }
+/* The switch from the reloTrack design system: green when on, blue when off, with a glassy knob */
+.cs-switch { position: relative; flex: none; width: 48px; height: 24px; padding: 0; border: 0; border-radius: 12px; background: #00926e; box-shadow: inset 2px 2px 8px rgba(30, 30, 35, .2); cursor: pointer; transition: background .4s ease; }
+.cs-switch::after { content: ""; position: absolute; inset: -10px; }   /* easier to hit with a finger */
+.cs-switch i { position: absolute; left: 1.5px; top: 1.5px; width: 21px; height: 21px; border-radius: 50%; background: linear-gradient(131deg, rgba(255, 255, 255, .82) 11%, rgba(235, 235, 235, .7) 93%); box-shadow: 0 4px 4px -1px rgba(30, 30, 35, .05), 0 4px 4px -1px rgba(30, 30, 35, .1); transform: translateX(24px); transition: transform .4s var(--ease-out), box-shadow .4s; }
 .cs-switch:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
+.cs-lights.is-dark { background: #1e1e23; }
 .cs-lights.is-dark p { color: #ebebeb; }
-.cs-lights.is-dark .cs-switch { background: #3a3a42; }
-.cs-lights.is-dark .cs-switch i { transform: none; background: #6c91be; }
+.cs-lights.is-dark .cs-switch { background: #0064d7; }
+.cs-lights.is-dark .cs-switch i { transform: none; box-shadow: none; }
 
 /* ---------- What we saw, what I changed (reloTrack) ---------- */
 .cs-changes { display: flex; flex-direction: column; gap: 32px; }
