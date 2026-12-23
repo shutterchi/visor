@@ -71,7 +71,7 @@
 .cs-stat span { font-size: 16px; line-height: 24px; color: rgba(0, 0, 0, .55); }
 
 /* ---------- Scattered websites that come together (new roots, problem) ---------- */
-.cs-scatter { position: relative; height: 420px; border-radius: 24px; background: #1b365a; overflow: hidden; }
+.cs-scatter { position: relative; height: 420px; border-radius: 16px; background: #1b365a; overflow: hidden; }
 .cs-scatter__win {
   position: absolute; left: 50%; top: 50%;
   width: 120px; height: 78px; margin: -39px 0 0 -60px;
@@ -91,7 +91,7 @@
 .cs-scatter__label--after { top: auto; bottom: 32px; translate: none; }
 
 /* ---------- Every piece fits (new roots, brand) ---------- */
-.cs-fit { border-radius: 24px; overflow: hidden; background: #1b365a; }
+.cs-fit { border-radius: 16px; overflow: hidden; background: #1b365a; }
 .cs-fit svg { display: block; width: 100%; height: auto; }
 .cs-fit .piece { will-change: transform; }
 
@@ -222,7 +222,7 @@
 .cs-tree.is-in:not(.is-ready) .cs-node { transition-delay: calc(var(--i) * 90ms); }
 
 /* ---------- The logo, taken apart, moved in a box and rebuilt (reloTrack) ---------- */
-.cs-move { border-radius: 24px; background: #ebebeb; box-shadow: var(--inner); overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-bottom: 24px; }
+.cs-move { border-radius: 16px; background: #fff; box-shadow: var(--inner); overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-bottom: 24px; }
 .cs-move svg { display: block; width: 100%; height: auto; overflow: visible; }   /* the texture runs on behind the tabs */
 .cs-move__texture { fill: rgba(30, 30, 35, .045); }
 /* The script sets --t (how long), --d (when) and --e (how) for every step */
@@ -291,7 +291,7 @@
    The brand's own colours, from the brand system slide: one set for light mode, a softer set for dark mode */
 .cs-lights { --blue: #0064d7; --green: #00926e; --magenta: #960796; }
 .cs-lights.is-dark { --blue: #6c91be; --green: #5cc8b0; --magenta: #b130af; }
-.cs-lights { padding: 32px; border-radius: 16px; background: #ebebeb; box-shadow: var(--inner); transition: background .5s ease; display: flex; flex-direction: column; gap: 32px; }
+.cs-lights { padding: 32px; border-radius: 16px; background: #fff; box-shadow: var(--inner); transition: background .5s ease; display: flex; flex-direction: column; gap: 32px; }
 .cs-lights__bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .cs-lights p, .cs-lights h3 { transition: color .5s ease; }
 .cs-lights p { color: #1e1e23; }
@@ -364,7 +364,7 @@
   .cs-stat b { font-size: 40px; }
   .cs-stat span { font-size: 14px; line-height: 20px; }
   .cs-quote p { font-size: 24px !important; }
-  .cs-scatter { height: 340px; border-radius: 20px; }
+  .cs-scatter { height: 340px; }
   .cs-scatter__label { font-size: 16px !important; padding: 0 120px; }
   .cs-scatter__label--after { bottom: 24px; padding: 0; }
   .cs-fit svg { height: 200px; }
@@ -377,7 +377,9 @@
   .cs-roles small { font-size: 11px; }
   /* Pictures in a row stay in a row, with smaller gaps */
   .cs-devices, .cs-pages, .cs-row { gap: 8px; }
-  .cs-move, .cs-fit { border-radius: 20px; }
+  /* Boxes: 16 on desktop and tablet, 12 on phones, like the type cards in Figma */
+  .cs-move, .cs-fit, .cs-scatter, .cs-lights, .cs-tree, .cs-roles, .cs-demo { border-radius: 12px; }
+  .cs-demo__card { border-radius: 8px; }
   .cs-move { padding-bottom: 16px; }
   .cs-meanings { gap: 8px; }
   .rt-btn { flex: 1 1 auto; padding: 0 4px; font-size: 14px; }

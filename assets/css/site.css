@@ -352,6 +352,18 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   transition: background-color .38s var(--ease-out), color .38s var(--ease-out);
 }
 .btn svg { width: 24px; height: 24px; }
+/* The product's logo in front of the text (_build/brand_marks.py) */
+.btn .mark { flex: none; margin-right: 4px; }
+.btn .mark path { transition: stroke .38s var(--ease-out), fill .38s var(--ease-out); }
+.btn .mark--newroots { width: auto; height: 26px; }
+.btn .mark--newroots path { fill: #1b365a; }
+.btn .mark--relotrack { width: auto; height: 28px; }
+.mark--relotrack path { fill: var(--c); stroke: var(--c); stroke-width: 3.5; stroke-linejoin: round; }   /* a little bolder, or the fine lines vanish at this size */
+.mark--relotrack path:nth-child(1) { --c: #0064d7; }
+.mark--relotrack path:nth-child(2) { --c: #00926e; }
+.mark--relotrack path:nth-child(3) { --c: #960796; }
+.btn:is(:hover, :focus-visible, :active) .mark--newroots path { fill: #6ed8ff; }
+.btn:is(:hover, :focus-visible, :active) .mark--relotrack path { --c: #fff; }
 /* Same as the Secondary button in Figma: navy on hover, black while pressed */
 .btn:hover, .btn:focus-visible { background: var(--navy); color: #fff; }
 .btn:active { background: #000; color: #fff; transition-duration: 0s; }
@@ -633,7 +645,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   .job__title { flex-direction: column; row-gap: 8px; }
 
   .footer { padding: 32px 32px 24px; gap: 40px; }
-  .contact { padding: 32px 32px 16px; gap: 40px; }
+  .contact { border-radius: 24px; padding: 32px 32px 16px; gap: 40px; }
   .contact__city--long { display: none; }
   .contact__city--short { display: inline; }
   .contact__heading { font-size: 36px; line-height: 48px; letter-spacing: -.02em; }

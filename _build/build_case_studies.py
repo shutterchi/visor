@@ -4,6 +4,7 @@ Text comes from the Figma frames "UIUX / newroots" and "UIUX / relotrack", short
 Shared parts (icon sprite, nav, footer) are copied from index.html.
 Run from the repository root:  python3 _build/build_case_studies.py  (then python3 _build/stamp.py)
 """
+from brand_marks import NEWROOTS, RELOTRACK
 import html, json, math, os
 from PIL import Image
 
@@ -281,7 +282,7 @@ nr = [
         ('Delegating is not letting go', 'Leading the interns taught me that handing over work does not mean stepping away. Often it means being even more involved: setting the direction, answering questions and reviewing every step.'),
         ('The canvas is only part of the job', 'Besides UI/UX, I cover video, marketing material and board meetings. Some weeks went by without me drawing a single line, because meetings, the team and reviews came first.')], 2)
         + '''<div class="cs-more reveal-title">
-        <a class="btn" href="/ui-ux/relotrack/">Next: reloTrack<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>'''),
+        <a class="btn" href="/ui-ux/relotrack/">''' + RELOTRACK + '''Next: reloTrack<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>'''),
 ]
 # The floating button (assets/js/toy.js): the logo's own hexagon
 nr_toy = (f'<a class="toy toy--newroots" data-toy="newroots" href="/assets/pdf/Farzad-Shafai-Case-Study-new-roots.pdf" target="_blank" rel="noopener" aria-label="Full PDF: the new roots case study">'
@@ -297,9 +298,10 @@ texture = '<g class="cs-move__texture" transform="translate(-20 -330) scale(3.4)
 move = ('<div class="cs-move"><svg viewBox="0 0 640 270" role="img" aria-label="The reloTrack logo is taken apart, moved and put back together">' + texture
         + ''.join(f'<path class="cs-move__line" d="{d}" fill="{c}"/>' for k, c in PARTS for d in LOGO[k])
         + '<defs><linearGradient id="crate" x1="0" y1="0" x2="1" y2="1"><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#f1f1f1"/></linearGradient>'
-        '<filter id="crate-shadow" x="-40%" y="-40%" width="180%" height="200%"><feGaussianBlur stdDeviation="7"/></filter></defs>'
+        '<filter id="crate-shadow" x="-40%" y="-40%" width="180%" height="200%"><feGaussianBlur stdDeviation="7"/></filter><filter id="crate-edge" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>'
         # A white card with a soft shadow, like the cards in the web app
         '<g class="cs-move__box"><rect x="-60" y="-36" width="120" height="92" rx="16" fill="#1e1e23" opacity=".28" filter="url(#crate-shadow)"/>'
+        '<rect x="-62" y="-46" width="124" height="92" rx="14" fill="#1e1e23" opacity=".22" filter="url(#crate-edge)"/>'
         '<rect x="-62" y="-46" width="124" height="92" rx="14" fill="url(#crate)"/></g>'
         + f'</svg><div class="rt-tabs cs-move__steps" role="group" aria-label="Phases of a relocation"><button type="button" style="--c:{BLUE}">Dismantle</button><button type="button" style="--c:{MAGENTA}">Relocate</button><button type="button" style="--c:{GREEN}">Reassemble</button></div></div>')
 # The app's own button: blue, green and danger, size medium. The three loading shapes are exported from its Loading state in Figma
@@ -379,7 +381,7 @@ rt = [
         ('UX first, then UI', 'Presenting the flow and the details at once made things harder for the developers.'),
         ('Document everything', 'I had all the frames, but not always the story behind them.')], 3)
         + '''<div class="cs-more reveal-title"><p>See how new roots came together.</p>
-        <a class="btn" href="/ui-ux/newroots/">new roots<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>'''),
+        <a class="btn" href="/ui-ux/newroots/">''' + NEWROOTS + '''new roots<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>'''),
 ]
 # The floating button: starts as the logo's circle, becomes the triangle and the square at the walls
 rt_toy = ('<a class="toy toy--relotrack" data-toy="relotrack" href="https://www.figma.com/design/NHASe082NDk6eIMKer1j7N?node-id=0-1" target="_blank" rel="noopener" aria-label="Figma file: the full reloTrack case study">'
