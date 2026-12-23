@@ -129,10 +129,10 @@
 .cs-roles__strip i { flex: 1; }
 /* The heading of the chosen mode stands out. The colours themselves never fade: that would change what they show. */
 .cs-roles em { padding-bottom: 6px; border-bottom: 2px solid transparent; transition: color .3s ease, border-color .3s ease; }
-.cs-tokens[data-mode="light"] em[data-side="light"], .cs-tokens[data-mode="dark"] em[data-side="dark"] { color: #000; font-weight: 600; border-color: #1f1e23; }
+.cs-tokens[data-mode="light"] em[data-side="light"], .cs-tokens[data-mode="dark"] em[data-side="dark"] { color: #000; font-weight: 600; border-color: #1b365a; }
 .cs-toggle { display: inline-flex; padding: 4px; border-radius: 999px; background: #f4f4f6; align-self: flex-start; }
 .cs-toggle button { padding: 6px 16px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 14px; color: rgba(0, 0, 0, .6); cursor: pointer; transition: background .3s, color .3s; }
-.cs-toggle button[aria-pressed="true"] { background: #1f1e23; color: #fff; }
+.cs-toggle button[aria-pressed="true"] { background: #1b365a; color: #fff; }
 .cs-demo { padding: 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; transition: background .5s ease; }
 .cs-demo__card { padding: 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 6px; transition: background .5s ease, color .5s ease; }
 .cs-demo__card b { font-size: 14px; font-weight: 600; transition: color .5s ease; }
