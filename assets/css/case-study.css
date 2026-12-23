@@ -432,10 +432,6 @@
 /* Rows start slightly enlarged before they fade in: don't let that widen the page on phones */
 main { overflow-x: clip; }
 
-/* new roots hero: its own design system under the green and blue of the logo, at the strength of the other heroes.
-   The name is dark because the picture is light. The bottom of the picture hides under the page, so that the name
-   stands on a calm part of it on every screen */
-.hero--newroots .hero__media::after { background: linear-gradient(135deg, #6cffcc, #6ed8ff); opacity: .48; }
-.page-title--dark .page-title__name { color: rgba(0, 0, 0, .6); }
-.hero--newroots img { height: calc(var(--hero-h) * 840 / 720); object-position: 62% 100%; }
-@media (min-width: 1128px) { .hero--newroots img { object-position: 50% 100%; } }
+/* new roots hero: its own design system under the eight category colours in their order (step 60, "negative" in light
+   mode), at the strength of the other heroes */
+.hero--newroots .hero__media::after { background: linear-gradient(100deg, #59b31a, #1ab266, #1a8cb3, #3c3399, #9929a3, #b31a33, #b94b15, #c8a705); opacity: .48; }
