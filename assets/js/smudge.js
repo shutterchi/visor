@@ -2,15 +2,17 @@
 // A finger rubs it out: it melts, goes along with the finger, leaves streaks and piles up a little at the sides. First it spreads, then it slowly comes off.
 // The grease is calculated on a rough grid, and only where the finger is. The photo is blurred once. Nothing runs while nobody touches it.
 (function () {
-  var CELL = 2;                       // one square of the grid, in pixels on the page
+  var CELL = .75;                       // one square of the grid, in pixels on the page
   var DRAGS = 13;                     // clean after about this many drags, short or long: the first bit of every drag counts the most
   var SPREAD = .45;                   // the first part of those drags only makes it worse
   var CRUMB = 8;                      // the size of the crumb, in pixels
-  var MASS = 210;                     // how much grease is in it
-  var FINGER = 21;                    // half the width of a fingertip, in pixels
+  var MASS = 150;                     // how much grease is in it
+  var SLOPE = 120;                    // how strongly light falls on it
+  var SMEAR = 6.5;                    // half the width of the smear: about as wide as the crumb, not as the finger
+  var FINGER = 21;                    // half the width of a fingertip, in pixels: this is what can touch the crumb, and what wipes
   var cv = null, gl, prog, U = {}, grease, photo, lost = false;
   var S, piece, warm = 0, dirt = null, calm = [.5, .5]; // the crumb: its height, where it is, how warm it got
-  var G, px, GW, GH, W, H, D, img, host, raf = 0, dirty = null, used = 0, shown = 0, fade = 0, seed = 0, finger = null, active = false, last = 0;
+  var G, px, GW, GH, W, H, D, img, host, raf = 0, dirty = null, all = null, used = 0, shown = 0, fade = 0, seed = 0, finger = null, active = false, last = 0;
   var rnd = Math.random, clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
   var VERT = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x,-p.y)*.5+.5;gl_Position=vec4(p,0.,1.);}';
@@ -19,7 +21,7 @@
     'float h(vec2 p){p=fract(p*vec2(.1031,.1030)+seed);p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}',
     'float n(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(h(i),h(i+vec2(1.,0.)),u.x),mix(h(i+vec2(0.,1.)),h(i+1.),u.x),u.y);}',
     'void main(){',
-    ' vec4 t=texture2D(g,v);vec2 q=v*size;float rest=1.-left;',
+    ' vec4 t=texture2D(g,v);vec2 q=v*size;float rest=1.-left;if(t.r+t.a+texture2D(g,v-vec2(2.,3.)/size).a<.004){gl_FragColor=vec4(0.);return;}',
     ' vec2 s=(t.gb-.502)*2.*left;',                                            // which way the surface slopes
     ' float a=t.r*2.4*left;',
     ' a*=.8+.28*n(q*.55)+.22*n(q*1.7);',                                      // tiny drops
@@ -107,10 +109,10 @@
 
   // ---- The finger ----
   function newFinger(x, y, r) {
-    var m = Math.round(r * 4) + 1, f = { x: x, y: y, dx: 0, dy: 0, r: r, m: m, load: new Float32Array(m), ridge: new Float32Array(m), t: 0, end: 0, wet: 0, far: 0, wave: rnd() * 9 };
+    var m = Math.round(r * 4) + 1, f = { x: x, y: y, dx: 0, dy: 0, r: r, m: m, load: new Float32Array(m), ridge: new Float32Array(m), t: 0, ox: 0, oy: 0, tx: 0, ty: 0, near: false, wet: 0, far: 0, wave: rnd() * 9 };
     // The skin is not even: some lines leave more behind, others less. Those become the streaks
     var a = rnd() * 9, b = rnd() * 9, c = rnd() * 9;
-    for (var i = 0; i < m; i++) f.ridge[i] = clamp(1 + .3 * Math.sin(i * .42 + a) + .32 * Math.sin(i * 1.13 + b) + .22 * Math.sin(i * .19 + c) + (rnd() - .5) * .9, .15, 2.2);
+    for (var i = 0; i < m; i++) f.ridge[i] = clamp(1 + .22 * Math.sin(i * .42 + a) + .3 * Math.sin(i * 1.13 + b) + .3 * Math.sin(i * .19 + c) + (rnd() - .5) * 1.1, .15, 2.2);
     return f;
   }
   function spot(x, y, r) {
@@ -118,6 +120,7 @@
     if (c < a || d < b) return;
     if (!dirty) dirty = [a, b, c, d]; else { dirty[0] = Math.min(dirty[0], a); dirty[1] = Math.min(dirty[1], b); dirty[2] = Math.max(dirty[2], c); dirty[3] = Math.max(dirty[3], d); }
   }
+  function grow(b) { if (!all) all = b.slice(); else { all[0] = Math.min(all[0], b[0]); all[1] = Math.min(all[1], b[1]); all[2] = Math.max(all[2], b[2]); all[3] = Math.max(all[3], b[3]); } }
   function add(x, y, v) {
     var i = Math.floor(x), j = Math.floor(y); if (i < 0 || j < 0 || i > GW - 2 || j > GH - 2) return;
     var u = x - i, w = y - j, o = j * GW + i;
@@ -129,12 +132,22 @@
     var u = x - i, w = y - j, o = j * GW + i;
     return (G[o] * (1 - u) + G[o + 1] * u) * (1 - w) + (G[o + GW] * (1 - u) + G[o + GW + 1] * u) * w;
   }
+  // The rest of the fingertip wipes a little away wherever it goes
+  function wipe(f, wide, st) {
+    var a = Math.max(0, Math.ceil(f.x - wide)), b = Math.min(GW - 1, f.x + wide), c = Math.max(0, Math.ceil(f.y - wide)), d = Math.min(GH - 1, f.y + wide), some = 0;
+    for (var j = c; j <= d; j++) for (var i = a; i <= b; i++) {
+      var o = j * GW + i; if (G[o] < .003) continue;
+      var k = 1 - ((i - f.x) * (i - f.x) + (j - f.y) * (j - f.y)) / (wide * wide); if (k <= 0) continue;
+      G[o] *= 1 - .009 * st * Math.min(1, k * 2); some++;
+    }
+    if (some > 30) f.wet += st;
+  }
   // The crumb melts under the finger: slowly at first, faster when it is warm. What melts goes along with the finger
-  function melt(f, dx, dy, st) {
-    if (!piece || f.x + f.r < piece[0] || f.y + f.r < piece[1] || f.x - f.r > piece[2] || f.y - f.r > piece[3]) return;
-    var rate = (.024 + .07 * warm) * st, some = 0, r2 = f.r * f.r; warm = Math.min(1, warm + st * .008); spot(f.x, f.y, f.r + 4);
-    for (var j = Math.max(piece[1], Math.ceil(f.y - f.r)); j <= Math.min(piece[3], f.y + f.r); j++) for (var i = Math.max(piece[0], Math.ceil(f.x - f.r)); i <= Math.min(piece[2], f.x + f.r); i++) {
-      var o = j * GW + i, ux = i - f.x, uy = j - f.y, d = (ux * ux + uy * uy) / r2; if (d > 1 || !S[o]) continue;
+  function melt(f, X, Y, dx, dy, st) {
+    if (!piece || X + f.r < piece[0] || Y + f.r < piece[1] || X - f.r > piece[2] || Y - f.r > piece[3]) return;
+    var rate = (.024 + .07 * warm) * st, some = 0, r2 = f.r * f.r; warm = Math.min(1, warm + st * .008); 
+    for (var j = Math.max(piece[1], Math.ceil(Y - f.r)); j <= Math.min(piece[3], Y + f.r); j++) for (var i = Math.max(piece[0], Math.ceil(X - f.r)); i <= Math.min(piece[2], X + f.r); i++) {
+      var o = j * GW + i, ux = i - X, uy = j - Y, d = (ux * ux + uy * uy) / r2; if (d > 1 || !S[o]) continue;
       var off = Math.min(S[o], (S[o] * .7 + .3) * rate * (1.3 - d)), s = uy * dx - ux * dy, k = Math.round((s / f.r + 1) / 2 * (f.m - 1));
       S[o] -= off; if (S[o] < .02) S[o] = 0; some = 1;
       f.load[clamp(k, 0, f.m - 1)] += off * MASS * .98; G[o] = Math.min(2.4, G[o] + off * MASS * .02);
@@ -144,58 +157,68 @@
   function drag(f, x, y) {
     var ex = x - f.x, ey = y - f.y, len = Math.hypot(ex, ey); if (len < .5) return;
     ex /= len; ey /= len; if (!f.dx && !f.dy) { f.dx = ex; f.dy = ey; }
-    spot(f.x, f.y, f.r + 4); spot(x, y, f.r + 4);
+    var wide = FINGER / CELL; spot(f.x, f.y, wide + 3); spot(x, y, wide + 3);
     var steps = Math.max(1, Math.round(len)), st = len / steps, m = f.m, L = f.load;
     for (var n = 0; n < steps; n++) {
       f.x += ex * st; f.y += ey * st; f.t += st;
       f.dx += (ex - f.dx) * .18; f.dy += (ey - f.dy) * .18; var dl = Math.hypot(f.dx, f.dy) || 1, dx = f.dx / dl, dy = f.dy / dl;
-      var grip = 1 + .25 * Math.sin(f.t * .11 + f.wave) + .15 * Math.sin(f.t * .37 + f.wave * 2);        // it slips and sticks a little
-      var on = Math.min(1, f.t / 14) * (f.end ? clamp((f.end - f.t) / 22, 0, 1) : 1);      // it lands softly
-      melt(f, dx, dy, st * on);
+      var grip = 1 + .25 * Math.sin(f.t * .045 + f.wave) + .12 * Math.sin(f.t * .16 + f.wave * 2);        // it slips and sticks a little
+      var on = Math.min(1, f.t / 14);      // it lands softly
+      // Only the bit of skin that touched the crumb is greasy, wherever that is on the fingertip
+      if (piece) {
+        var cx = (piece[0] + piece[2]) / 2 - f.x, cy = (piece[1] + piece[3]) / 2 - f.y, near = Math.hypot(cx, cy) < wide;
+        if (near && !f.near) { var side = cy * dx - cx * dy; f.tx = -dy * side; f.ty = dx * side; }
+        f.near = near;
+      }
+      f.ox += (f.tx - f.ox) * .14; f.oy += (f.ty - f.oy) * .14;
+      if (n % 4 === 0) wipe(f, wide, Math.min(4, steps - n) * st);
+      var X = f.x + f.ox, Y = f.y + f.oy;
+      melt(f, X, Y, dx, dy, st * on);
       for (var k = 0; k < m; k++) {
         var s = k / (m - 1) * 2 - 1, up = Math.sqrt(Math.max(0, 1 - s * s)), a = s * f.r, b = up * f.r * .7;
-        var qx = f.x - dy * a + dx * b, qy = f.y + dx * a + dy * b;
-        var take = read(qx, qy) * .2 * on * Math.min(1, up * 1.6) * (1.25 - .35 * f.ridge[k]), give = L[k] * .013 * f.ridge[k] * grip;
+        var qx = X - dy * a + dx * b, qy = Y + dx * a + dy * b;
+        var take = read(qx, qy) * .2 * on * Math.min(1, up * 1.6) * (1.25 - .35 * f.ridge[k]), give = L[k] * .0085 * f.ridge[k] * grip * up * up * 1.5;
         add(qx, qy, give - take);
         if (L[k] > .02) f.wet += 1 / m;
-        L[k] = (L[k] + take - give) * .999;                                       // a little stays on the finger for good
+        L[k] = (L[k] + take - give) * .9995;                                       // a little stays on the finger for good
       }
       // What it carries is pushed to the sides, and piles up there
-      for (var y2 = 0; y2 < 3; y2++) for (var z = 1; z < m; z++) { var fl = (L[z] - L[z - 1]) * .42; L[z] -= fl; L[z - 1] += fl; }      // and evens out over the fingertip
+      for (var z = 1; z < m; z++) { var fl = (L[z] - L[z - 1]) * .3; L[z] -= fl; L[z - 1] += fl; }      // and evens out over the fingertip
       var mid = (m - 1) / 2;
-      for (var i = 0; i < mid; i++) { var o1 = L[i + 1] * .022, o2 = L[m - 2 - i] * .022; L[i] += o1; L[i + 1] -= o1; L[m - 1 - i] += o2; L[m - 2 - i] -= o2; }
+      for (var i = 0; i < mid; i++) { var o1 = L[i + 1] * .002, o2 = L[m - 2 - i] * .002; L[i] += o1; L[i + 1] -= o1; L[m - 1 - i] += o2; L[m - 2 - i] -= o2; }
       var e1 = L[0] * .22, e2 = L[m - 1] * .22, w = f.r - .4 + .7 * Math.sin(f.t * .13 + f.wave) + .4 * Math.sin(f.t * .31 + f.wave * 3); L[0] -= e1; L[m - 1] -= e2;
-      for (var z = 0; z < 7; z++) { var wz = w + (z - 3) * .5, sh = [.06, .13, .2, .22, .2, .13, .06][z]; add(f.x + dy * wz, f.y - dx * wz, e1 * sh); add(f.x - dy * wz, f.y + dx * wz, e2 * sh); }
+      for (var z = 0; z < 7; z++) { var wz = w + (z - 3) * .5, sh = [.06, .13, .2, .22, .2, .13, .06][z]; add(X + dy * wz, Y - dx * wz, e1 * sh); add(X - dy * wz, Y + dx * wz, e2 * sh); }
     }
   }
 
   // ---- A new crumb, on a calm part of the photo. Never quite the same shape ----
   function fresh() {
     G = new Float32Array(GW * GH); S = new Float32Array(GW * GH); px = new Uint8Array(GW * GH * 4); finger = null; dirt = null; warm = 0;
-    var b = box(), cx = (b.x + b.w * calm[0]) / CELL, cy = (b.y + b.h * calm[1]) / CELL, hw = CRUMB / CELL / 2, hh = hw * (.7 + rnd() * .3), t = rnd() * 3.14, co = Math.cos(t), si = Math.sin(t), R = 5;
+    var b = box(), cx = (b.x + b.w * calm[0]) / CELL, cy = (b.y + b.h * calm[1]) / CELL, hw = CRUMB / CELL / 2, hh = hw * (.7 + rnd() * .3), t = rnd() * 3.14, co = Math.cos(t), si = Math.sin(t), R = Math.ceil(hw * 1.6) + 2;
     piece = [Math.max(0, Math.floor(cx - R)), Math.max(0, Math.floor(cy - R)), Math.min(GW - 1, Math.ceil(cx + R)), Math.min(GH - 1, Math.ceil(cy + R))];
     for (var j = piece[1]; j <= piece[3]; j++) for (var i = piece[0]; i <= piece[2]; i++) {
       var u = ((i - cx) * co + (j - cy) * si) / hw, w = ((j - cy) * co - (i - cx) * si) / hh;
       S[j * GW + i] = clamp(1.32 - Math.hypot(u, w) * .95, 0, 1);
     }
-    dirty = [0, 0, GW - 1, GH - 1];
+    all = null; dirty = piece.slice();
   }
 
   // ---- Drawing ----
   function box() { var r = img.getBoundingClientRect(), c = host.getBoundingClientRect(); return { x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height }; }
   function size() {
-    W = host.clientWidth; H = host.clientHeight; D = Math.min(2, window.devicePixelRatio || 1);
+    W = host.clientWidth; H = host.clientHeight; D = Math.min(3, window.devicePixelRatio || 1);
     cv.width = Math.round(W * D); cv.height = Math.round(H * D); gl.viewport(0, 0, cv.width, cv.height);
     var b = box(); gl.uniform2f(U.size, W, H); gl.uniform4f(U.box, b.x, b.y, b.w, b.h); gl.uniform1f(U.round, parseFloat(getComputedStyle(img).borderTopLeftRadius) || 0);
   }
   function upload() {
     if (!dirty) return;
-    var y0 = Math.max(0, dirty[1] - 1), y1 = Math.min(GH - 1, dirty[3] + 1), x0 = Math.max(0, dirty[0] - 1), x1 = Math.min(GW - 1, dirty[2] + 1); dirty = null;
-    for (var j = y0; j <= y1; j++) for (var i = x0; i <= x1; i++) {
-      var o = j * GW + i, q = o * 4, r = i < GW - 1 ? o + 1 : o, l = i ? o - 1 : o, d = j < GH - 1 ? o + GW : o, u = j ? o - GW : o, gx = G[r] - G[l] + (S[r] - S[l]) * 1.1, gy = G[d] - G[u] + (S[d] - S[u]) * 1.1;
-      px[q] = Math.min(255, G[o] * 106.25); px[q + 1] = clamp(128 + gx * 190, 0, 255); px[q + 2] = clamp(128 + gy * 190, 0, 255); px[q + 3] = S[o] * 255;
+    grow(dirty);
+    var y0 = Math.max(0, dirty[1] - 1), y1 = Math.min(GH - 1, dirty[3] + 1), x0 = Math.max(0, dirty[0] - 1), x1 = Math.min(GW - 1, dirty[2] + 1), q = 0; dirty = null;
+    for (var j = y0; j <= y1; j++) for (var i = x0; i <= x1; i++, q += 4) {
+      var o = j * GW + i, r = i < GW - 1 ? o + 1 : o, l = i ? o - 1 : o, d = j < GH - 1 ? o + GW : o, u = j ? o - GW : o, gx = G[r] - G[l] + (S[r] - S[l]) * 1.1, gy = G[d] - G[u] + (S[d] - S[u]) * 1.1;
+      px[q] = Math.min(255, G[o] * 106.25); px[q + 1] = clamp(128 + gx * SLOPE, 0, 255); px[q + 2] = clamp(128 + gy * SLOPE, 0, 255); px[q + 3] = S[o] * 255;
     }
-    gl.activeTexture(gl.TEXTURE0); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y0, GW, y1 - y0 + 1, gl.RGBA, gl.UNSIGNED_BYTE, px.subarray(y0 * GW * 4, (y1 + 1) * GW * 4));
+    gl.activeTexture(gl.TEXTURE0); gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1, gl.RGBA, gl.UNSIGNED_BYTE, px.subarray(0, q));
   }
   // The first drags only spread it; from then on every drag takes some away
   function left() { return Math.pow(clamp((1 - used / DRAGS) / (1 - SPREAD), 0, 1), 1.15); }
@@ -204,7 +227,11 @@
     var dt = Math.min(.05, (now - last) / 1000 || .016), to = left(); last = now;
     shown += (to - shown) * Math.min(1, dt * 14); if (Math.abs(to - shown) < .002) shown = to;
     upload();
-    gl.uniform1f(U.left, shown); gl.uniform1f(U.seed, seed); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.uniform1f(U.left, shown); gl.uniform1f(U.seed, seed); 
+    // Only the part of the screen that has grease on it is drawn
+    var k = CELL * D, m = 5 * D; gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(Math.floor(all[0] * k - m), Math.floor(cv.height - all[3] * k - m), Math.ceil((all[2] - all[0]) * k + 2 * m), Math.ceil((all[3] - all[1]) * k + 2 * m));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (used >= DRAGS && shown < .004) { stop(); return; }
     if (shown !== to) draw();
   }
@@ -215,7 +242,7 @@
     cv.addEventListener('pointerdown', function (e) {
       e.stopPropagation(); if (finger) return;
       try { cv.setPointerCapture(e.pointerId); } catch (err) {}
-      finger = newFinger(e.clientX / CELL, e.clientY / CELL, FINGER / CELL); finger.id = e.pointerId;
+      finger = newFinger(e.clientX / CELL, e.clientY / CELL, SMEAR / CELL); finger.id = e.pointerId;
       if (dirt) finger.load.set(dirt);                             // still dirty from the last time
     });
     cv.addEventListener('pointermove', function (e) {
@@ -239,7 +266,7 @@
     active = true; used = 0; shown = 1; seed = rnd(); size();
     GW = Math.ceil(W / CELL) + 1; GH = Math.ceil(H / CELL) + 1;
     blurPhoto(); fresh();
-    gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, GW, GH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, GW, GH, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(GW * GH * 4).fill(0).map(function (v, i) { return i % 4 === 1 || i % 4 === 2 ? 128 : 0; }));
     if (raf) cancelAnimationFrame(raf); raf = 0; draw();
   }
   function stop() { active = false; finger = null; if (cv) cv.style.display = 'none'; }
