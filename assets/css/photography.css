@@ -163,6 +163,8 @@ html.lb-locked body { position: fixed; left: 0; right: 0; width: 100%; }
 }
 .lb__img.is-loading { opacity: 0; }
 .lb__bar, .lb__strip-wrap { position: relative; z-index: 1; transition: opacity .2s ease; }
+/* The greasy smudge, on phones (smudge.js) */
+.lb__smudge { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; touch-action: none; -webkit-user-select: none; user-select: none; }
 /* Zoomed in: the photo sits on top of everything in the lightbox */
 .lb__img.is-zoomed { position: relative; z-index: 2; }
 

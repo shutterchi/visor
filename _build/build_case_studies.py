@@ -137,7 +137,7 @@ def page(slug, title, desc, accent, sections, toy):
 
 <script src="/assets/js/site.js" defer></script>
 <script src="/assets/js/dock.js" defer></script>
-<script src="/assets/js/lightbox.js" defer></script>
+<script src="/assets/js/lightbox.js" data-smudge="/assets/js/smudge.js" defer></script>
 <script src="/assets/js/case-study.js" defer></script>
 <script src="/assets/js/toy.js" defer></script>
 </body>
