@@ -91,7 +91,7 @@ page = f'''<!doctype html>
   </header>
 
   <div class="page-title">
-    <img class="page-title__avatar" src="/assets/img/home/avatar.webp" alt="Portrait of Farzad Shafai" width="128" height="128">
+    <a class="page-title__home" href="/" aria-label="Home"><img class="page-title__avatar" src="/assets/img/home/avatar.webp" alt="Portrait of Farzad Shafai" width="128" height="128"></a>
     <h1 class="page-title__text">
       <span class="page-title__name">Farzad Shafai</span>
       <span class="page-title__sub">ui / ux design</span>

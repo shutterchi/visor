@@ -205,6 +205,12 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
     0 0 1.5px rgba(0, 0, 0, .15);
 }
 
+/* The photo leads home, also when it sits in the header */
+.page-title__home { position: relative; flex: none; display: block; border-radius: calc(var(--avatar) * .375); -webkit-tap-highlight-color: transparent; }
+.page-title__home img { display: block; }
+.page-title__home::after { content: ""; position: absolute; inset: -8%; }
+.page-title__home:focus-visible { outline: 3px solid #f19a0e; outline-offset: 3px; }
+
 .page-title__text {
   display: flex;
   flex-direction: column;
@@ -714,6 +720,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
 
 .page-title.is-melting .page-title__avatar { visibility: hidden; }
 .page-title.is-pinned { position: fixed; left: 0; top: 0; right: auto; z-index: 51; padding-right: 0; pointer-events: none; will-change: transform; }
+.page-title.is-docked .page-title__home { pointer-events: auto; }
 /* In the header, both lines take the header's grey */
 .page-title.is-docked .page-title__text { font-weight: 400; }
 .page-title.is-docked .page-title__name { color: var(--black-6); font-weight: 600; }
