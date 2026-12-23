@@ -6,18 +6,19 @@
   var DRAGS = 13;                     // clean after about this many drags, short or long: the first bit of every drag counts the most
   var SPREAD = .45;                   // the first part of those drags only makes it worse
   var CRUMB = 8;                      // the size of the crumb, in pixels
-  var MASS = 150;                     // how much grease is in it
+  var GREASE = 4200;                  // how much grease is in it
+  var LASTS = 115;                    // it has fallen apart after being dragged this far, in pixels
   var SLOPE = 120;                    // how strongly light falls on it
   var SMEAR = 6.5;                    // half the width of the smear: about as wide as the crumb, not as the finger
   var FINGER = 21;                    // half the width of a fingertip, in pixels: this is what can touch the crumb, and what wipes
   var cv = null, gl, prog, U = {}, grease, photo, lost = false;
-  var S, piece, warm = 0, dirt = null, calm = [.5, .5]; // the crumb: its height, where it is, how warm it got
+  var S, bits = [], drawn = [], moved = false, dirt = null, calm = [.5, .5];      // the solid bits (the crumb first), and where they were drawn last
   var G, px, GW, GH, W, H, D, img, host, raf = 0, dirty = null, all = null, used = 0, shown = 0, fade = 0, seed = 0, finger = null, active = false, last = 0;
   var rnd = Math.random, clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
   var VERT = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x,-p.y)*.5+.5;gl_Position=vec4(p,0.,1.);}';
   var FRAG = [
-    'precision highp float;varying vec2 v;uniform sampler2D g,f;uniform vec2 size;uniform vec4 box;uniform float left,seed,round;',
+    'precision highp float;varying vec2 v;uniform sampler2D g,f;uniform vec2 size,at;uniform vec4 box;uniform float left,seed,round;',
     'float h(vec2 p){p=fract(p*vec2(.1031,.1030)+seed);p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}',
     'float n(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(h(i),h(i+vec2(1.,0.)),u.x),mix(h(i+vec2(0.,1.)),h(i+1.),u.x),u.y);}',
     'void main(){',
@@ -41,9 +42,9 @@
     ' vec4 o=vec4(b*ba,ba);',
     ' o=o*(1.-ha)+vec4(hz*ha,ha);o=o*(1.-sh)+vec4(0.,0.,0.,sh);o=o*(1.-sp)+vec4(vec3(1.)*sp,sp);',
     // The crumb: uneven edges, a bit of light from the top left, and a small shadow
-    ' vec2 px=1./size,w=(vec2(n(q*.9),n(q*.9+40.))-.5)*2.2;float so=max(0.,texture2D(g,v+w*px).a-rest),sd=max(0.,texture2D(g,v+(w-vec2(1.,1.6))*px).a-rest);',
+    ' vec2 px=1./size,w=(vec2(n((q-at)*.9+60.),n((q-at)*.9+99.))-.5)*2.2;float so=max(0.,texture2D(g,v+w*px).a-rest),sd=max(0.,texture2D(g,v+(w-vec2(1.,1.6))*px).a-rest);',
     ' float k=smoothstep(.22,.42,so);sd=smoothstep(.05,.6,sd)*.45;o=o*(1.-sd)+vec4(0.,0.,0.,sd);',
-    ' vec3 pc=vec3(.74,.725,.69)*(.86+li*.35+.3*(n(q*1.5)-.5));',
+    ' vec3 pc=vec3(.74,.725,.69)*(.86+li*.35+.3*(n((q-at)*1.5+60.)-.5));',
     ' o=o*(1.-k)+vec4(max(pc,0.)*k,k);',
     ' gl_FragColor=o+(h(q*3.1)-.5)/255.*o.a;',
     '}'].join('\n');
@@ -63,7 +64,7 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'p');
     var at = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-    ['g', 'f', 'size', 'box', 'left', 'seed', 'round'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    ['g', 'f', 'size', 'box', 'left', 'seed', 'round', 'at'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
     gl.uniform1i(U.g, 0); gl.uniform1i(U.f, 1);
     grease = texture(0); photo = texture(1);
     hands();
@@ -109,7 +110,7 @@
 
   // ---- The finger ----
   function newFinger(x, y, r) {
-    var m = Math.round(r * 4) + 1, f = { x: x, y: y, dx: 0, dy: 0, r: r, m: m, load: new Float32Array(m), ridge: new Float32Array(m), t: 0, ox: 0, oy: 0, tx: 0, ty: 0, near: false, wet: 0, far: 0, wave: rnd() * 9 };
+    var m = Math.round(r * 4) + 1, f = { x: x, y: y, dx: 0, dy: 0, r: r, m: m, load: new Float32Array(m), ridge: new Float32Array(m), t: 0, ox: 0, oy: 0, tx: 0, ty: 0, has: false, any: false, wet: 0, far: 0, wave: rnd() * 9 };
     // The skin is not even: some lines leave more behind, others less. Those become the streaks
     var a = rnd() * 9, b = rnd() * 9, c = rnd() * 9;
     for (var i = 0; i < m; i++) f.ridge[i] = clamp(1 + .22 * Math.sin(i * .42 + a) + .3 * Math.sin(i * 1.13 + b) + .3 * Math.sin(i * .19 + c) + (rnd() - .5) * 1.1, .15, 2.2);
@@ -140,19 +141,38 @@
       var k = 1 - ((i - f.x) * (i - f.x) + (j - f.y) * (j - f.y)) / (wide * wide); if (k <= 0) continue;
       G[o] *= 1 - .009 * st * Math.min(1, k * 2); some++;
     }
+    bits.forEach(function (b) {                                  // and the specks
+      if (b.crumb || b.v <= 0 || Math.hypot(b.x - f.x, b.y - f.y) > wide) return;
+      b.v -= .014 * st; moved = true; some += 40; for (var k = 0; k < f.m; k++) f.load[k] += .014 * st * 30 / f.m;
+    });
     if (some > 30) f.wet += st;
   }
-  // The crumb melts under the finger: slowly at first, faster when it is warm. What melts goes along with the finger
-  function melt(f, X, Y, dx, dy, st) {
-    if (!piece || X + f.r < piece[0] || Y + f.r < piece[1] || X - f.r > piece[2] || Y - f.r > piece[3]) return;
-    var rate = (.024 + .07 * warm) * st, some = 0, r2 = f.r * f.r; warm = Math.min(1, warm + st * .008); 
-    for (var j = Math.max(piece[1], Math.ceil(Y - f.r)); j <= Math.min(piece[3], Y + f.r); j++) for (var i = Math.max(piece[0], Math.ceil(X - f.r)); i <= Math.min(piece[2], X + f.r); i++) {
-      var o = j * GW + i, ux = i - X, uy = j - Y, d = (ux * ux + uy * uy) / r2; if (d > 1 || !S[o]) continue;
-      var off = Math.min(S[o], (S[o] * .7 + .3) * rate * (1.3 - d)), s = uy * dx - ux * dy, k = Math.round((s / f.r + 1) / 2 * (f.m - 1));
-      S[o] -= off; if (S[o] < .02) S[o] = 0; some = 1;
-      f.load[clamp(k, 0, f.m - 1)] += off * MASS * .98; G[o] = Math.min(2.4, G[o] + off * MASS * .02);
+  // The crumb goes along with the finger, gets smaller and smaller, and leaves its grease and a few tiny specks behind
+  function crumble(f, c, X, Y, dx, dy, st) {
+    var less = Math.min(c.v, st * CELL / LASTS), m = f.m, sum = 0, k;
+    c.v -= less; c.x = X; c.y = Y; c.a += st * .035; moved = true; f.wet += st;
+    for (k = 0; k < m; k++) sum += f.ridge[k];
+    for (k = 0; k < m; k++) f.load[k] += less * GREASE * f.ridge[k] / sum;
+    c.next -= st;
+    if (c.next < 0 && c.v > .08) {
+      c.next = 12 + rnd() * 20; var side = (rnd() - .5) * f.r * 1.5, back = c.r * c.v + 2;
+      bits.push({ x: X - dx * back - dy * side, y: Y - dy * back + dx * side, r: 1.1 + rnd() * 1.3, q: .6 + rnd() * .4, a: rnd() * 3, v: 1 });
     }
-    f.wet += some;
+  }
+  // The solid bits, drawn onto the grid again when something changed
+  function solid() {
+    if (!moved) return; moved = false;
+    drawn.forEach(function (b) { spot(b[0], b[1], b[2]); for (var j = Math.max(0, Math.floor(b[1] - b[2])); j <= Math.min(GH - 1, b[1] + b[2]); j++) for (var i = Math.max(0, Math.floor(b[0] - b[2])); i <= Math.min(GW - 1, b[0] + b[2]); i++) S[j * GW + i] = 0; });
+    drawn = [];
+    bits.forEach(function (b) {
+      if (b.v <= 0) return;
+      var h = b.r * (.3 + .7 * Math.sqrt(b.v)), R = Math.ceil(h * 1.5) + 2, co = Math.cos(b.a), si = Math.sin(b.a), hi = Math.min(1, b.v * 4);
+      spot(b.x, b.y, R); drawn.push([b.x, b.y, R]);
+      for (var j = Math.max(0, Math.floor(b.y - R)); j <= Math.min(GH - 1, b.y + R); j++) for (var i = Math.max(0, Math.floor(b.x - R)); i <= Math.min(GW - 1, b.x + R); i++) {
+        var u = ((i - b.x) * co + (j - b.y) * si) / h, w = ((j - b.y) * co - (i - b.x) * si) / (h * b.q), o = j * GW + i;
+        S[o] = Math.max(S[o], clamp(1.32 - Math.hypot(u, w) * .95, 0, 1) * hi);
+      }
+    });
   }
   function drag(f, x, y) {
     var ex = x - f.x, ey = y - f.y, len = Math.hypot(ex, ey); if (len < .5) return;
@@ -164,16 +184,13 @@
       f.dx += (ex - f.dx) * .18; f.dy += (ey - f.dy) * .18; var dl = Math.hypot(f.dx, f.dy) || 1, dx = f.dx / dl, dy = f.dy / dl;
       var grip = 1 + .25 * Math.sin(f.t * .045 + f.wave) + .12 * Math.sin(f.t * .16 + f.wave * 2);        // it slips and sticks a little
       var on = Math.min(1, f.t / 14);      // it lands softly
-      // Only the bit of skin that touched the crumb is greasy, wherever that is on the fingertip
-      if (piece) {
-        var cx = (piece[0] + piece[2]) / 2 - f.x, cy = (piece[1] + piece[3]) / 2 - f.y, near = Math.hypot(cx, cy) < wide;
-        if (near && !f.near) { var side = cy * dx - cx * dy; f.tx = -dy * side; f.ty = dx * side; }
-        f.near = near;
-      }
+      // The crumb sticks to the bit of skin that touched it, wherever that is on the fingertip, and only that bit is greasy
+      var c = bits[0], held = c && c.crumb && c.v > 0;
+      if (held && !f.has && Math.hypot(c.x - f.x, c.y - f.y) < wide) { f.has = true; f.tx = c.x - f.x; f.ty = c.y - f.y; if (!f.any) { f.ox = f.tx; f.oy = f.ty; } }
       f.ox += (f.tx - f.ox) * .14; f.oy += (f.ty - f.oy) * .14;
       if (n % 4 === 0) wipe(f, wide, Math.min(4, steps - n) * st);
       var X = f.x + f.ox, Y = f.y + f.oy;
-      melt(f, X, Y, dx, dy, st * on);
+      if (held && f.has) crumble(f, c, X, Y, dx, dy, st);
       for (var k = 0; k < m; k++) {
         var s = k / (m - 1) * 2 - 1, up = Math.sqrt(Math.max(0, 1 - s * s)), a = s * f.r, b = up * f.r * .7;
         var qx = X - dy * a + dx * b, qy = Y + dx * a + dy * b;
@@ -193,14 +210,10 @@
 
   // ---- A new crumb, on a calm part of the photo. Never quite the same shape ----
   function fresh() {
-    G = new Float32Array(GW * GH); S = new Float32Array(GW * GH); px = new Uint8Array(GW * GH * 4); finger = null; dirt = null; warm = 0;
-    var b = box(), cx = (b.x + b.w * calm[0]) / CELL, cy = (b.y + b.h * calm[1]) / CELL, hw = CRUMB / CELL / 2, hh = hw * (.7 + rnd() * .3), t = rnd() * 3.14, co = Math.cos(t), si = Math.sin(t), R = Math.ceil(hw * 1.6) + 2;
-    piece = [Math.max(0, Math.floor(cx - R)), Math.max(0, Math.floor(cy - R)), Math.min(GW - 1, Math.ceil(cx + R)), Math.min(GH - 1, Math.ceil(cy + R))];
-    for (var j = piece[1]; j <= piece[3]; j++) for (var i = piece[0]; i <= piece[2]; i++) {
-      var u = ((i - cx) * co + (j - cy) * si) / hw, w = ((j - cy) * co - (i - cx) * si) / hh;
-      S[j * GW + i] = clamp(1.32 - Math.hypot(u, w) * .95, 0, 1);
-    }
-    all = null; dirty = piece.slice();
+    G = new Float32Array(GW * GH); S = new Float32Array(GW * GH); px = new Uint8Array(GW * GH * 4); finger = null; dirt = null;
+    var b = box(), x = (b.x + b.w * calm[0]) / CELL, y = (b.y + b.h * calm[1]) / CELL;
+    bits = [{ x: x, y: y, r: CRUMB / CELL / 2, q: .7 + rnd() * .3, a: rnd() * 3.14, v: 1, next: 14, crumb: true }];
+    drawn = []; all = null; dirty = null; moved = true;
   }
 
   // ---- Drawing ----
@@ -211,7 +224,7 @@
     var b = box(); gl.uniform2f(U.size, W, H); gl.uniform4f(U.box, b.x, b.y, b.w, b.h); gl.uniform1f(U.round, parseFloat(getComputedStyle(img).borderTopLeftRadius) || 0);
   }
   function upload() {
-    if (!dirty) return;
+    solid(); if (!dirty) return;
     grow(dirty);
     var y0 = Math.max(0, dirty[1] - 1), y1 = Math.min(GH - 1, dirty[3] + 1), x0 = Math.max(0, dirty[0] - 1), x1 = Math.min(GW - 1, dirty[2] + 1), q = 0; dirty = null;
     for (var j = y0; j <= y1; j++) for (var i = x0; i <= x1; i++, q += 4) {
@@ -227,7 +240,7 @@
     var dt = Math.min(.05, (now - last) / 1000 || .016), to = left(); last = now;
     shown += (to - shown) * Math.min(1, dt * 14); if (Math.abs(to - shown) < .002) shown = to;
     upload();
-    gl.uniform1f(U.left, shown); gl.uniform1f(U.seed, seed); 
+    gl.uniform1f(U.left, shown); gl.uniform1f(U.seed, seed); gl.uniform2f(U.at, bits[0].x * CELL, bits[0].y * CELL); 
     // Only the part of the screen that has grease on it is drawn
     var k = CELL * D, m = 5 * D; gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST);
     gl.scissor(Math.floor(all[0] * k - m), Math.floor(cv.height - all[3] * k - m), Math.ceil((all[2] - all[0]) * k + 2 * m), Math.ceil((all[3] - all[1]) * k + 2 * m));
@@ -243,7 +256,7 @@
       e.stopPropagation(); if (finger) return;
       try { cv.setPointerCapture(e.pointerId); } catch (err) {}
       finger = newFinger(e.clientX / CELL, e.clientY / CELL, SMEAR / CELL); finger.id = e.pointerId;
-      if (dirt) finger.load.set(dirt);                             // still dirty from the last time
+      if (dirt) { finger.load.set(dirt); finger.any = true; }                             // still dirty from the last time
     });
     cv.addEventListener('pointermove', function (e) {
       e.stopPropagation(); if (!finger || e.pointerId !== finger.id || !active) return;
