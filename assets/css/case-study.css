@@ -316,6 +316,29 @@
 /* ---------- Two columns: picture and text ---------- */
 .cs-split { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
 
+/* ---------- The floating button you can throw around (assets/js/toy.js) ---------- */
+@font-face { font-family: "Sansation"; src: url("/assets/fonts/sansation-regular.woff") format("woff"); font-weight: 400; font-display: swap; }
+.toy {
+  position: fixed; left: 0; top: 0; z-index: 40;   /* below the header and the lightbox */
+  width: 104px; height: 104px; display: block; text-decoration: none; border-radius: 50%;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  cursor: grab; visibility: hidden; will-change: transform;
+}
+.toy.is-in { visibility: visible; }
+.toy.is-held { cursor: grabbing; }
+.toy__body { position: absolute; inset: 0; display: grid; place-items: center; will-change: transform; }
+.toy__body > * { grid-area: 1 / 1; }
+/* The shadow is on the outside, so it keeps falling down while the shape spins */
+.toy { filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .22)); transition: filter .25s ease; }
+.toy.is-held { filter: drop-shadow(0 16px 18px rgba(0, 0, 0, .28)); }
+.toy svg { width: 100%; height: 100%; overflow: visible; }
+.toy__label { position: relative; font-size: 15px; line-height: 18px; text-align: center; pointer-events: none; }
+.toy:focus-visible { outline: 3px solid #f19a0e; outline-offset: 4px; }
+.toy--newroots .toy__label { font-family: "Sansation", sans-serif; color: #1b365a; }
+.toy--relotrack { width: 112px; height: 112px; }
+.toy--relotrack .toy__label { font-family: "Open Sans", sans-serif; color: #ebebeb; }
+@media print { .toy { display: none; } }
+
 /* ---------- Tablet ---------- */
 @media (max-width: 1127px) {
   .cs-quote p { font-size: 28px !important; }
@@ -363,6 +386,9 @@
   .cs-page span, .cs-device > span { font-size: 11px; }
   .cs .cs-shot { border-radius: 6px; }
   .cs .cs-device .tile { border-radius: 1px; }
+  .toy { width: 80px; height: 80px; }
+  .toy--relotrack { width: 88px; height: 88px; }
+  .toy__label { font-size: 12.5px; line-height: 15px; }
   .cs-notes { grid-template-columns: 1fr; gap: 24px; }
   .cs-phones { gap: 16px; padding: 8px 16px 48px; margin: 0 -16px -24px; scroll-padding: 0 16px; }
   .cs-phone { flex-basis: 44%; }

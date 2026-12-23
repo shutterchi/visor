@@ -74,7 +74,7 @@ def split_viewer(tabs, stacked=False):
     p = ''.join(f'<div role="tabpanel">{tile(n, alt, i)}</div>' for i, (l, n, alt, txt) in enumerate(tabs))
     return f'<div class="cs-viewer cs-viewer--{"stacked" if stacked else "split"}"><div class="cs-side"><div class="{"rt-line-tabs" if stacked else "cs-tabs"}" role="tablist">{t}</div><div class="cs-stage">{x}</div></div><div class="cs-stage">{p}</div></div>'
 
-def page(slug, title, desc, accent, sections):
+def page(slug, title, desc, accent, sections, toy):
     out = f'''<!doctype html>
 <html lang="en">
 <head>
@@ -123,10 +123,13 @@ def page(slug, title, desc, accent, sections):
   {footer}
 </div>
 
+{toy}
+
 <script src="/assets/js/site.js" defer></script>
 <script src="/assets/js/dock.js" defer></script>
 <script src="/assets/js/lightbox.js" defer></script>
 <script src="/assets/js/case-study.js" defer></script>
+<script src="/assets/js/toy.js" defer></script>
 </body>
 </html>
 '''
@@ -278,10 +281,12 @@ nr = [
         ('Delegating is not letting go', 'Leading the interns taught me that handing over work does not mean stepping away. Often it means being even more involved: setting the direction, answering questions and reviewing every step.'),
         ('The canvas is only part of the job', 'Besides UI/UX, I cover video, marketing material and board meetings. Some weeks went by without me drawing a single line, because meetings, the team and reviews came first.')], 2)
         + '''<div class="cs-more reveal-title">
-        <a class="btn" href="/assets/pdf/Farzad-Shafai-Case-Study-new-roots.pdf" target="_blank" rel="noopener">Read the full case study</a>
         <a class="btn" href="/ui-ux/relotrack/">Next: reloTrack<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>'''),
 ]
-page('newroots', 'new roots', 'Case study: new roots, a human-centred platform that helps newcomers settle into a new life in Sweden. Research, information architecture, brand, design system and screens by Farzad Shafai.', '#1a8cb3', nr)
+# The floating button (assets/js/toy.js): the logo's own hexagon
+nr_toy = (f'<a class="toy toy--newroots" data-toy="newroots" href="/assets/pdf/Farzad-Shafai-Case-Study-new-roots.pdf" target="_blank" rel="noopener" aria-label="Download the full new roots case study (PDF)">'
+          f'<span class="toy__body"><svg viewBox="0 0 99.08 108.27" aria-hidden="true"><defs><linearGradient id="toy-fill" x1=".12" y1=".1" x2=".88" y2=".9"><stop offset="0" stop-color="#6cffcc"/><stop offset="1" stop-color="#6ed8ff"/></linearGradient></defs><path class="toy__shape" d="{SHAPES["mark"]}" fill="url(#toy-fill)"/></svg><span class="toy__label">download<br>PDF</span></span></a>')
+page('newroots', 'new roots', 'Case study: new roots, a human-centred platform that helps newcomers settle into a new life in Sweden. Research, information architecture, brand, design system and screens by Farzad Shafai.', '#1a8cb3', nr, nr_toy)
 
 # ---------- reloTrack ----------
 LOGO = json.load(open(os.path.join(ROOT, '_build/relotrack-logo.json')))
@@ -376,4 +381,7 @@ rt = [
         + '''<div class="cs-more reveal-title"><p>See how new roots came together.</p>
         <a class="btn" href="/ui-ux/newroots/">new roots<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>'''),
 ]
-page('relotrack', 'reloTrack', 'Case study: reloTrack, an app for relocating machinery and whole factory lines with QR codes. Brand, mobile app, web app, website and design system by Farzad Shafai.', GREEN, rt)
+# The floating button: starts as the logo's circle, becomes the triangle and the square at the walls
+rt_toy = ('<a class="toy toy--relotrack" data-toy="relotrack" href="https://www.figma.com/design/NHASe082NDk6eIMKer1j7N?node-id=0-1" target="_blank" rel="noopener" aria-label="See the full reloTrack case study in Figma">'
+          f'<span class="toy__body"><svg viewBox="-60 -60 120 120" aria-hidden="true"><path class="toy__shape" fill="{MAGENTA}"/></svg><span class="toy__label">see in<br>Figma</span></span></a>')
+page('relotrack', 'reloTrack', 'Case study: reloTrack, an app for relocating machinery and whole factory lines with QR codes. Brand, mobile app, web app, website and design system by Farzad Shafai.', GREEN, rt, rt_toy)
