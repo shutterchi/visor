@@ -285,7 +285,7 @@ nr = [
 ]
 # The floating button (assets/js/toy.js): the logo's own hexagon
 nr_toy = (f'<a class="toy toy--newroots" data-toy="newroots" href="/assets/pdf/Farzad-Shafai-Case-Study-new-roots.pdf" target="_blank" rel="noopener" aria-label="Full PDF: the new roots case study">'
-          f'<span class="toy__body"><svg viewBox="0 0 99.08 108.27" aria-hidden="true"><path class="toy__shape" d="{SHAPES["mark"]}" fill="#1b365a"/></svg><span class="toy__label">Full<br>PDF</span></span></a>')
+          f'<span class="toy__body"><svg viewBox="0 0 99.08 108.27" aria-hidden="true"><defs><linearGradient id="toy-fill" x1="0" y1=".5" x2="1" y2=".5" gradientTransform="matrix(1 1 -1 0.7894 0.5 -0.3947)"><stop offset=".2" stop-color="#1b365a"/><stop offset=".8" stop-color="#172436"/></linearGradient></defs><path class="toy__shape" d="{SHAPES["mark"]}" fill="url(#toy-fill)"/></svg><span class="toy__label">Full<br>PDF</span></span></a>')
 page('newroots', 'new roots', 'Case study: new roots, a human-centred platform that helps newcomers settle into a new life in Sweden. Research, information architecture, brand, design system and screens by Farzad Shafai.', '#1a8cb3', nr, nr_toy)
 
 # ---------- reloTrack ----------
