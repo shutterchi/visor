@@ -516,8 +516,6 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   .page-title__text { font-size: 24px; line-height: 24px; letter-spacing: 3px; }
   .about .section__inner { max-width: 720px; }
   .card { width: 100%; max-width: 560px; }
-  /* In one column the order is still Photography, UI/UX, Visual Design, Video */
-  .card--green { order: -1; }
   .card__content h3 { font-size: 22px; }
   .stat b { font-size: 36px; }
   .stat span { font-size: 14px; line-height: 16px; }
