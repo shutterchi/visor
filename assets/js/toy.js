@@ -1,6 +1,6 @@
 // The floating button on the case study pages. It is a normal link, and also a toy: grab it, throw it, let it bounce.
 // There is no gravity: it floats until it runs out of speed and stays there, in whatever position and form.
-// When the page scrolls it wakes up slowly and drifts to the nearest edge, out of the way.
+// When the page scrolls it wakes up slowly and drifts to the nearest side, left or right, out of the way.
 // new roots: a hexagon that spins. reloTrack: the logo's circle, triangle and square; it becomes the next one at every wall.
 (function () {
   var el = document.querySelector('.toy');
@@ -111,9 +111,7 @@
   var goal = { x: 0, y: 0 };
   function edge() {
     var l = R + EDGE, r = W - R - EDGE, t = T + R + EDGE, b = H - R - EDGE;
-    var gx = clamp(x, l, r), gy = clamp(y, t, b);
-    var ways = [[Math.abs(x - l), l, gy], [Math.abs(r - x), r, gy], [Math.abs(y - t), gx, t], [Math.abs(b - y), gx, b]].sort(function (a, b) { return a[0] - b[0]; });
-    return { x: ways[0][1], y: ways[0][2] };
+    return { x: x < W / 2 ? l : r, y: clamp(y, t, b) };           // left or right, at the height where it is; never the top or bottom
   }
   window.addEventListener('scroll', function () {
     if (mode !== 'rest') return;
