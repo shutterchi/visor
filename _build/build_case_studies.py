@@ -291,7 +291,11 @@ PARTS = (('tri', BLUE), ('sq', GREEN), ('ci', MAGENTA))
 texture = '<g class="cs-move__texture" transform="translate(-20 -330) scale(3.4)">' + ''.join(f'<path d="{d}"/>' for k, _ in PARTS for d in LOGO[k]) + '</g>'
 move = ('<div class="cs-move"><svg viewBox="0 0 640 270" role="img" aria-label="The reloTrack logo is taken apart, moved and put back together">' + texture
         + ''.join(f'<path class="cs-move__line" d="{d}" fill="{c}"/>' for k, c in PARTS for d in LOGO[k])
-        + f'<rect class="cs-move__box" x="-62" y="-46" width="124" height="92" rx="16" fill="{MAGENTA}"/>'
+        + '<defs><linearGradient id="crate" x1="0" y1="0" x2="1" y2="1"><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#f1f1f1"/></linearGradient>'
+        '<filter id="crate-shadow" x="-40%" y="-40%" width="180%" height="200%"><feGaussianBlur stdDeviation="7"/></filter></defs>'
+        # A white card with a soft shadow, like the cards in the web app
+        '<g class="cs-move__box"><rect x="-60" y="-36" width="120" height="92" rx="16" fill="#1e1e23" opacity=".28" filter="url(#crate-shadow)"/>'
+        '<rect x="-62" y="-46" width="124" height="92" rx="14" fill="url(#crate)"/></g>'
         + f'</svg><div class="cs-toggle cs-move__steps" role="group" aria-label="Phases of a relocation"><button type="button" style="--c:{BLUE}">Dismantle</button><button type="button" style="--c:{MAGENTA}">Relocate</button><button type="button" style="--c:{GREEN}">Reassemble</button></div></div>')
 meanings = '<div class="cs-meanings reveal-title">' + ''.join(f'<span style="background:{c}">{t}</span>' for c, t in ((BLUE, 'Blue informs'), (GREEN, 'Green confirms'), (MAGENTA, 'Magenta cancels'))) + '</div>'
 

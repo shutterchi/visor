@@ -226,7 +226,8 @@
 .cs-move svg { display: block; width: 100%; height: auto; }
 .cs-move__texture { fill: rgba(30, 30, 35, .045); }
 /* The script sets --t (how long), --d (when) and --e (how) for every step */
-.cs-move__line, .cs-move__box { transform-box: fill-box; transform-origin: center; }
+.cs-move__line { transform-box: fill-box; transform-origin: center; }
+.cs-move__box { transform-box: view-box; transform-origin: 0 0; }   /* drawn around its own middle */
 .cs-move.is-live .cs-move__line { transition: transform var(--t, 0s) var(--e, ease) var(--d, 0s); }
 .cs-move__box { opacity: 0; }
 .cs-move.is-live .cs-move__box { transition: transform var(--t, 0s) var(--e, ease) var(--d, 0s), opacity .25s ease var(--d, 0s); }
