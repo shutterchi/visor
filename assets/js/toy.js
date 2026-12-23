@@ -7,7 +7,12 @@
   if (!el) return;
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var body = el.querySelector('.toy__body'), shape = el.querySelector('.toy__shape'), label = el.querySelector('.toy__label');
-  var kind = el.getAttribute('data-toy');
+  var kind = el.getAttribute('data-toy'), shade = el.querySelector('.toy__shade svg');   // new roots: the shadow turns with the shape, but keeps falling down
+  var glass = el.querySelector('.toy__glass'), rim = [];         // the outline of the hexagon, as points around its middle
+  if (glass) {
+    var line = shade.querySelector('path'), box = shade.viewBox.baseVal, k0 = 104 / box.height;
+    for (var i0 = 0, len = line.getTotalLength(); i0 < 96; i0++) { var pt = line.getPointAtLength(len * i0 / 96); rim.push([(pt.x - box.width / 2) * k0, (pt.y - box.height / 2) * k0]); }
+  }
   var x = 0, y = 0, vx = 0, vy = 0, turn = 0, spin = 0;       // where it is, how fast, how far it is turned
   var sq = 0, sqv = 0, sqAxis = 0;                             // how squashed it is, and along which axis (0 = side wall, 1 = floor or ceiling)
   var wake = 0;                                                // 0 to 1: how awake it is on its way to the edge
@@ -68,6 +73,11 @@
     el.style.transform = 'translate(' + (x - R).toFixed(1) + 'px,' + (y - R).toFixed(1) + 'px)';
     var a = 1 - sq, b = 1 + sq * .7;
     body.style.transform = 'scale(' + (sqAxis ? b : a).toFixed(3) + ',' + (sqAxis ? a : b).toFixed(3) + ') rotate(' + turn.toFixed(1) + 'deg)';
+    if (!glass) return;
+    shade.style.transform = body.style.transform;
+    var c = Math.cos(turn * Math.PI / 180), n = Math.sin(turn * Math.PI / 180), sx = sqAxis ? b : a, sy = sqAxis ? a : b, m = glass.offsetWidth / 2;
+    var clip = 'polygon(' + rim.map(function (p) { return (m + (p[0] * c - p[1] * n) * sx).toFixed(1) + 'px ' + (m + (p[0] * n + p[1] * c) * sy).toFixed(1) + 'px'; }).join() + ')';
+    glass.style.webkitClipPath = clip; glass.style.clipPath = clip;
   }
   function hit(axis, speed) {
     if (speed < 90) return;
