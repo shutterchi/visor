@@ -11,7 +11,7 @@
   var kind = el.getAttribute('data-toy');
   var x = 0, y = 0, vx = 0, vy = 0, turn = 0, spin = 0;       // where it is, how fast, how far it is turned
   var sq = [0, 0], sqv = [0, 0], pull = [0, 0];                // how squeezed it is sideways and up-down (below 0: stretched), and where that wants to go
-  var lean = 0, leanV = 0, leanTo = 0, off = 0;                // how far it leans over (degrees), and how far the leaning moves its middle
+  var lean = 0, leanV = 0, leanTo = 0, off = [0, 0];           // how far it leans over (degrees), and how far the leaning moves its middle
   var press = null, home = null;                               // while it is pressed against a wall; the way back to the side
   var mode = 'rest', last = 0, raf = 0, W = 0, H = 0, R = 0, T = 0;
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
@@ -77,15 +77,15 @@
     return (.4 + .6925 * m) * R;                                 // its corners are rounded
   }
   function place() {
-    el.style.transform = 'translate(' + (x + off - R).toFixed(1) + 'px,' + (y - R).toFixed(1) + 'px)';
+    el.style.transform = 'translate(' + (x + off[0] - R).toFixed(1) + 'px,' + (y + off[1] - R).toFixed(1) + 'px)';
     // What it loses in one direction, it gains in the other
     var a = (1 - sq[0]) * (1 + sq[1] * .6), b = (1 - sq[1]) * (1 + sq[0] * .6);
     body.style.transform = 'skewX(' + lean.toFixed(1) + 'deg) scale(' + a.toFixed(3) + ',' + b.toFixed(3) + ') rotate(' + turn.toFixed(1) + 'deg)';
   }
-  // Against a wall: it stays there for a moment while it is squeezed flat, and then goes on with the speed it has left
+  // Against a wall: squeezed flat, and straight off again. The harder the hit, the flatter and the quicker
   function hit(ax, dir, speed) {
     var soft = clamp(speed / 3400, .06, .42);
-    press = { ax: ax, dir: dir, t: 0, T: .12 + soft * .16, soft: soft };
+    press = { ax: ax, dir: dir, t: 0, T: .1 - soft * .12, soft: soft };
     pull[ax] = 0; nextShape();
   }
   function pressed(dt) {
@@ -95,7 +95,7 @@
     if (ax) { y = p.dir > 0 ? H - 2 - h : T + h; x += vx * dt * .5; } else { x = p.dir > 0 ? W - 2 - h : 2 + h; y += vy * dt * .5; }
     if (ax) x = clamp(x, 2 + reach(0, -1), W - 2 - reach(0, 1)); else y = clamp(y, T + reach(1, -1), H - 2 - reach(1, 1));   // also in a corner
     turn += spin * dt * .3;
-    if (u === 1) { sqv[ax] = -p.soft * 9; press = null; }                    // it lets go, and wobbles
+    if (u === 1) { sqv[ax] = -p.soft * 15; press = null; }                    // it lets go, and wobbles
   }
   function step(now) {
     var dt = Math.min(.032, (now - last) / 1000 || .016); last = now;
@@ -117,14 +117,16 @@
       var side = home.dir;
       home.t += dt;
       if (home.step === 'lean') {
-        // It leans over and stretches towards the side, while its back stays where it is, and turns upright so the words can be read
-        var u = Math.min(1, home.t / .46), e = u * u * (3 - 2 * u);
-        pull[0] = -.3 * e; leanTo = -side * 20 * e; sq[0] = pull[0]; sqv[0] = 0;
-        off = side * .3 * e * R; turn = home.turn + (home.up - home.turn) * e;
-        if (u === 1) { x += off; off = 0; home.step = 'shoot'; vx = side * 260; vy = 0; }
+        // Its bottom is rooted: only the top leans over to the side, further and further, until it comes loose.
+        // Meanwhile it turns upright, so the words can be read
+        var u = Math.min(1, home.t / .17), e = u * u * home.room, low = reach(1, 1);
+        pull[0] = sq[0] = -.16 * e; sqv[0] = 0; lean = leanTo = -side * 28 * e; leanV = 0;
+        turn = home.turn + (home.up - home.turn) * (1 - (1 - u) * (1 - u));
+        off = [side * (.16 * e * reach(0, -side) + Math.tan(28 * e * Math.PI / 180) * low), .096 * e * low];
+        if (u === 1) { x += off[0]; y += off[1]; off = [0, 0]; home.step = 'shoot'; vx = side * 420; vy = 0; }
       } else if (home.step === 'shoot') {
         // And off it goes, faster and faster, all the way into the wall
-        vx = side * Math.min(3000, Math.abs(vx) + 9500 * dt); x += vx * dt;
+        vx = side * Math.min(3200, Math.abs(vx) + 13000 * dt); x += vx * dt;
         y += (goal.y - y) * Math.min(1, dt * 9); leanTo = -side * 8; pull[0] = -.22;
         var stop = side < 0 ? 2 + reach(0, -1) : W - 2 - reach(0, 1);
         if (side < 0 ? x <= stop : x >= stop) { x = stop; home.step = 'settle'; leanTo = 0; hit(0, side, Math.abs(vx) * .8); vx = -side * 120; }
@@ -159,7 +161,7 @@
     if (Math.abs(g.x - x) + Math.abs(g.y - y) < 1 && Math.abs(turn - Math.round(turn / 360) * 360) < .5) return;
     goal = g; mode = 'home'; vx = vy = spin = 0;
     // Already at the side, only not upright: no need to shoot
-    home = { dir: g.x < x ? -1 : 1, t: 0, step: Math.abs(g.x - x) < 24 ? 'settle' : 'lean', turn: turn, up: Math.round(turn / 360) * 360 };
+    home = { dir: g.x < x ? -1 : 1, t: 0, step: Math.abs(g.x - x) < 24 ? 'settle' : 'lean', turn: turn, up: Math.round(turn / 360) * 360, room: Math.min(1, Math.abs(g.x - x) / 90) };
     if (reduced) { x = g.x; y = g.y; turn = 0; mode = 'rest'; place(); return; }
     run();
   }, { passive: true });
@@ -175,7 +177,7 @@
     measure(); caught = mode === 'free' && Math.hypot(vx, vy) > 60;          // catching it in flight is not a click
     grab = { dx: x - e.clientX, dy: y - e.clientY, x: e.clientX, y: e.clientY, id: e.pointerId }; moved = false;
     trail = [{ x: e.clientX, y: e.clientY, t: e.timeStamp }];
-    x += off; off = 0; press = null; pull = [0, 0]; leanTo = 0;
+    x += off[0]; y += off[1]; off = [0, 0]; press = null; pull = [0, 0]; leanTo = 0;
     mode = 'held'; vx = vy = 0; el.classList.add('is-held');
     try { el.setPointerCapture(e.pointerId); } catch (err) {}
     run();
