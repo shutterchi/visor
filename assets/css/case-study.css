@@ -198,7 +198,8 @@
   width: 40px; height: 40px; border: 0; border-radius: 999px; background: #f4f4f6; cursor: pointer;
   display: grid; place-items: center; color: #000; transition: background .3s;
 }
-.cs-phones-nav button:hover { background: #e6e6ea; }
+@media (hover: hover) { .cs-phones-nav button:hover { background: #e6e6ea; } }
+.cs-phones-nav button[aria-disabled="true"] { opacity: .35; cursor: default; background: #f4f4f6; }
 
 /* ---------- Tall pages that scroll inside their frame (reloTrack website) ---------- */
 .cs-pages { display: flex; gap: 16px; }

@@ -155,14 +155,30 @@
   }, .3);
 
   // ---- Phones: arrows scroll the row by one phone ----
+  // The limits are set here: Safari on iPhone keeps going past the last phone if it is asked to scroll further
   all('.cs-phones-wrap').forEach(function (w) {
-    var row = w.querySelector('.cs-phones');
-    all('[data-dir]', w).forEach(function (b) {
+    var row = w.querySelector('.cs-phones'), arrows = all('[data-dir]', w), goal = null, calm = 0;
+    var end = function () { return Math.max(0, row.scrollWidth - row.clientWidth); };
+    var within = function (v) { return Math.min(end(), Math.max(0, v)); };
+    var update = function () {                                  // an arrow with nowhere left to go is faded
+      var at = goal === null ? row.scrollLeft : goal;
+      arrows.forEach(function (b) { b.setAttribute('aria-disabled', +b.getAttribute('data-dir') < 0 ? at < 4 : at > end() - 4); });
+    };
+    arrows.forEach(function (b) {
       b.addEventListener('click', function () {
-        var one = row.querySelector('.cs-phone').getBoundingClientRect().width + 24;
-        row.scrollBy({ left: one * +b.getAttribute('data-dir'), behavior: 'smooth' });
+        var one = row.children[1].offsetLeft - row.children[0].offsetLeft;
+        var from = within(goal === null ? row.scrollLeft : goal), to = within(from + one * +b.getAttribute('data-dir'));
+        if (Math.abs(to - row.scrollLeft) < 1) { goal = null; update(); return; }
+        goal = to; update();
+        row.scrollTo({ left: to, behavior: reduced ? 'auto' : 'smooth' });
       });
     });
+    row.addEventListener('scroll', function () {
+      clearTimeout(calm); calm = setTimeout(function () { goal = null; update(); }, 160);
+    }, { passive: true });
+    row.addEventListener('touchstart', function () { goal = null; }, { passive: true });
+    window.addEventListener('resize', function () { goal = null; update(); });
+    update();
   });
 
   // ---- Tall pages: on touch screens they scroll inside their frame when they come into view ----

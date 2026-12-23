@@ -98,6 +98,7 @@
     var active = strip.children[index];
     if (active) {
       var left = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+      left = Math.max(0, Math.min(strip.scrollWidth - strip.clientWidth, left));
       strip.scrollTo({ left: left, behavior: isOpen ? 'smooth' : 'auto' });
     }
     // Warm up the neighbours so arrow presses feel instant
@@ -275,8 +276,13 @@
   });
 
   // ---- Strip arrows (desktop) ----
-  prevScroll.addEventListener('click', function () { strip.scrollBy({ left: -strip.clientWidth * 0.8, behavior: 'smooth' }); });
-  nextScroll.addEventListener('click', function () { strip.scrollBy({ left: strip.clientWidth * 0.8, behavior: 'smooth' }); });
+  // The limits are set here: Safari keeps going past the end if it is asked to scroll further
+  function slide(part) {
+    var end = strip.scrollWidth - strip.clientWidth;
+    strip.scrollTo({ left: Math.max(0, Math.min(end, strip.scrollLeft + strip.clientWidth * part)), behavior: 'smooth' });
+  }
+  prevScroll.addEventListener('click', function () { slide(-0.8); });
+  nextScroll.addEventListener('click', function () { slide(0.8); });
   strip.addEventListener('scroll', updateScrollButtons, { passive: true });
   window.addEventListener('resize', function () { if (isOpen) updateScrollButtons(); });
 
