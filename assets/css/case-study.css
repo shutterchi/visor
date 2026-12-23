@@ -347,8 +347,9 @@
 }
 .toy.is-in { visibility: visible; }
 .toy.is-held { cursor: grabbing; }
-.toy__body { position: absolute; inset: 0; display: grid; place-items: center; will-change: transform; }
+.toy__body { position: absolute; inset: 0; display: grid; grid-template: 100% / 100%; place-items: center; will-change: transform; }
 .toy__body > * { grid-area: 1 / 1; }
+.toy--newroots .toy__body svg { height: 109.28%; }   /* as wide as the button, and a little taller, around the same middle */
 /* The shadow is on the outside, so it keeps falling down while the shape spins */
 .toy { filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .22)); transition: filter .25s ease; }
 .toy.is-held { filter: drop-shadow(0 16px 18px rgba(0, 0, 0, .28)); }
