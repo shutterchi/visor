@@ -599,7 +599,6 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
     line-height: 15px;
     letter-spacing: -.24px;
   }
-  .nav__row--call span { border-radius: 64px; }   /* Figma: only the Call me label is a pill */
 }
 
 /* ---------- Mobile ---------- */
