@@ -334,7 +334,7 @@
 .toy svg { width: 100%; height: 100%; overflow: visible; }
 .toy__label { position: relative; font-size: 15px; line-height: 18px; text-align: center; pointer-events: none; }
 .toy:focus-visible { outline: 3px solid #f19a0e; outline-offset: 4px; }
-.toy--newroots .toy__label { font-family: "Sansation", sans-serif; color: #1b365a; }
+.toy--newroots .toy__label { font-family: "Sansation", sans-serif; color: #fff; }
 .toy--relotrack { width: 112px; height: 112px; }
 .toy--relotrack .toy__label { font-family: "Open Sans", sans-serif; color: #ebebeb; }
 @media print { .toy { display: none; } }
