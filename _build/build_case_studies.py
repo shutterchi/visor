@@ -68,11 +68,11 @@ def quote(text, cite='', accent=False):
 
 def split_viewer(tabs, stacked=False):
     """Tabs in a box with the text below them (1/3), the screen next to them (2/3). tabs: [(label, name, alt, text)]
-    stacked: tabs and text on top, the screen below at full width (for wide screens with good proportions)"""
+    stacked: tabs and text on top, the screen below at full width (for wide screens with good proportions), with the tabs from the reloTrack design system"""
     t = ''.join(f'<button class="cs-tab" type="button" role="tab" aria-selected="false">{l}<span class="cs-tab__bar"></span></button>' for l, *_ in tabs)
     x = ''.join(f'<p>{txt}</p>' for *_, txt in tabs)
     p = ''.join(f'<div role="tabpanel">{tile(n, alt, i)}</div>' for i, (l, n, alt, txt) in enumerate(tabs))
-    return f'<div class="cs-viewer cs-viewer--{"stacked" if stacked else "split"}"><div class="cs-side"><div class="cs-tabs" role="tablist">{t}</div><div class="cs-stage">{x}</div></div><div class="cs-stage">{p}</div></div>'
+    return f'<div class="cs-viewer cs-viewer--{"stacked" if stacked else "split"}"><div class="cs-side"><div class="{"rt-line-tabs" if stacked else "cs-tabs"}" role="tablist">{t}</div><div class="cs-stage">{x}</div></div><div class="cs-stage">{p}</div></div>'
 
 def page(slug, title, desc, accent, sections):
     out = f'''<!doctype html>
@@ -296,7 +296,7 @@ move = ('<div class="cs-move"><svg viewBox="0 0 640 270" role="img" aria-label="
         # A white card with a soft shadow, like the cards in the web app
         '<g class="cs-move__box"><rect x="-60" y="-36" width="120" height="92" rx="16" fill="#1e1e23" opacity=".28" filter="url(#crate-shadow)"/>'
         '<rect x="-62" y="-46" width="124" height="92" rx="14" fill="url(#crate)"/></g>'
-        + f'</svg><div class="cs-toggle cs-move__steps" role="group" aria-label="Phases of a relocation"><button type="button" style="--c:{BLUE}">Dismantle</button><button type="button" style="--c:{MAGENTA}">Relocate</button><button type="button" style="--c:{GREEN}">Reassemble</button></div></div>')
+        + f'</svg><div class="rt-tabs cs-move__steps" role="group" aria-label="Phases of a relocation"><button type="button" style="--c:{BLUE}">Dismantle</button><button type="button" style="--c:{MAGENTA}">Relocate</button><button type="button" style="--c:{GREEN}">Reassemble</button></div></div>')
 # The app's own button: blue, green and danger, size medium. The three loading shapes are exported from its Loading state in Figma
 loader = ('<svg viewBox="0 0 52 16" aria-hidden="true">' + ''.join(f'<path transform="translate({at})" fill-rule="evenodd" d="{d}"/>' for at, d in json.load(open(os.path.join(ROOT, '_build/relotrack-loader.json')))) + '</svg>')
 meanings = '<div class="cs-meanings reveal-title">' + ''.join(f'<button class="rt-btn" type="button" style="--bg:{c}"><span>{t}</span>{loader}</button>' for c, t in ((BLUE, 'Blue informs'), (GREEN, 'Green confirms'), (MAGENTA, 'Magenta cancels'))) + '</div>'

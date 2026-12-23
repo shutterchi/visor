@@ -167,8 +167,6 @@
 /* Tabs in one row with the text below them, then the whole screen at full width (reloTrack web app) */
 .cs-viewer--stacked { gap: 24px; }
 .cs-viewer--stacked .cs-side { gap: 16px; }
-.cs-viewer--stacked .cs-side .cs-tabs { flex-flow: row nowrap; align-self: flex-start; }
-.cs-viewer--stacked .cs-side .cs-tab { text-align: center; padding: 12px 24px; }
 
 /* ---------- Devices in a row (responsive) ---------- */
 .cs-devices { display: flex; align-items: flex-end; gap: 16px; }
@@ -231,8 +229,28 @@
 .cs-move.is-live .cs-move__line { transition: transform var(--t, 0s) var(--e, ease) var(--d, 0s); }
 .cs-move__box { opacity: 0; }
 .cs-move.is-live .cs-move__box { transition: transform var(--t, 0s) var(--e, ease) var(--d, 0s), opacity .25s ease var(--d, 0s); }
-.cs-move .cs-move__steps { position: relative; align-self: center; background: #fff; }
-.cs-move__steps button.is-on { background: var(--c); color: #fff; }
+
+/* The two tab designs from the reloTrack design system.
+   "2-Way Tab", for the logo: one grey outline, the chosen tab in its colour on a 10% tint */
+.rt-tabs { display: inline-flex; align-self: center; border-radius: 8px; box-shadow: inset 0 0 0 1px #afafaf; }
+.rt-tabs button, .cs-side .rt-line-tabs .cs-tab {
+  position: relative; overflow: visible; border: 0; background: none; cursor: pointer;
+  font: 300 16px/22px "Open Sans", sans-serif; color: #707070; white-space: nowrap;
+  transition: color .255s ease, background-color .255s ease, box-shadow .255s ease; -webkit-tap-highlight-color: transparent;
+}
+.rt-tabs button { height: 22px; padding: 0 8px; border-radius: 8px; }
+.rt-tabs button::after, .rt-line-tabs .cs-tab::after { content: ""; position: absolute; inset: -11px 0; }   /* easier to hit with a finger */
+@media (hover: hover) { .rt-tabs button:hover { color: var(--c); } }
+.rt-tabs button.is-on { font-weight: 400; color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); box-shadow: inset 0 0 0 1px var(--c); }
+
+/* "Tabs", for the web app screens: a line under all of them, the chosen one in green */
+.rt-line-tabs { display: flex; align-self: flex-start; }
+.cs-side .rt-line-tabs .cs-tab { height: 30px; padding: 4px 12px; border-radius: 4px 4px 0 0; box-shadow: inset 0 -1px 0 #afafaf; }
+.rt-line-tabs .cs-tab::after { inset: -7px 0; }
+.cs-side .rt-line-tabs .cs-tab[aria-selected="true"] { font-weight: 400; color: #00926e; background: rgba(0, 146, 110, .1); box-shadow: inset 0 -1px 0 #00926e; }
+@media (hover: hover) { .cs-side .rt-line-tabs .cs-tab:hover { color: #00926e; background: rgba(0, 146, 110, .1); box-shadow: inset 0 -1px 0 #00926e; } }
+.rt-tabs button:focus-visible, .rt-line-tabs .cs-tab:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
+.rt-line-tabs .cs-tab__bar { display: none; }
 
 /* What the colours mean, shown as the app's own buttons */
 @font-face {
@@ -310,8 +328,6 @@
   .cs-side .cs-tabs { padding: 4px; border-radius: 16px; }
   .cs-side .cs-tab { padding: 8px 12px; border-radius: 12px; font-size: 14px; }
   .cs-viewer--split .cs-side p { font-size: 14px; line-height: 1.45; }
-  .cs-viewer--stacked .cs-side .cs-tabs { align-self: stretch; }
-  .cs-viewer--stacked .cs-side .cs-tab { flex: 1 1 auto; padding: 8px 12px; }
   .cs-section { padding: 32px 16px; gap: 24px; }
   .cs-section + .cs-section { padding-top: 16px; }
   .cs-head { gap: 12px; }
