@@ -302,7 +302,9 @@ move = ('<div class="cs-move"><svg viewBox="0 0 640 270" role="img" aria-label="
         # A white card with a soft shadow, like the cards in the web app
         '<g class="cs-move__box"><rect x="-60" y="-36" width="120" height="92" rx="16" fill="#1e1e23" opacity=".28" filter="url(#crate-shadow)"/>'
         '<rect x="-62" y="-46" width="124" height="92" rx="14" fill="#1e1e23" opacity=".22" filter="url(#crate-edge)"/>'
-        '<rect x="-62" y="-46" width="124" height="92" rx="14" fill="url(#crate)"/></g>'
+        '<rect x="-62" y="-46" width="124" height="92" rx="14" fill="url(#crate)"/>'
+        # The QR code from Figma, 48 x 48, in the middle of the box
+        f'<path transform="translate(-24 -24)" fill="#1e1e23" fill-rule="evenodd" d="{"".join(json.load(open(os.path.join(ROOT, "_build/relotrack-qr.json"))))}"/></g>'
         + f'</svg><div class="rt-tabs cs-move__steps" role="group" aria-label="Phases of a relocation"><button type="button" style="--c:{BLUE}">Dismantle</button><button type="button" style="--c:{MAGENTA}">Relocate</button><button type="button" style="--c:{GREEN}">Reassemble</button></div></div>')
 # The app's own button: blue, green and danger, size medium. The three loading shapes are exported from its Loading state in Figma
 loader = ('<svg viewBox="0 0 52 16" aria-hidden="true">' + ''.join(f'<path transform="translate({at})" fill-rule="evenodd" d="{d}"/>' for at, d in json.load(open(os.path.join(ROOT, '_build/relotrack-loader.json')))) + '</svg>')
