@@ -215,13 +215,11 @@
     draw();
   });
 
-  // ---- The reloTrack logo: dismantle, relocate in a box, reassemble. Plays once by itself, then with the buttons ----
+  // ---- The reloTrack logo: dismantle, relocate in a box, reassemble. Plays once by itself, then with the slider ----
   all('.cs-move').forEach(function (box) {
-    var lines = all('.cs-move__line', box), crate = box.querySelector('.cs-move__box'), btns = all('.cs-move__steps button', box), timers = [];
+    var lines = all('.cs-move__line', box), crate = box.querySelector('.cs-move__box'), btns = all('.cs-move__steps button', box);
     var A = { x: 150, y: 135 }, B = { x: 490, y: 135 }, C = { x: 138, y: 124 };   // the two sites, and the logo's own middle
-    var N = lines.length, here = A, packed = false;
-    var mids = lines.map(function (l) { var b = l.getBBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
-    var OUT = 'cubic-bezier(.16, 1, .3, 1)', INOUT = 'cubic-bezier(.6, 0, .2, 1)', IN = 'cubic-bezier(.5, 0, .8, .4)';
+        var mids = lines.map(function (l) { var b = l.getBBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
     // The same "random" numbers every time, so the mess always looks good
     var seed = 11, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     // Loose parts lie around the spot where the box will appear and leave that spot empty.
@@ -242,65 +240,89 @@
       }
       best.r = (rnd() - .5) * 320; best.d = rnd(); mess[i] = best;
     });
-    // Step by step: where every line goes, how long it takes, how it moves, and how much later the last one leaves
-    function lay(spot, t, e, spread) {
+    // The whole story from 0 to 1. Every moment only depends on p, so it can be dragged forwards and backwards
+    var clamp01 = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+    var part = function (p, a, b) { return clamp01((p - a) / (b - a)); };
+    var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); }, easeIn = function (t) { return t * t; };
+    var easeBoth = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var STEPS = [{ to: .32, until: .36 }, { to: .54, until: .66 }, { to: 1, until: 1.1 }];   // dismantle, relocate, reassemble
+    function draw(p) {
+      var go = easeBoth(part(p, .46, .62)), hx = A.x + (B.x - A.x) * go, hy = A.y;          // from the old site to the new one
       lines.forEach(function (l, i) {
-        var s = spot(i);
-        l.style.setProperty('--t', t + 's'); l.style.setProperty('--e', e); l.style.setProperty('--d', (mess[i].d * spread).toFixed(3) + 's');
-        l.style.transform = 'translate(' + (s.x - (s.free ? 0 : mids[i].x)).toFixed(1) + 'px,' + (s.y - (s.free ? 0 : mids[i].y)).toFixed(1) + 'px) rotate(' + (s.r || 0).toFixed(0) + 'deg) scale(' + (s.k || 1) + ')';
+        var m = mess[i], home = { x: mids[i].x - C.x, y: mids[i].y - C.y };
+        var t, x, y, r, k = 1;
+        if (p < .34) {                                                                       // the logo falls apart
+          t = easeOut(part(p, m.d * .07, .23 + m.d * .07));
+          x = home.x + (m.x - home.x) * t; y = home.y + (m.y - home.y) * t; r = m.r * t;
+        } else if (p < .64) {                                                                // the parts go into the box
+          t = easeIn(part(p, .35 + m.d * .02, .43 + m.d * .02));
+          x = m.x * (1 - .78 * t); y = m.y * (1 - .78 * t); r = m.r * (1 - .5 * t); k = 1 - .4 * t;
+        } else {                                                                             // they burst out, and find their places again
+          t = easeOut(part(p, .65, .76));
+          x = m.x * (.22 + .58 * t); y = m.y * (.22 + .63 * t); r = m.r * (.5 + .1 * t); k = .6 + .4 * t;
+          t = easeBoth(part(p, .74 + m.d * .06, .94 + m.d * .06));
+          x += (home.x - x) * t; y += (home.y - y) * t; r *= 1 - t;
+        }
+        l.style.transform = 'translate(' + (hx + x - mids[i].x).toFixed(1) + 'px,' + (hy + y - mids[i].y).toFixed(1) + 'px) rotate(' + r.toFixed(1) + 'deg) scale(' + k.toFixed(3) + ')';
       });
+      var show = part(p, .35, .39), open = part(p, .645, .70);                               // the box appears; later it swells and lets go
+      crate.style.opacity = (show * (1 - part(p, .66, .70))).toFixed(3);
+      crate.style.transform = 'translate(' + hx.toFixed(1) + 'px,' + hy + 'px) scale(' + ((.7 + .3 * easeOut(show)) * (1 + .3 * open)).toFixed(3) + ')';
+      slider.style.setProperty('--p', p.toFixed(4));
+      input.value = Math.round(p * 100);
+      var now = p < .004 ? -1 : p < STEPS[0].until ? 0 : p < STEPS[1].until ? 1 : 2;
+      btns.forEach(function (b, i) { b.classList.toggle('is-on', i === now); });
+      input.setAttribute('aria-valuetext', now < 0 ? 'The logo' : btns[now].textContent);
     }
-    var whole = function () { return { x: here.x - C.x, y: here.y - C.y, free: true }; };
-    var loose = function (i) { return { x: here.x + mess[i].x, y: here.y + mess[i].y, r: mess[i].r }; };
-    var burst = function (i) { return { x: here.x + mess[i].x * .8, y: here.y + mess[i].y * .85, r: mess[i].r * .6 }; };
-    var inside = function (i) { return { x: here.x + mess[i].x * .22, y: here.y + mess[i].y * .22, r: mess[i].r * .5, k: .6 }; };
-    function put(k, show, t, e, d) {
-      crate.style.setProperty('--t', t + 's'); crate.style.setProperty('--e', e); crate.style.setProperty('--d', (d || 0) + 's');
-      crate.style.opacity = show ? '1' : '0';
-      crate.style.transform = 'translate(' + here.x + 'px,' + here.y + 'px) scale(' + k + ')';
-    }
-    function mark(k) { btns.forEach(function (b, i) { b.classList.toggle('is-on', i === k); }); }
-    function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
-    function stop() { timers.forEach(clearTimeout); timers = []; }
-    function open() {               // the box swells a little and lets go
-      packed = false;
-      put(1.12, true, .16, 'ease-out');
-      later(150, function () { put(1.3, false, .3, 'ease-out'); });
-    }
-    function go(k) {
-      mark(k);
-      if (k === 0) {
-        if (packed) { open(); later(150, function () { lay(loose, .9, OUT, .08); }); }
-        else { put(1.1, false, .2, 'ease-out'); lay(loose, 1.1, OUT, .3); }   // also hides a box that was still opening
+    var slider = box.querySelector('.rt-slider'), input = slider.querySelector('input');
+    var at = 0, goal = 0, tween = null, raf = 0, last = 0, wait = 0;
+    function frame(t) {
+      var dt = Math.min(.05, (t - last) / 1000); last = t;
+      if (tween) {
+        if (tween.t0 === null) tween.t0 = t;
+        var q = clamp01((t - tween.t0) / tween.ms);
+        // An even speed with a soft start and stop, because the story has its own rhythm
+        var s = .08, e = q < s ? q * q / (2 * s) : q > 1 - s ? 1 - s - Math.pow(1 - q, 2) / (2 * s) + 0 : q - s / 2;
+        at = goal = tween.from + (tween.to - tween.from) * (q >= 1 ? 1 : e / (1 - s));
+        if (q >= 1) tween = null;
+      } else {
+        at += (goal - at) * (1 - Math.exp(-dt * 16));                                        // follows the finger, a little softly
+        if (Math.abs(goal - at) < .0005) at = goal;
       }
-      if (k === 1) {
-        var move = function () {
-          here = here === A ? B : A;
-          put(1, true, 1, INOUT); lay(inside, 1, INOUT, 0);
-        };
-        if (packed) { move(); return; }
-        // A box appears, the parts go in, and off it goes
-        crate.style.setProperty('--t', '0s'); crate.style.setProperty('--d', '0s');
-        crate.style.transform = 'translate(' + here.x + 'px,' + here.y + 'px) scale(.7)'; crate.getBoundingClientRect();
-        put(1, true, .45, OUT);
-        lay(inside, .5, IN, .3);
-        packed = true;
-        later(900, move);
-      }
-      if (k === 2) {
-        if (packed) {
-          open();
-          later(150, function () { lay(burst, .6, OUT, .06); });
-          later(720, function () { lay(whole, .9, INOUT, .35); });
-        } else { put(1.1, false, .2, 'ease-out'); lay(whole, .9, INOUT, .35); }
-      }
+      draw(at);
+      raf = tween || at !== goal ? requestAnimationFrame(frame) : 0;
     }
-    btns.forEach(function (b, k) { b.addEventListener('click', function () { stop(); go(k); }); });
-    lay(whole, 0, 'ease', 0); put(.7, false, 0, 'ease');
-    box.getBoundingClientRect(); box.classList.add('is-live');
-    if (!reduced) onView([box], function () {
-      later(500, function () { go(0); }); later(2200, function () { go(1); }); later(4700, function () { go(2); });
-    }, .6);
+    function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    function follow(v) { clearTimeout(wait); tween = null; goal = clamp01(v); if (reduced) at = goal; run(); }
+    function play(to, whole) {
+      clearTimeout(wait); if (reduced) { follow(to); return; }
+      tween = { from: at, to: to, t0: null, ms: Math.max(500, Math.abs(to - at) * (whole || 5200)) }; run();
+    }
+    // Drag the knob, or press anywhere on the rail. Moving up or down still scrolls the page
+    var hand = null;
+    var where = function (e) { var r = slider.getBoundingClientRect(); return (e.clientX - r.left - 12.25) / (r.width - 24.5); };
+    slider.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      var w = where(e), grip = Math.abs(w - at) < .1;
+      hand = { id: e.pointerId, x: e.clientX, off: grip ? at - w : 0, moved: false };
+      if (grip) follow(at);
+      try { slider.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    slider.addEventListener('pointermove', function (e) {
+      if (!hand || e.pointerId !== hand.id) return;
+      if (!hand.moved && Math.abs(e.clientX - hand.x) > 3) hand.moved = true;
+      if (hand.moved) follow(where(e) + hand.off);
+    });
+    slider.addEventListener('pointerup', function (e) {
+      if (!hand || e.pointerId !== hand.id) return;
+      if (!hand.moved && !hand.off) play(clamp01(where(e)), 2600);
+      hand = null;
+    });
+    slider.addEventListener('pointercancel', function () { hand = null; });
+    input.addEventListener('input', function () { follow(input.value / 100); });
+    btns.forEach(function (b, i) { b.addEventListener('click', function () { play(STEPS[i].to); }); });
+    draw(0);
+    if (!reduced) onView([box], function () { if (!at && !raf && !hand) wait = setTimeout(function () { play(1, 6200); }, 500); }, .6);
   });
 
   // ---- reloTrack buttons: a click shows the loading state for two rounds, then the label comes back ----

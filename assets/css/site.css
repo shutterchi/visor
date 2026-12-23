@@ -362,7 +362,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
 .mark--relotrack path:nth-child(1) { --c: #0064d7; }
 .mark--relotrack path:nth-child(2) { --c: #00926e; }
 .mark--relotrack path:nth-child(3) { --c: #960796; }
-.btn:is(:hover, :focus-visible, :active) .mark--newroots path { fill: #6ed8ff; }
+.btn:is(:hover, :focus-visible, :active) .mark--newroots path { fill: #fff; }
 .btn:is(:hover, :focus-visible, :active) .mark--relotrack path { --c: #fff; }
 /* Same as the Secondary button in Figma: navy on hover, black while pressed */
 .btn:hover, .btn:focus-visible { background: var(--navy); color: #fff; }

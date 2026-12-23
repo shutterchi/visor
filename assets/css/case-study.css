@@ -225,33 +225,38 @@
 .cs-move { border-radius: 16px; background: #fff; box-shadow: var(--inner); overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-bottom: 24px; }
 .cs-move svg { display: block; width: 100%; height: auto; overflow: visible; }   /* the texture runs on behind the tabs */
 .cs-move__texture { fill: rgba(30, 30, 35, .045); }
-/* The script sets --t (how long), --d (when) and --e (how) for every step */
+/* The script places every line and the box, frame by frame, from where the slider stands */
 .cs-move__line { transform-box: fill-box; transform-origin: center; }
-.cs-move__box { transform-box: view-box; transform-origin: 0 0; }   /* drawn around its own middle */
-.cs-move.is-live .cs-move__line { transition: transform var(--t, 0s) var(--e, ease) var(--d, 0s); }
-.cs-move__box { opacity: 0; }
-.cs-move.is-live .cs-move__box { transition: transform var(--t, 0s) var(--e, ease) var(--d, 0s), opacity .25s ease var(--d, 0s); }
-
-/* The two tab designs from the reloTrack design system.
-   "2-Way Tab", for the logo: one grey outline, the chosen tab in its colour on a 10% tint */
-.rt-tabs { position: relative; display: inline-flex; align-self: center; border-radius: 8px; box-shadow: inset 0 0 0 1px #afafaf; }
-.rt-tabs button, .cs-side .rt-line-tabs .cs-tab {
-  position: relative; overflow: visible; border: 0; background: none; cursor: pointer;
-  font: 300 16px/22px "Open Sans", sans-serif; color: #707070; white-space: nowrap;
-  transition: color .255s ease, background-color .255s ease, box-shadow .255s ease; -webkit-tap-highlight-color: transparent;
+.cs-move__box { transform-box: view-box; transform-origin: 0 0; opacity: 0; }   /* drawn around its own middle */
+.cs-move__control { position: relative; width: 240px; display: flex; flex-direction: column; gap: 10px; }
+.cs-move__steps { display: flex; justify-content: space-between; }
+.cs-move__steps button {
+  position: relative; padding: 0; border: 0; background: none; cursor: pointer; font: 400 14px/22px "Open Sans", sans-serif; color: #707070;
+  transition: color .255s ease; -webkit-tap-highlight-color: transparent;
 }
-.rt-tabs button { height: 22px; padding: 0 8px; border-radius: 8px; }
-.rt-tabs button::after, .rt-line-tabs .cs-tab::after { content: ""; position: absolute; inset: -11px 0; }   /* easier to hit with a finger */
-@media (hover: hover) { .rt-tabs button:hover { color: var(--c); } }
-.rt-tabs button.is-on { font-weight: 400; color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); box-shadow: inset 0 0 0 1px var(--c); }
+.cs-move__steps button::after { content: ""; position: absolute; inset: 0 -8px -14px; }   /* easier to hit with a finger */
+.cs-move__steps button.is-on { color: var(--c); }
+@media (hover: hover) { .cs-move__steps button:hover { color: var(--c); } }
+
+/* The slider from the reloTrack design system. --x is the middle of the knob */
+.rt-slider { --x: calc(12.25px + var(--p, 0) * (100% - 24.5px)); position: relative; height: 16px; border-radius: 8px; background: #e4e4e8; box-shadow: inset 2px 2px 8px rgba(30, 30, 35, .2); cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.rt-slider::after { content: ""; position: absolute; inset: -14px -12px -8px; }   /* easier to hit with a finger */
+.rt-slider__fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--x) + 8px); border-radius: 8px; background: #00926e; box-shadow: inset 2px 2px 8px rgba(30, 30, 35, .2); }
+.rt-slider__knob { position: absolute; left: var(--x); top: 50%; width: 24.5px; height: 24.5px; margin: -12.25px 0 0 -12.25px; border-radius: 50%; background: linear-gradient(131deg, #fdfdfd 11%, #ebebeb 93%); box-shadow: 0 4px 4px -1px rgba(30, 30, 35, .05), 0 4px 4px -1px rgba(30, 30, 35, .1); }
+.rt-slider input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }   /* for the keyboard and screen readers */
+.rt-slider:has(input:focus-visible) .rt-slider__knob { outline: 3px solid #f19a0e; outline-offset: 2px; }
 
 /* "Tabs", for the web app screens: a line under all of them, the chosen one in green */
 .rt-line-tabs { display: flex; align-self: flex-start; }
-.cs-side .rt-line-tabs .cs-tab { height: 30px; padding: 4px 12px; border-radius: 4px 4px 0 0; box-shadow: inset 0 -1px 0 #afafaf; }
+.cs-side .rt-line-tabs .cs-tab {
+  position: relative; overflow: visible; border: 0; background: none; cursor: pointer;
+  font: 300 16px/22px "Open Sans", sans-serif; color: #707070; white-space: nowrap;
+  transition: color .255s ease, background-color .255s ease, box-shadow .255s ease; -webkit-tap-highlight-color: transparent;
+  height: 30px; padding: 4px 12px; border-radius: 4px 4px 0 0; box-shadow: inset 0 -1px 0 #afafaf; }
 .rt-line-tabs .cs-tab::after { inset: -7px 0; }
 .cs-side .rt-line-tabs .cs-tab[aria-selected="true"] { font-weight: 400; color: #00926e; background: rgba(0, 146, 110, .1); box-shadow: inset 0 -1px 0 #00926e; }
 @media (hover: hover) { .cs-side .rt-line-tabs .cs-tab:hover { color: #00926e; background: rgba(0, 146, 110, .1); box-shadow: inset 0 -1px 0 #00926e; } }
-.rt-tabs button:focus-visible, .rt-line-tabs .cs-tab:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
+.cs-move__steps button:focus-visible, .rt-line-tabs .cs-tab:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
 .rt-line-tabs .cs-tab__bar { display: none; }
 
 /* What the colours mean, shown as the app's own buttons */
@@ -338,8 +343,7 @@
 .toy svg { width: 100%; height: 100%; overflow: visible; }
 .toy__label { position: relative; font-size: 15px; line-height: 18px; text-align: center; pointer-events: none; }
 .toy:focus-visible { outline: 3px solid #f19a0e; outline-offset: 4px; }
-/* new roots: the dark blue and light blue of its own header */
-.toy--newroots .toy__label { font-family: "Sansation", sans-serif; color: #6ed8ff; }
+.toy--newroots .toy__label { font-family: "Sansation", sans-serif; color: #fff; }
 .toy--relotrack { width: 112px; height: 112px; }
 .toy--relotrack .toy__label { font-family: "Open Sans", sans-serif; color: #ebebeb; }
 @media print { .toy { display: none; } }

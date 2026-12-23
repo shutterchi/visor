@@ -39,7 +39,7 @@ newroots = f'''
         Every design decision has been made to achieve this single goal.<br>
         Small letters, fun fonts, simple icons, color coding and white space. These are all careful, calculated steps to eliminate mental exhaustion for our users who were looking for clear guides on how to navigate an unknown world.</p>
       </div>
-      <div class="uiux-more reveal-title"><a class="btn" href="/ui-ux/newroots/">{NEWROOTS}Read the new roots case study <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+      <div class="uiux-more reveal-title"><a class="btn" href="/ui-ux/newroots/">{NEWROOTS}View the new roots case study <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     </section>'''
 
 relotrack = f'''
@@ -58,7 +58,7 @@ relotrack = f'''
       <div class="uiux-project__text reveal-title">
         <p>Over time, I started developing a design system on the side which I gradually applied to the design and development.</p>
       </div>
-      <div class="uiux-more reveal-title"><a class="btn" href="/ui-ux/relotrack/">{RELOTRACK}Read the reloTrack case study <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+      <div class="uiux-more reveal-title"><a class="btn" href="/ui-ux/relotrack/">{RELOTRACK}View the reloTrack case study <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     </section>'''
 
 page = f'''<!doctype html>
