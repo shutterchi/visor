@@ -329,7 +329,7 @@ rt_web = [
 ]
 rt_pages = [('rt-web-dismantle', 'Dismantling', 'reloTrack website: the dismantling page, in blue', BLUE), ('rt-web-relocation', 'Relocation', 'reloTrack website: the relocation page, in magenta', MAGENTA), ('rt-web-reassemble', 'Re-assembly', 'reloTrack website: the re-assembly page, in green', GREEN)]
 changes = [
-    ('People lost their place when they were interrupted.', 'A breadcrumb on every screen', 'From the camera to the details. People noticed it and were happy with it.'),
+    ('People forgot where they were if interrupted mid-task.', 'A breadcrumb on every screen', 'From the camera to the details. People noticed it and were happy with it.'),
     ('They opened the edit screen just to see where a part belonged.', 'A hierarchy tree', 'Parents, package and container, right in the details tab.'),
     ('The contact cards on the project page went unused.', 'An activity log', 'A live feed of everything logged. It was so useful that the company put it behind a paywall.'),
     ('Most people looked for a way to make the list bigger.', 'A full-screen list', 'It later held batch editing and reporting tools.'),
