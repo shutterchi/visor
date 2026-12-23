@@ -432,6 +432,6 @@
 /* Rows start slightly enlarged before they fade in: don't let that widen the page on phones */
 main { overflow-x: clip; }
 
-/* new roots hero: its own design system under the eight category colours in their order (step 60, "negative" in light
-   mode), at the strength of the other heroes */
-.hero--newroots .hero__media::after { background: linear-gradient(100deg, #59b31a, #1ab266, #1a8cb3, #3c3399, #9929a3, #b31a33, #b94b15, #c8a705); opacity: .48; }
+/* new roots hero: its own design system under tertiary blue to primary blue (as in the hexagon). A bit stronger than on the
+   other heroes, because the picture is light and the name on it is white */
+.hero--newroots .hero__media::after { background: linear-gradient(135deg, #1b365a, #172436); opacity: .64; }

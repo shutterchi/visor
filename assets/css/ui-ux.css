@@ -49,7 +49,7 @@
   .uiux-pair .uiux-shot img { border-radius: 8px; }
 }
 
-/* Light heroes (the UI/UX page and new roots): the name is dark. The picture is pinned to its bottom, where a calm part of
+/* UI/UX page: a wall of screens; the name is dark because it stands on a light one. Here and on new roots the picture is pinned to its bottom, where a calm part of
    it sits behind the name. The wall of screens has no colour tint */
 .page-title--dark .page-title__name { color: rgba(0, 0, 0, .6); }
 .hero--wall .hero__media::after { display: none; }

@@ -1,0 +1,18 @@
+<!-- The picture behind the UI/UX page hero. Open it at 2560 x 1440 and take a screenshot to make assets/img/ui-ux/hero-wall.webp again.
+     The large reloTrack screen at the bottom right stays where it is: its empty part is behind the name. -->
+<style>body{margin:0;width:2560px;height:1440px;overflow:hidden;position:relative;background:#20242f}img{position:absolute;border-radius:18px;box-shadow:0 10px 26px rgba(0,0,0,.25)}</style><body><script>
+const P='/assets/img/case-studies/',G=24,C=240;
+const R={'nr-article':1432/1280,'nr-category':1432/1280,'nr-expert':1432/1280,'nr-home':1300/1841,'nr-landscape':1305/605,'nr-portrait':1417/375,'nr-tablet':1290/800,'rt-containers':1025/1437,'rt-ds':.5625,'rt-people':1024/1438,'rt-web-dismantle':1280/621,'rt-web-export':912/1280,'rt-web-reassemble':1280/776,'rt-web-relocation':1280/706,'rt-web-subs':911/1280};
+const X=k=>1730+264*k,W=n=>C*n+G*(n-1),H=(f,n)=>W(n)*(R[f]||16/9);
+const add=(f,x,y,n)=>{const i=new Image();i.src=P+f+'.webp';i.style.cssText=`left:${x}px;top:${y}px;width:${W(n)}px;height:${H(f,n)}px`;document.body.append(i)};
+const down=(k,n,y,l)=>l.forEach(f=>{if(Array.isArray(f)){f.forEach((g,j)=>add(g,X(k+j),y,1));y+=Math.max(...f.map(g=>H(g,1)))+G}else{add(f,X(k),y,n);y+=H(f,n)+G}});
+const up=(k,n,y,l)=>l.forEach(f=>{y-=H(f,n);add(f,X(k),y,n);y-=G});
+down(-7,1,-190,['nr-tablet','rt-ph-photos','rt-web-reassemble','nr-landscape']);
+down(-6,2,-60,['rt-containers',['rt-ph-plan','rt-ph-login'],'nr-article','rt-ds']);
+down(-4,1,-120,['rt-web-dismantle','nr-portrait','rt-ph-tree']);
+down(-3,2,-250,['nr-category','rt-ds',['rt-ph-profile','rt-ph-tree'],'rt-web-export','nr-home']);
+down(-1,1,-30,['rt-web-relocation','nr-tablet','rt-ph-photos','nr-landscape']);
+up(0,2,732,['nr-expert','rt-web-subs']);up(2,1,732,['rt-ph-part','rt-web-reassemble']);
+down(0,3,756,['rt-people']);down(0,2,1327,['nr-home']);down(2,1,1327,['rt-ph-login']);
+down(3,1,-90,['nr-landscape','rt-ph-plan','rt-web-dismantle','rt-ph-photos']);
+</script></body>
