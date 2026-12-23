@@ -297,7 +297,9 @@ move = ('<div class="cs-move"><svg viewBox="0 0 640 270" role="img" aria-label="
         '<g class="cs-move__box"><rect x="-60" y="-36" width="120" height="92" rx="16" fill="#1e1e23" opacity=".28" filter="url(#crate-shadow)"/>'
         '<rect x="-62" y="-46" width="124" height="92" rx="14" fill="url(#crate)"/></g>'
         + f'</svg><div class="cs-toggle cs-move__steps" role="group" aria-label="Phases of a relocation"><button type="button" style="--c:{BLUE}">Dismantle</button><button type="button" style="--c:{MAGENTA}">Relocate</button><button type="button" style="--c:{GREEN}">Reassemble</button></div></div>')
-meanings = '<div class="cs-meanings reveal-title">' + ''.join(f'<span style="background:{c}">{t}</span>' for c, t in ((BLUE, 'Blue informs'), (GREEN, 'Green confirms'), (MAGENTA, 'Magenta cancels'))) + '</div>'
+# The app's own button: blue, green and danger, size medium. The three loading shapes are exported from its Loading state in Figma
+loader = ('<svg viewBox="0 0 52 16" aria-hidden="true">' + ''.join(f'<path transform="translate({at})" fill-rule="evenodd" d="{d}"/>' for at, d in json.load(open(os.path.join(ROOT, '_build/relotrack-loader.json')))) + '</svg>')
+meanings = '<div class="cs-meanings reveal-title">' + ''.join(f'<button class="rt-btn" type="button" style="--bg:{c}"><span>{t}</span>{loader}</button>' for c, t in ((BLUE, 'Blue informs'), (GREEN, 'Green confirms'), (MAGENTA, 'Magenta cancels'))) + '</div>'
 
 qr = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm8-2h3v3h-3v-3zm5 0h3v3h-3v-3zm-2.500 3h3v3h-3v-3zM13 18h3v3h-3v-3zm5 0h3v3h-3v-3z"/></svg>'
 # Names taken from the app's own container screen

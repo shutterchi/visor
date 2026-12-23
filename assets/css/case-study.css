@@ -242,7 +242,30 @@
   font-display: swap;
 }
 .cs-meanings { display: flex; justify-content: center; gap: 16px; }
-.cs-meanings span { padding: 10px 24px; border-radius: 10px; font: 500 16px/24px "Open Sans", sans-serif; color: #fff; white-space: nowrap; text-align: center; }
+/* Values from the Button component in Figma: hover puts 30% of the brand black on top, pressed 60% */
+.rt-btn {
+  position: relative; display: grid; place-items: center; height: 40px; padding: 0 12px; border: 0; border-radius: 8px;
+  font: 400 16px/16px "Open Sans", sans-serif; color: #ebebeb; white-space: nowrap; cursor: pointer;
+  background: var(--bg);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.rt-btn::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #1e1e23; opacity: 0; transition: opacity .255s ease; }
+@media (hover: hover) { .rt-btn:hover::before { opacity: .3; } }
+.rt-btn:active::before { opacity: .6; transition-duration: 0s; }
+.rt-btn:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
+.rt-btn > * { position: relative; grid-area: 1 / 1; }
+.rt-btn svg { width: 52px; height: 16px; fill: currentColor; visibility: hidden; }
+/* Loading: the label makes room for the three shapes. They fade in one after the other, fade out together and start again */
+.rt-btn.is-loading { cursor: default; }
+.rt-btn.is-loading::before { opacity: 0; }
+.rt-btn.is-loading span { opacity: 0; }
+.rt-btn.is-loading svg { visibility: visible; }
+.rt-btn.is-loading path { opacity: 0; animation: rt-load-1 1.2s linear 2 both; }
+.rt-btn.is-loading path:nth-child(2) { animation-name: rt-load-2; }
+.rt-btn.is-loading path:nth-child(3) { animation-name: rt-load-3; }
+@keyframes rt-load-1 { 0% { opacity: 0; } 26%, 82% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rt-load-2 { 0%, 22% { opacity: 0; } 48%, 82% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rt-load-3 { 0%, 44% { opacity: 0; } 70%, 82% { opacity: 1; } 100% { opacity: 0; } }
 
 /* ---------- The factory lights (reloTrack) ----------
    The brand's own colours, from the brand system slide: one set for light mode, a softer set for dark mode */
@@ -313,7 +336,7 @@
   .cs-move, .cs-fit { border-radius: 20px; }
   .cs-move { padding-bottom: 16px; }
   .cs-meanings { gap: 8px; }
-  .cs-meanings span { flex: 1 1 auto; padding: 8px 4px; border-radius: 8px; font-size: 13px; }
+  .rt-btn { flex: 1 1 auto; padding: 0 4px; font-size: 14px; }
   .cs-lights { padding: 24px 16px; gap: 24px; }
   .cs-change, .cs-changes__top { gap: 16px; }
   .cs-changes { gap: 24px; }
@@ -335,6 +358,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rt-btn.is-loading path { animation: none; opacity: 1; }
   .js [data-steps] > * { opacity: 1; transform: none; transition: none; }
   .cs-quote .w { opacity: 1; }
   .cs-page .tile img { transition: none; }

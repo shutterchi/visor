@@ -291,6 +291,16 @@
     }, .6);
   });
 
+  // ---- reloTrack buttons: a click shows the loading state for two rounds, then the label comes back ----
+  all('.rt-btn').forEach(function (b) {
+    b.addEventListener('touchstart', function () {}, { passive: true });   // lets iPhones show the pressed state
+    b.addEventListener('click', function () {
+      if (b.classList.contains('is-loading')) return;
+      b.classList.add('is-loading'); b.setAttribute('aria-busy', 'true');
+      setTimeout(function () { b.classList.remove('is-loading'); b.removeAttribute('aria-busy'); }, 2400);
+    });
+  });
+
   // ---- The factory lights: dark mode, the way people on site need it ----
   all('.cs-lights').forEach(function (box) {
     var sw = box.querySelector('.cs-switch'), text = box.querySelector('.cs-lights__bar p');
