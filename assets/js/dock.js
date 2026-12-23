@@ -251,7 +251,8 @@
     // Where the avatar and name end up inside the header
     var dA = mobile ? 36 : 40, s = dA / A;
     var ts = (mobile ? 11 : 14) / M.fontSize;      // the name ends up 14px (11px on phones), bigger than a plain shrink
-    var dW = (A + 16) * s + M.textW * ts;
+    var dGap = 10, gap1 = M.textOff - A;           // between the photo and the name: in the header, and on the page
+    var dW = dA + dGap + M.textW * ts;
     var dockedRight = compact ? vw - 8 : vw - M.pad + 16;   // the name ends where it ends on the page
     var dockL = compact ? (function () { var a = M.nameRight + 10, z = M.menuLeft - 6; return a + Math.max(0, (z - a - dW) / 2); })()
                         : dockedRight - 16 - dW;
@@ -278,7 +279,7 @@
     // Text colour: grey in the header. Going back out it fades back during the first third of the flight.
     title.classList.toggle('is-docked', !leaving && t > .05);
     text.style.transformOrigin = '0 50%';
-    text.style.transform = t > 0 ? 'scale(' + lerp(1, ts / s, m) + ')' : '';
+    text.style.transform = t > 0 ? 'translateX(' + lerp(0, dGap / s - gap1, m) + 'px) scale(' + lerp(1, ts / s, m) + ')' : '';
 
     // Header background (drawn here so it can stretch and melt); the open mobile menu draws its own
     var open = nav.classList.contains('is-open') || nav.classList.contains('is-closing');

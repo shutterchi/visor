@@ -221,7 +221,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   letter-spacing: 4px;
   white-space: nowrap;
 }
-.page-title__name { padding-left: 20px; color: #fff; text-transform: uppercase; }
+.page-title__name { color: #fff; text-transform: uppercase; }
 .page-title__sub {
   background: linear-gradient(93.4deg, var(--orange) 10%, var(--blue-0) 75%);
   -webkit-background-clip: text;
