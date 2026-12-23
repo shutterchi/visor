@@ -217,7 +217,7 @@
 
   // ---- The reloTrack logo: dismantle, relocate in a box, reassemble. Plays once by itself, then with the slider ----
   all('.cs-move').forEach(function (box) {
-    var lines = all('.cs-move__line', box), crate = box.querySelector('.cs-move__box'), btns = all('.cs-move__steps button', box);
+    var lines = all('.cs-move__line', box), crate = box.querySelector('.cs-move__box'), names = all('.cs-move__steps span', box);
     var A = { x: 150, y: 135 }, B = { x: 490, y: 135 }, C = { x: 138, y: 124 };   // the two sites, and the logo's own middle
         var mids = lines.map(function (l) { var b = l.getBBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; });
     // The same "random" numbers every time, so the mess always looks good
@@ -245,7 +245,7 @@
     var part = function (p, a, b) { return clamp01((p - a) / (b - a)); };
     var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); }, easeIn = function (t) { return t * t; };
     var easeBoth = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-    var STEPS = [{ to: .32, until: .36 }, { to: .54, until: .66 }, { to: 1, until: 1.1 }];   // dismantle, relocate, reassemble
+    
     function draw(p) {
       var go = easeBoth(part(p, .46, .62)), hx = A.x + (B.x - A.x) * go, hy = A.y;          // from the old site to the new one
       lines.forEach(function (l, i) {
@@ -270,11 +270,11 @@
       crate.style.transform = 'translate(' + hx.toFixed(1) + 'px,' + hy + 'px) scale(' + ((.7 + .3 * easeOut(show)) * (1 + .3 * open)).toFixed(3) + ')';
       slider.style.setProperty('--p', p.toFixed(4));
       input.value = Math.round(p * 100);
-      var now = p < .004 ? -1 : p < STEPS[0].until ? 0 : p < STEPS[1].until ? 1 : 2;
-      btns.forEach(function (b, i) { b.classList.toggle('is-on', i === now); });
-      input.setAttribute('aria-valuetext', now < 0 ? 'The logo' : btns[now].textContent);
+      var now = p < .004 ? -1 : p < .36 ? 0 : p < .66 ? 1 : 2;                        // dismantle, relocate, reassemble
+      names.forEach(function (b, i) { b.classList.toggle('is-on', i === now); });
+      input.setAttribute('aria-valuetext', now < 0 ? 'The logo' : names[now].textContent);
     }
-    var slider = box.querySelector('.rt-slider'), input = slider.querySelector('input');
+    var slider = box.querySelector('.rt-slider'), input = slider.querySelector('input'), key = box.querySelector('.cs-move__play');
     var at = 0, goal = 0, tween = null, raf = 0, last = 0, wait = 0;
     function frame(t) {
       var dt = Math.min(.05, (t - last) / 1000); last = t;
@@ -284,7 +284,7 @@
         // An even speed with a soft start and stop, because the story has its own rhythm
         var s = .08, e = q < s ? q * q / (2 * s) : q > 1 - s ? 1 - s - Math.pow(1 - q, 2) / (2 * s) + 0 : q - s / 2;
         at = goal = tween.from + (tween.to - tween.from) * (q >= 1 ? 1 : e / (1 - s));
-        if (q >= 1) tween = null;
+        if (q >= 1) { var next = tween.then; tween = null; if (next) next(); else button(); }
       } else {
         at += (goal - at) * (1 - Math.exp(-dt * 16));                                        // follows the finger, a little softly
         if (Math.abs(goal - at) < .0005) at = goal;
@@ -293,11 +293,19 @@
       raf = tween || at !== goal ? requestAnimationFrame(frame) : 0;
     }
     function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
-    function follow(v) { clearTimeout(wait); tween = null; goal = clamp01(v); if (reduced) at = goal; run(); }
-    function play(to, whole) {
-      clearTimeout(wait); if (reduced) { follow(to); return; }
-      tween = { from: at, to: to, t0: null, ms: Math.max(500, Math.abs(to - at) * (whole || 5200)) }; run();
+    function follow(v) { clearTimeout(wait); tween = null; button(); goal = clamp01(v); if (reduced) at = goal; run(); }
+    function glide(to, whole, story, then) {
+      clearTimeout(wait); if (reduced && !story) { follow(to); return; }
+      tween = { from: at, to: to, t0: null, ms: Math.max(500, Math.abs(to - at) * whole), story: story, then: then }; button(); run();
     }
+    // Play goes on from where the slider is. At the end it first runs back to the start
+    var STORY = 6200;
+    function play() { if (at > .995) glide(0, 1400, true, function () { glide(1, STORY, true); }); else glide(1, STORY, true); }
+    function button() {
+      var on = !!(tween && tween.story);
+      key.classList.toggle('is-playing', on); key.setAttribute('aria-label', on ? 'Pause' : 'Play');
+    }
+    key.addEventListener('click', function () { if (tween && tween.story) follow(at); else play(); });
     // Drag the knob, or press anywhere on the rail. Moving up or down still scrolls the page
     var hand = null;
     var where = function (e) { var r = slider.getBoundingClientRect(); return (e.clientX - r.left - 12.25) / (r.width - 24.5); };
@@ -315,14 +323,13 @@
     });
     slider.addEventListener('pointerup', function (e) {
       if (!hand || e.pointerId !== hand.id) return;
-      if (!hand.moved && !hand.off) play(clamp01(where(e)), 2600);
+      if (!hand.moved && !hand.off) glide(clamp01(where(e)), 2600);
       hand = null;
     });
     slider.addEventListener('pointercancel', function () { hand = null; });
     input.addEventListener('input', function () { follow(input.value / 100); });
-    btns.forEach(function (b, i) { b.addEventListener('click', function () { play(STEPS[i].to); }); });
     draw(0);
-    if (!reduced) onView([box], function () { if (!at && !raf && !hand) wait = setTimeout(function () { play(1, 6200); }, 500); }, .6);
+    if (!reduced) onView([box], function () { if (!at && !raf && !hand) wait = setTimeout(play, 500); }, .6);
   });
 
   // ---- reloTrack buttons: a click shows the loading state for two rounds, then the label comes back ----

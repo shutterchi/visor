@@ -230,13 +230,17 @@
 .cs-move__box { transform-box: view-box; transform-origin: 0 0; opacity: 0; }   /* drawn around its own middle */
 .cs-move__control { position: relative; width: 240px; display: flex; flex-direction: column; gap: 10px; }
 .cs-move__steps { display: flex; justify-content: space-between; }
-.cs-move__steps button {
-  position: relative; padding: 0; border: 0; background: none; cursor: pointer; font: 400 14px/22px "Open Sans", sans-serif; color: #707070;
-  transition: color .255s ease; -webkit-tap-highlight-color: transparent;
-}
-.cs-move__steps button::after { content: ""; position: absolute; inset: 0 -8px -14px; }   /* easier to hit with a finger */
-.cs-move__steps button.is-on { color: var(--c); }
-@media (hover: hover) { .cs-move__steps button:hover { color: var(--c); } }
+.cs-move__steps span { font: 400 14px/22px "Open Sans", sans-serif; color: #707070; transition: color .255s ease; }
+.cs-move__steps .is-on { color: var(--c); }
+/* Play and pause, to the left of the slider. The slider itself stays in the middle */
+.cs-move__play { position: absolute; right: calc(100% + 10px); top: -8px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: #00926e; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cs-move__play::after { content: ""; position: absolute; inset: -6px 0 -6px -8px; }   /* easier to hit with a finger */
+.cs-move__play svg { width: 32px; height: 32px; }
+.cs-move__play path { fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cs-move__play .is-pause { stroke-width: 4; }
+.cs-move__play:not(.is-playing) .is-pause, .cs-move__play.is-playing .is-play { display: none; }
+@media (hover: hover) { .cs-move__play:hover { background: rgba(0, 146, 110, .1); } }
+.cs-move__play:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
 
 /* The slider from the reloTrack design system. --x is the middle of the knob */
 .rt-slider { --x: calc(12.25px + var(--p, 0) * (100% - 24.5px)); position: relative; height: 16px; border-radius: 8px; background: #e4e4e8; box-shadow: inset 2px 2px 8px rgba(30, 30, 35, .2); cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -256,7 +260,7 @@
 .rt-line-tabs .cs-tab::after { inset: -7px 0; }
 .cs-side .rt-line-tabs .cs-tab[aria-selected="true"] { font-weight: 400; color: #00926e; background: rgba(0, 146, 110, .1); box-shadow: inset 0 -1px 0 #00926e; }
 @media (hover: hover) { .cs-side .rt-line-tabs .cs-tab:hover { color: #00926e; background: rgba(0, 146, 110, .1); box-shadow: inset 0 -1px 0 #00926e; } }
-.cs-move__steps button:focus-visible, .rt-line-tabs .cs-tab:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
+.rt-line-tabs .cs-tab:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
 .rt-line-tabs .cs-tab__bar { display: none; }
 
 /* What the colours mean, shown as the app's own buttons */
