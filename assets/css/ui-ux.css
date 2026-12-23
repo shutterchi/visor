@@ -50,11 +50,11 @@
 }
 
 /* UI/UX page: a wall of screens; the name is dark because it stands on a light one. Here and on new roots the picture is pinned to its bottom, where a calm part of
-   it sits behind the name. The wall of screens has no colour tint */
-.page-title--dark .page-title__name { color: rgba(0, 0, 0, .6); }
-.hero--wall .hero__media::after { display: none; }
+   it sits behind the name. */
+.page-title--dark .page-title__name { color: rgba(0, 0, 0, .74); }
+.hero--wall .hero__media::after { background: #14171f; opacity: .24; }   /* a little darker, so the page below stands out */
 .hero--wall img, .hero--newroots img { height: calc(var(--hero-h) * 840 / 720); object-position: 50% 100%; }
-@media (max-width: 1127px) { .hero--wall img { object-position: 86% 100%; } .hero--newroots img { object-position: 62% 100%; } }
+@media (max-width: 1127px) { .hero--wall img { object-position: 86% 100%; } .hero--newroots img { object-position: 76% 100%; }   /* off centre, so that no part looks more important than the rest */ }
 
 /* Links to the case studies */
 .uiux-more { display: flex; justify-content: center; }

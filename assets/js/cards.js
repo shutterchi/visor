@@ -16,7 +16,7 @@
   function pic(order, x, y, w, h, fx, fy) { return { order: order, x: x, y: y, w: w, h: h, fx: fx === undefined ? .5 : fx, fy: fy === undefined ? .5 : fy, v: 0 }; }
   function row(a, b) { return { dir: 'row', a: a, b: b, w: a.w + GAP + b.w, h: a.h }; }
   function col(a, b) { return { dir: 'col', a: a, b: b, w: a.w, h: a.h + GAP + b.h }; }
-  var six = function (p) { // UI/UX, Visual Design and Video share one grid
+  var six = function (p) { // Visual Design and Video share one grid
     return col(
       row(col(row(pic(p[0], 0, 0, 89.2, 65.8), pic(p[1], 97.2, 0, 89.2, 65.8)), pic(p[2], 0, 73.8, 186.4, 139.6)), pic(p[3], 194.4, 0, 283.6, 213.4)),
       row(pic(p[4], 0, 221.4, 186.4, 139.6), row(pic(p[5], 194.4, 221.4, 89.2, 139.6), pic(p[6], 291.6, 221.4, 186.4, 139.6))));
@@ -25,7 +25,9 @@
     1: function () { return row(
       col(row(pic(2, 0, 0, 154, 115), pic(4, 162, 0, 154, 115)), pic(0, 0, 123, 316, 238)),
       col(pic(1, 324, 0, 154, 115, .8), col(pic(5, 324, 123, 154, 115, .3), pic(3, 324, 246, 154, 115, .6)))); },
-    2: function () { return six([4, 6, 2, 0, 3, 5, 1]); },
+    2: function () { return col(
+      row(pic(0, 0, 0, 300, 190, 0), row(pic(2, 308, 0, 81, 190, .5, 0), pic(5, 397, 0, 81, 190, .5, 0))),
+      row(col(pic(6, 0, 198, 140, 77.5), pic(3, 0, 283.5, 140, 77.5, 0)), row(pic(1, 148, 198, 216, 163, .1), pic(4, 372, 198, 106, 163, .5, 0)))); },
     3: function () { return six([4, 6, 2, 0, 3, 5, 1]); },
     4: function () { return six([4, 6, 2, 0, 3, 5, 1]); }
   };
