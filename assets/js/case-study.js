@@ -224,11 +224,23 @@
     var OUT = 'cubic-bezier(.16, 1, .3, 1)', INOUT = 'cubic-bezier(.6, 0, .2, 1)', IN = 'cubic-bezier(.5, 0, .8, .4)';
     // The same "random" numbers every time, so the mess always looks good
     var seed = 11, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    // Loose parts: one place each on a rough 9 x 4 floor, handed out in random order, off the lines and turned
-    var cells = lines.map(function (l, i) { return i; });
-    for (var i = N - 1; i > 0; i--) { var r = Math.floor(rnd() * (i + 1)), c = cells[i]; cells[i] = cells[r]; cells[r] = c; }
-    var mess = lines.map(function (l, i) {
-      return { x: (cells[i] % 9 - 4) * 27 + (rnd() - .5) * 26, y: (Math.floor(cells[i] / 9) - 1.5) * 56 + (rnd() - .5) * 44, r: (rnd() - .5) * 320, d: rnd() };
+    // Loose parts lie around the spot where the box will appear and leave that spot empty.
+    // Every part tries a number of random places and takes the one farthest from the others, so they spread out evenly
+    var size = lines.map(function (l) { var b = l.getBBox(); return Math.sqrt(b.width * b.width + b.height * b.height) / 2; });
+    var BOX = { x: 62, y: 46 }, ROOM = { x: 142, y: 127 };                       // half sizes: the box, and the floor around it
+    var mess = [], order = lines.map(function (l, i) { return i; }).sort(function (a, b) { return size[b] - size[a]; });
+    order.forEach(function (i) {
+      var best = null, far = -Infinity, tries = 0, w = ROOM.x - size[i], h = ROOM.y - size[i];
+      for (var n = 0; n < 2000 && tries < 14; n++) {
+        var x = (rnd() * 2 - 1) * w, y = (rnd() * 2 - 1) * h;
+        var gap = Math.max(Math.abs(x) - BOX.x, Math.abs(y) - BOX.y) - size[i] * .8;   // how far it stays off the box
+        if (gap < 4 || Math.pow(Math.abs(x) / w, 2.6) + Math.pow(Math.abs(y) / h, 2.6) > 1) continue;   // not on the box, not in the far corners
+        tries++;
+        var near = Infinity;
+        mess.forEach(function (m, k) { near = Math.min(near, Math.hypot(m.x - x, m.y - y) - (size[i] + size[k]) * .5); });
+        if (near > far) { far = near; best = { x: x, y: y, r: 0, d: 0 }; }
+      }
+      best.r = (rnd() - .5) * 320; best.d = rnd(); mess[i] = best;
     });
     // Step by step: where every line goes, how long it takes, how it moves, and how much later the last one leaves
     function lay(spot, t, e, spread) {
