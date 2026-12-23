@@ -75,7 +75,16 @@ def split_viewer(tabs, stacked=False):
     p = ''.join(f'<div role="tabpanel">{tile(n, alt, i)}</div>' for i, (l, n, alt, txt) in enumerate(tabs))
     return f'<div class="cs-viewer cs-viewer--{"stacked" if stacked else "split"}"><div class="cs-side"><div class="{"rt-line-tabs" if stacked else "cs-tabs"}" role="tablist">{t}</div><div class="cs-stage">{x}</div></div><div class="cs-stage">{p}</div></div>'
 
+# The hero of each page: picture, extra classes, and the colour of the browser bar above it
+HERO = {
+    'newroots': dict(img='hero-newroots', cls=' hero--newroots', title=' page-title--dark', bar='#b3f6e0',
+                     alt='Parts of the new roots design system: category hexagons, page headers, article cards, the share window, filter buttons and the honeycomb menu'),
+    'relotrack': dict(img='hero', cls='', title='', bar='#1d243f',
+                      alt='A collage of design system components: buttons, toggles, sliders, text styles, cards, lists and input fields'),
+}
+
 def page(slug, title, desc, accent, sections, toy):
+    hero = HERO[slug]
     out = f'''<!doctype html>
 <html lang="en">
 <head>
@@ -87,8 +96,8 @@ def page(slug, title, desc, accent, sections, toy):
 <meta name="description" content="{desc}">
 <link rel="icon" type="image/png" href="/assets/img/favicon.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<meta name="theme-color" content="#1d243f">
-<style>html {{ background: #1d243f; }}</style>
+<meta name="theme-color" content="{hero['bar']}">
+<style>html {{ background: {hero['bar']}; }}</style>
 <link rel="stylesheet" href="/assets/css/site.css">
 <link rel="stylesheet" href="/assets/css/photography.css">
 <link rel="stylesheet" href="/assets/css/ui-ux.css">
@@ -102,11 +111,11 @@ def page(slug, title, desc, accent, sections, toy):
 {nav}
 
 <div class="page">
-  <header class="hero hero--uiux">
-    <div class="hero__media"><img src="/assets/img/ui-ux/hero.webp" srcset="/assets/img/ui-ux/hero-1200.webp 1200w, /assets/img/ui-ux/hero.webp 2560w" sizes="(max-width: 640px) 800px, 100vw" alt="A collage of design system components: buttons, toggles, sliders, text styles, cards, lists and input fields" fetchpriority="high"></div>
+  <header class="hero hero--uiux{hero['cls']}">
+    <div class="hero__media"><img src="/assets/img/ui-ux/{hero['img']}.webp" srcset="/assets/img/ui-ux/{hero['img']}-1200.webp 1200w, /assets/img/ui-ux/{hero['img']}.webp 2560w" sizes="(max-width: 640px) 800px, 100vw" alt="{hero['alt']}" fetchpriority="high"></div>
   </header>
 
-  <div class="page-title">
+  <div class="page-title{hero['title']}">
     <a class="page-title__home" href="/" aria-label="Home"><img class="page-title__avatar" src="/assets/img/home/avatar.webp" alt="Portrait of Farzad Shafai" width="128" height="128"></a>
     <h1 class="page-title__text">
       <span class="page-title__name">Farzad Shafai</span>

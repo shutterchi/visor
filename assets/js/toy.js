@@ -173,5 +173,12 @@
 
   // ---- It is simply there, bottom right. That it can move is for people to find out ----
   measure(); drawShape();
-  x = W - R - EDGE; y = H - R - EDGE - 12; place(); el.classList.add('is-in');
+  x = W - R - EDGE; y = H - R - EDGE - 12;
+  // On low screens that spot can be on top of the name: then it starts just above it
+  var name = document.querySelector('.page-title');
+  if (name && window.scrollY < 10) {
+    var n = name.getBoundingClientRect();
+    if (y + R > n.top && y - R < n.bottom && x + R > n.left && x - R < n.right) y = Math.max(T + R, n.top - R - 12);
+  }
+  place(); el.classList.add('is-in');
 })();
