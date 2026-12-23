@@ -164,6 +164,12 @@
 .cs-side .cs-tab { padding: 12px 16px; border-radius: 16px; background: transparent; font-size: 16px; text-align: left; }
 .cs-side .cs-tab[aria-selected="true"] { background: #1f1e23; }
 
+/* Tabs in one row with the text below them, then the whole screen at full width (reloTrack web app) */
+.cs-viewer--stacked { gap: 24px; }
+.cs-viewer--stacked .cs-side { gap: 16px; }
+.cs-viewer--stacked .cs-side .cs-tabs { flex-flow: row nowrap; align-self: flex-start; }
+.cs-viewer--stacked .cs-side .cs-tab { text-align: center; padding: 12px 24px; }
+
 /* ---------- Devices in a row (responsive) ---------- */
 .cs-devices { display: flex; align-items: flex-end; gap: 16px; }
 /* They fade in and move up one by one, from the left */
@@ -279,7 +285,9 @@
   .cs-side { gap: 12px; }
   .cs-side .cs-tabs { padding: 4px; border-radius: 16px; }
   .cs-side .cs-tab { padding: 8px 12px; border-radius: 12px; font-size: 14px; }
-  .cs-side p { font-size: 14px; line-height: 1.45; }
+  .cs-viewer--split .cs-side p { font-size: 14px; line-height: 1.45; }
+  .cs-viewer--stacked .cs-side .cs-tabs { align-self: stretch; }
+  .cs-viewer--stacked .cs-side .cs-tab { flex: 1 1 auto; padding: 8px 12px; }
   .cs-section { padding: 32px 16px; gap: 24px; }
   .cs-section + .cs-section { padding-top: 16px; }
   .cs-head { gap: 12px; }

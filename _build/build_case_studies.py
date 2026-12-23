@@ -66,12 +66,13 @@ def quote(text, cite='', accent=False):
     c = f'<cite>{cite}</cite>' if cite else ''
     return f'<blockquote class="cs-quote{" cs-quote--accent" if accent else ""}"><p>{text}</p>{c}</blockquote>'
 
-def split_viewer(tabs):
-    """Tabs in a box with the text below them (1/3), the screen next to them (2/3). tabs: [(label, name, alt, text)]"""
+def split_viewer(tabs, stacked=False):
+    """Tabs in a box with the text below them (1/3), the screen next to them (2/3). tabs: [(label, name, alt, text)]
+    stacked: tabs and text on top, the screen below at full width (for wide screens with good proportions)"""
     t = ''.join(f'<button class="cs-tab" type="button" role="tab" aria-selected="false">{l}<span class="cs-tab__bar"></span></button>' for l, *_ in tabs)
     x = ''.join(f'<p>{txt}</p>' for *_, txt in tabs)
     p = ''.join(f'<div role="tabpanel">{tile(n, alt, i)}</div>' for i, (l, n, alt, txt) in enumerate(tabs))
-    return f'<div class="cs-viewer cs-viewer--split"><div class="cs-side"><div class="cs-tabs" role="tablist">{t}</div><div class="cs-stage">{x}</div></div><div class="cs-stage">{p}</div></div>'
+    return f'<div class="cs-viewer cs-viewer--{"stacked" if stacked else "split"}"><div class="cs-side"><div class="cs-tabs" role="tablist">{t}</div><div class="cs-stage">{x}</div></div><div class="cs-stage">{p}</div></div>'
 
 def page(slug, title, desc, accent, sections):
     out = f'''<!doctype html>
@@ -353,7 +354,7 @@ rt = [
     section('brand', 'Brand identity', move + meanings,
         'Tiny lines build simple shapes, and simple shapes build the whole, just like a machine is made of small parts. Each shape and colour stands for one phase of a relocation, and in the apps the same colours guide every action.'),
     section('mobile', 'Mobile app: built for the field', phones, 'Dismantlers work in noisy halls, often with gloves on, against a deadline. Scan a code, assign it, measure the part, done.', photos([(n, a) for n, _, a in rt_phones], 'reloTrack mobile app')),
-    section('web', 'Web app: the big picture', split_viewer(rt_web), attrs=photos([(n, a) for _, n, a, _ in rt_web], 'reloTrack web app')),
+    section('web', 'Web app: the big picture', split_viewer(rt_web, stacked=True), attrs=photos([(n, a) for _, n, a, _ in rt_web], 'reloTrack web app')),
     section('design-system', 'Design system', f'''<div class="reveal-title">{tile('rt-ds', 'Overview of the reloTrack design system: type, buttons, inputs, cards and lists in light and dark', 0)}</div>''',
         'It started with one table of every colour, its hex code and where it was used. That alone made life easier for the developers. Over four months, as a side project, it grew into a full system, applied step by step so the product never had to pause.', photos([('rt-ds', 'Overview of the reloTrack design system')], 'reloTrack design system')),
     section('website', 'Website, plans and emails', '<div class="cs-pages" data-steps>' + ''.join(f'<div class="cs-page" style="--i:{i}">{tile(n, a, i)}<span>{l}</span></div>' for i, (n, l, a, c) in enumerate(rt_pages)) + '</div>',
