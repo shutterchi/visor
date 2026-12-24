@@ -398,7 +398,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
 .toolbox { display: flex; flex-direction: column; align-items: center; gap: 28px; }
 .tools { display: flex; flex-direction: column; align-items: center; }
 .tools h3 { font-size: 24px; line-height: 39px; }
-.tools img { height: 80px; width: auto; margin-top: -2px; }
+.tools img { height: 80px; width: auto; margin-top: -2px; object-fit: contain; }
 .tools--office img { height: 164.33px; }
 
 /* ---------- Footer ---------- */

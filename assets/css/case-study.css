@@ -437,3 +437,13 @@ main { overflow-x: clip; }
 /* new roots hero: its own design system under tertiary blue to primary blue (as in the hexagon). A bit stronger than on the
    other heroes, because the picture is light and the name on it is white */
 .hero--newroots .hero__media::after { background: linear-gradient(135deg, #1b365a, #172436); opacity: .64; }
+
+/* The smallest phones: the three buttons still fit inside the page margins */
+@media (max-width: 374px) {
+  .cs-meanings { gap: 6px; }
+  .rt-btn { font-size: 13px; letter-spacing: -.01em; padding: 0 2px; }
+}
+@media (max-width: 343px) {
+  .cs-meanings { gap: 4px; }
+  .rt-btn { font-size: 12px; letter-spacing: -.02em; padding: 0; }
+}
