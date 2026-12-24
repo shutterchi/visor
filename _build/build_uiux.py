@@ -85,7 +85,7 @@ page = f'''<!doctype html>
 
 <div class="page">
   <header class="hero hero--uiux hero--wireframe">
-    <div class="hero__media"><img src="{IMG}hero-wireframe.webp" srcset="{IMG}hero-wireframe-1760.webp 1760w, {IMG}hero-wireframe.webp 3520w" sizes="(max-width: 640px) 1255px, max(100vw, 2054px)" alt="Wireframe of the home page: four cards in a grid, one of them selected and being resized with an oversized cursor, with red alignment guides" fetchpriority="high"></div>
+    <div class="hero__media"><img src="{IMG}hero-wireframe.webp" srcset="{IMG}hero-wireframe-1760.webp 1760w, {IMG}hero-wireframe.webp 3520w" sizes="(max-width: 640px) 1255px, max(100vw, 2054px)" alt="Wireframe of the home page: the hero on the left, four cards in the middle and the work experience on the right. One card is selected and being resized with an oversized cursor, with red alignment guides" fetchpriority="high"></div>
   </header>
 
   <div class="page-title page-title--dark">
