@@ -4,11 +4,6 @@
   var sections = document.querySelectorAll('[data-photos]');
   if (!sections.length) return;
 
-  // ---- The greasy smudge on the photo (smudge.js): only phones get it, and only they download it ----
-  var smudgeSrc = document.currentScript && document.currentScript.getAttribute('data-smudge');
-  var phone = window.matchMedia('(hover: none) and (pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
-  if (smudgeSrc && phone) { var sm = document.createElement('script'); sm.src = smudgeSrc; document.head.appendChild(sm); }
-
   // ---- Build the overlay once ----
   var lb = document.createElement('div');
   lb.className = 'lb';
@@ -92,7 +87,6 @@
       img.width = p.w; img.height = p.h;
       img.classList.remove('is-loading');
       placeInfo();
-      if (isOpen && phone && window.Smudge) img.decode().catch(function () {}).then(function () { if (isOpen && photos[index] === p) window.Smudge.start(lb, img); });
     };
     next.src = p.src;
     img.alt = p.alt || (title + ', photo ' + (index + 1) + ' of ' + photos.length);
@@ -233,7 +227,6 @@
     if (!fromPopState && viaHistory) { history.back(); return; } // popstate finishes the job
     isOpen = false;
     viaHistory = false;
-    if (window.Smudge) window.Smudge.stop();
     lb.classList.remove('is-open');
     lb.setAttribute('aria-hidden', 'true');
     pointers.clear(); zoom = { s: 1, x: 0, y: 0 }; img.style.transform = '';
