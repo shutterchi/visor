@@ -78,7 +78,7 @@ def split_viewer(tabs, stacked=False):
 # The hero of each page: picture, extra classes, and the colour of the browser bar above it
 HERO = {
     'newroots': dict(img='hero-newroots', cls=' hero--newroots', title='', bar='#5f7088',
-                     alt='Parts of the new roots design system: category hexagons, page headers, article cards, a step-by-step guide, filter buttons and the honeycomb menu'),
+                     alt='Parts of the new roots design system: category hexagons, page headers, colourful article cards, the share window, filter buttons and the honeycomb menu'),
     'relotrack': dict(img='hero', cls='', title='', bar='#1d243f',
                       alt='A collage of design system components: buttons, toggles, sliders, text styles, cards, lists and input fields'),
 }
