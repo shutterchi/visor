@@ -69,12 +69,19 @@
       'vec4 field(vec2 p){vec3 c=vec3(0.);float a=0.;',
       '  for(int i=0;i<9;i++){float ai=shapeA(uA[i],uB[i],p);c=c*(1.-ai)+uC[i]*ai;a=a*(1.-ai)+ai;}',
       '  return vec4(c,a);}',
+      'float lay(vec2 p,float y,float s){float a=clamp(field(p-vec2(0.,y)).a,1e-6,1.-1e-6);return phi((9.*log(a/(1.-a))/1.702+.5)/s);}',
       'float goo(vec4 f,float lo,float k){vec3 c=f.rgb/max(f.a,1e-4);return clamp(clamp(k*f.a-lo,0.,1.)-2.*c.g+2.*c.b-.5,0.,1.);}',
       'void main(){',
       '  vec2 p=vec2(gl_FragCoord.x,uH-gl_FragCoord.y)/uDpr;',
       '  if(p.y>uClip){gl_FragColor=vec4(0.);return;}',
       '  vec4 f=field(p);float a=goo(f,10.,22.);float solid=clamp(22.*f.a-10.,0.,1.);',
-      '  vec4 fs=field(p-vec2(0.,8.));float sa=goo(fs,.2,1.6)*.2;',
+      // The shadow: the seven soft layers of the toolbox icons. The field tells how far a point is from the edge of the
+      // melted shape, so every layer gets its real blur.
+      '  float sa=0.;',
+      '  if(solid<1.){float far=lay(p,19.125,6.19);',
+      '    if(far+f.a>1e-4){float t=1.-.03*far;',
+      '      t*=1.-.03*lay(p,8.842,2.8);t*=1.-.03*lay(p,5.059,1.46);t*=1.-.04*lay(p,3.071,.76);',
+      '      t*=1.-.04*lay(p,1.85,.5);t*=1.-.03*lay(p,1.03,.5);t*=1.-.03*lay(p,.443,.5);sa=1.-t;}}',
       '  vec3 c=f.rgb/max(f.a,1e-4);',
       '  gl_FragColor=vec4(c*a,a+sa*(1.-solid));}'
     ].join('\n');
@@ -299,7 +306,7 @@
     var melting = near && t < 1 && !out;
     goo.classList.toggle('is-on', melting || (clock > 0 && clock < 1 && target === 1));
     var avX = x + off, avY = top + off, avS = A * sc;
-    goo.style.height = (melting ? Math.min(window.innerHeight, avY + avS + 20) : navBottom + 70) + 'px';
+    goo.style.height = (melting ? Math.min(window.innerHeight, Math.max(navBottom + 70, avY + avS + 50)) : navBottom + 70) + 'px';
     var reach = easeInOut(clamp((p - .55) / .45)) * easeInOut(clamp((near60 - (yReal - navBottom)) / near60 * 2));   // the header's bell eases down with the pull
     var merge = Math.sin(Math.PI * clamp(t * 1.25));
     var cx = avX + avS / 2;
@@ -347,7 +354,7 @@
       shape(6 + i, drops[i], cx - w / 2, avY + inset - stretch * d[1], w, h, 0, true, S9, melting ? settle : 0, BLUE);
     });
     var gooOn = melting || (clock > 0 && clock < 1 && target === 1);
-    glDraw(gooOn, melting ? Math.min(window.innerHeight, avY + avS + 20) : navBottom + 70);
+    glDraw(gooOn, melting ? Math.min(window.innerHeight, Math.max(navBottom + 70, avY + avS + 50)) : navBottom + 70);
 
     // The photo itself stretches towards the header (a copy, so the page's own photo can hide meanwhile)
     title.classList.toggle('is-melting', melting);

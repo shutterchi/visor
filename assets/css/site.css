@@ -29,6 +29,10 @@
   --blue-0: #3f84f3;
   --orange: #ff9d00;
 
+  /* The header's shadow: the small version of the cards' seven soft layers, as on the toolbox icons in Figma */
+  --shadow-header: 0 .44px .06px rgba(0, 0, 0, .03), 0 1.03px .28px rgba(0, 0, 0, .03), 0 1.85px .72px rgba(0, 0, 0, .04), 0 3.07px 1.52px rgba(0, 0, 0, .04),
+    0 5.06px 2.93px rgba(0, 0, 0, .03), 0 8.84px 5.6px rgba(0, 0, 0, .03), 0 19.13px 12.38px rgba(0, 0, 0, .03);
+
   --hero-h: 720px;
   --avatar: 128px;
   --title-pad: 64px;
@@ -78,7 +82,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   background: rgba(255, 255, 255, .5);
   -webkit-backdrop-filter: blur(32px);
   backdrop-filter: blur(32px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, .2);
+  box-shadow: var(--shadow-header);
 }
 
 .nav__name {
@@ -702,10 +706,10 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   pointer-events: none;
 }
 .dock-goo { position: fixed; left: 0; right: 0; top: 0; z-index: 49; pointer-events: none; overflow: hidden; }
-.dock-goo.is-on { filter: url(#dock-goo) drop-shadow(0 8px 16px rgba(0, 0, 0, .2)); }
+.dock-goo.is-on { filter: url(#dock-goo) drop-shadow(0 2px .6px rgba(0, 0, 0, .1)) drop-shadow(0 5px 1.6px rgba(0, 0, 0, .06)) drop-shadow(0 14px 5px rgba(0, 0, 0, .05)); }
 .dock-goo > div { position: absolute; left: 0; top: 0; background: #fff; transform-origin: 0 0; }
 .dock-goo .dock-pill { border-radius: 24px; }
-.dock-goo:not(.is-on) .dock-pill { opacity: .5; box-shadow: 0 8px 16px rgba(0, 0, 0, .2); }
+.dock-goo:not(.is-on) .dock-pill { opacity: .5; box-shadow: var(--shadow-header); }
 .dock-goo .dock-bulge, .dock-goo .dock-drop, .dock-goo .dock-blob, .dock-goo .dock-cloud { opacity: 0; }
 .dock-goo .dock-bulge { border-radius: 50%; }
 .dock-goo .dock-drop { border-radius: 50% / 60% 60% 40% 40%; background: #5a76b6; }
