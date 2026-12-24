@@ -7,7 +7,7 @@
   window.nfReveal = true;
 
   var $ = function (id) { return document.getElementById(id); };
-  var words = $('words'), stage = $('stage'), panel = $('panel'), hint = $('hint');
+  var words = $('words'), top = words.parentNode, stage = $('stage'), panel = $('panel'), hint = $('hint');
   var h1 = words.querySelector('.nf__title'), num = h1.querySelector('b'), found = h1.querySelector('span'), lines = words.querySelectorAll('.nf__text > span');
   var over = false, timers = [], runs = [];
   var EASE = 'cubic-bezier(.65, 0, .2, 1)';
@@ -44,12 +44,18 @@
   var width = innerWidth;
   function turned() { if (Math.abs(innerWidth - width) > 60) finish(); }
 
+  // The words in their own small size again, without any scaling
+  function settle() {
+    words.getAnimations().forEach(function (a) { a.cancel(); });
+    words.classList.remove('is-big'); words.style.transform = ''; words.style.removeProperty('--k'); top.style.height = '';
+  }
+
   function finish() {
     if (over) return;
     over = true; timers.forEach(clearTimeout); runs.forEach(function (a) { a.cancel(); });
     typed.forEach(function (t) { t.el.textContent = t.text; });
     ['height', 'minHeight', 'flex', 'width', 'padding', 'overflow', 'transform'].forEach(function (k) { stage.style[k] = panel.style[k] = words.style[k] = ''; });
-    num.style.opacity = '';
+    num.style.opacity = ''; settle();
     root.classList.remove('nf-intro', 'is-telling');
     dispatchEvent(new Event('nf-canvas'));
     removeEventListener('pointerdown', finish, true); removeEventListener('keydown', finish, true); removeEventListener('resize', turned);
@@ -57,13 +63,17 @@
 
   function tell() {
     if (over) return;
-    // Big: twice the size (less if the screen is narrow), in the middle of the page
-    var r = words.getBoundingClientRect(), k = Math.min(2, (document.documentElement.clientWidth - 40) / r.width);
-    var big = 'translateY(' + (innerHeight / 2 - (r.top + r.height / 2)) + 'px) scale(' + k + ')';
+    // Big: twice the size (less if the screen is narrow), in the middle of the page. The letters are really set at the
+    // big size and only ever scaled down: Safari blurs text that stands still while it is scaled up.
+    var small = words.getBoundingClientRect(), k = Math.min(2, (document.documentElement.clientWidth - 40) / small.width);
+    top.style.height = top.offsetHeight + 'px';   // the big words must not push the canvas down
+    words.style.setProperty('--k', k); words.classList.add('is-big');
+    var r = words.getBoundingClientRect();
+    var big = 'translateY(' + Math.round(innerHeight / 2 - (r.top + r.height / 2)) + 'px)', end = 'translateY(' + (small.top + small.height / 2 - r.top - r.height / 2) + 'px) scale(' + 1 / k + ')';
     words.style.transform = big; num.style.opacity = '';
     root.classList.add('is-telling');
 
-    run(num, [{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-out' })
+    run(num, [{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-out', fill: 'none' })
       .then(function () { return wait(150); })
       .then(function () { return type(typed[0], 85, false); })
       .then(function () { return wait(350); })
@@ -75,7 +85,7 @@
       .then(function () {
         caret.remove();
         var full = stage.getBoundingClientRect().height;
-        run(words, [{ transform: big }, { transform: 'none' }], { duration: 900, easing: EASE });
+        run(words, [{ transform: big + ' scale(1)' }, { transform: end }], { duration: 900, easing: EASE }).then(function () { if (!over) settle(); }, function () {});
         return wait(640).then(function () {   // the canvas follows while the words are still on their way up
           stage.classList.add('is-open'); stage.style.minHeight = '0'; stage.style.flex = 'none';
           return run(stage, [{ height: '0px' }, { height: full + 'px' }], { duration: 850, easing: EASE });
@@ -89,7 +99,7 @@
       })
       .then(function () {
         var title = panel.querySelector('.panel__title'); title.classList.add('is-open');
-        run(title, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+        run(title, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'none' });
         panel.style.overflow = '';   // room for the shadows and the bounce
         var parts = Array.prototype.slice.call(panel.querySelectorAll('.part')), edge = panel.getBoundingClientRect().right;
         var seen = parts.filter(function (b) { return b.getBoundingClientRect().left < edge; }), rest = parts.filter(function (b) { return seen.indexOf(b) < 0; });
@@ -99,7 +109,7 @@
           return wait(200 + n * 130).then(function () {
             b.classList.add('is-open');
             return run(b, [{ transform: 'scale(0)', opacity: 0, easing: 'cubic-bezier(.2, .7, .3, 1)' }, { transform: 'scale(1.16)', opacity: 1, offset: .45, easing: 'ease-in-out' },
-              { transform: 'scale(.94)', offset: .68, easing: 'ease-in-out' }, { transform: 'scale(1.03)', offset: .86, easing: 'ease-in-out' }, { transform: 'scale(1)', opacity: 1 }], { duration: 560 });
+              { transform: 'scale(.94)', offset: .68, easing: 'ease-in-out' }, { transform: 'scale(1.03)', offset: .86, easing: 'ease-in-out' }, { transform: 'scale(1)', opacity: 1 }], { duration: 560, fill: 'none' });
           });
         }));
       })

@@ -136,6 +136,11 @@
 .nf-intro .nf__words, .nf-intro .stage { visibility: hidden; }
 .nf-intro.is-telling .nf__words { visibility: visible; }
 .nf-intro .nf__words { position: relative; z-index: 5; }
+.nf__words.is-big { white-space: nowrap; }
+.is-big .nf__title { font-size: calc(48px * var(--k)); line-height: calc(52px * var(--k)); }
+.is-big .nf__text { margin-top: calc(4px * var(--k)); font-size: calc(16px * var(--k)); line-height: calc(24px * var(--k)); }
+.is-big .nf__caret::after { width: calc(1px * var(--k)); }
+@media (max-width: 640px) { .is-big .nf__title { font-size: calc(32px * var(--k)); line-height: calc(40px * var(--k)); } }
 .nf-intro .panel, .nf-intro .panel__title, .nf-intro .part { visibility: hidden; }
 .nf-intro .stage__hint { opacity: 0; }
 .nf-intro .stage.is-open, .nf-intro .panel.is-open, .nf-intro .panel__title.is-open, .nf-intro .part.is-open { visibility: visible; }
