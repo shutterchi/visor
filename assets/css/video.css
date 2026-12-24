@@ -32,7 +32,7 @@
   transition: scale .3s var(--ease-out);
 }
 /* Hover: the box grows a little, like the photo tiles */
-.video__frame:not(.is-playing):hover { scale: 1.02; }
+:where(html:not(.touch)) .video__frame:not(.is-playing):hover { scale: 1.02; }
 .js .video.reveal-item.is-in .video__frame { transition: scale .3s var(--ease-out); }
 .video__btn { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
 .video__btn[hidden] { display: none; }
@@ -60,7 +60,7 @@
   transition: background-color .3s var(--ease-out), scale .3s var(--ease-out);
 }
 .video__play svg { width: 28px; height: 28px; margin-left: 2px; }
-.video__btn:hover .video__play, .video__btn:focus-visible .video__play { background: rgba(255, 255, 255, .32); scale: 1.06; }
+:where(html:not(.touch)) .video__btn:hover .video__play, .video__btn:focus-visible .video__play { background: rgba(255, 255, 255, .32); scale: 1.06; }
 .video__btn:focus-visible { outline: 3px solid #0e65f1; outline-offset: -3px; }
 
 @media (max-width: 1127px) {

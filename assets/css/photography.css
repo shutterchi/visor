@@ -31,7 +31,7 @@
 }
 .book__btn svg { width: 24px; height: 24px; }   /* the same size as the buttons on the home cards */
 /* Same as the Contact button in Figma: orange on hover, navy while pressed */
-.book__btn:hover, .book__btn:focus-visible { background: #f19a0e; }
+:where(html:not(.touch)) .book__btn:hover, .book__btn:focus-visible { background: #f19a0e; }
 .book__btn:active { background: #052861; transition-duration: 0s; }
 
 /* Sections */
@@ -81,7 +81,7 @@
   pointer-events: none;
 }
 /* The whole box grows a little and sits above its neighbours, without moving them */
-.tile:hover, .tile:focus-visible { scale: 1.02; z-index: 1; }
+:where(html:not(.touch)) .tile:hover, .tile:focus-visible { scale: 1.02; z-index: 1; }
 .tile:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
 
 @media (max-width: 1127px) {
@@ -139,7 +139,7 @@ html.lb-locked body { position: fixed; left: 0; right: 0; width: 100%; }
   cursor: pointer;
 }
 .lb__back svg { width: 24px; height: 24px; transition: transform .2s var(--ease-out); }
-.lb__back:hover svg, .lb__back:focus-visible svg { transform: translateX(-3px); }
+:where(html:not(.touch)) .lb__back:hover svg, .lb__back:focus-visible svg { transform: translateX(-3px); }
 .lb__count { color: rgba(255, 255, 255, .6); font-size: 14px; line-height: 20px; }
 
 .lb__stage {
@@ -211,7 +211,7 @@ html.lb-locked body { position: fixed; left: 0; right: 0; width: 100%; }
   box-shadow: inset 0 0 0 4px transparent;
   transition: box-shadow .2s ease;
 }
-.lb__thumb:hover { opacity: 1; }
+:where(html:not(.touch)) .lb__thumb:hover { opacity: 1; }
 .lb__thumb[aria-current="true"] { opacity: 1; }
 .lb__thumb[aria-current="true"]::after { box-shadow: inset 0 0 0 4px #f19a0e; }
 .lb__thumb:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -231,7 +231,7 @@ html.lb-locked body { position: fixed; left: 0; right: 0; width: 100%; }
   transition: background-color .2s ease, opacity .2s ease;
 }
 .lb__scroll svg { width: 22px; height: 22px; }
-.lb__scroll:hover { background: rgba(255, 255, 255, .22); }
+:where(html:not(.touch)) .lb__scroll:hover { background: rgba(255, 255, 255, .22); }
 .lb__scroll:disabled { opacity: .25; cursor: default; }
 
 /* Touch screens scroll the strip with a finger, so no strip arrows there */
@@ -297,7 +297,7 @@ html.lb-locked body { position: fixed; left: 0; right: 0; width: 100%; }
   cursor: pointer;
   transition: color .2s ease, opacity .15s ease;
 }
-.lb__info-btn:hover, .lb__info-btn:focus-visible { color: #fff; }
+:where(html:not(.touch)) .lb__info-btn:hover, .lb__info-btn:focus-visible { color: #fff; }
 .lb__info-btn:focus-visible { outline: 2px solid rgba(255, 255, 255, .8); outline-offset: -8px; }
 .lb__info.is-open .lb__info-btn { opacity: 0; pointer-events: none; }
 .lb__info-panel { display: none; position: relative; width: 324px; max-width: 100%; }
@@ -346,7 +346,7 @@ html.lb-locked body { position: fixed; left: 0; right: 0; width: 100%; }
   cursor: pointer;
 }
 .lb__info-close svg { width: 12px; height: 12px; display: block; }
-.lb__info-close:hover, .lb__info-close:focus-visible { color: #000; }
+:where(html:not(.touch)) .lb__info-close:hover, .lb__info-close:focus-visible { color: #000; }
 
 @media (prefers-reduced-motion: reduce) {
   .lb__info-panel { animation: none; }

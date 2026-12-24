@@ -52,7 +52,7 @@
 .cs-notes > div { display: flex; flex-direction: column; gap: 8px; }
 .cs-notes h3 { font-size: 24px; font-weight: 500; line-height: 1.4; letter-spacing: -.4px; }
 .cs-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; transition: color .38s var(--ease-out); }
-.cs-link:hover, .cs-link:focus-visible { color: #0e65f1; }
+:where(html:not(.touch)) .cs-link:hover, .cs-link:focus-visible { color: #0e65f1; }
 .cs-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; padding-top: 32px; }
 .cs-more p { flex-basis: 100%; text-align: center; }
 
@@ -110,7 +110,7 @@
 .cs-hive { display: flex; flex-direction: column; align-items: center; gap: 24px; }
 .cs-hive svg { width: 100%; max-width: 658px; height: auto; overflow: visible; }
 .cs-hive .hex { cursor: pointer; transition: transform .35s var(--ease-out), opacity .35s; transform-box: fill-box; transform-origin: center; }
-.cs-hive .hex:hover, .cs-hive .hex.is-active { transform: scale(1.05); }
+:where(html:not(.touch)) .cs-hive .hex:hover, .cs-hive .hex.is-active { transform: scale(1.05); }
 .cs-hive .hex, .cs-hive .hex:focus { outline: none; }
 .cs-hive .hex:focus-visible .hex__shape { stroke: #f19a0e; stroke-width: 4; }
 .cs-hive.has-active .hex:not(.is-active) { opacity: .45; }
@@ -198,7 +198,7 @@
   width: 40px; height: 40px; border: 0; border-radius: 999px; background: #f4f4f6; cursor: pointer;
   display: grid; place-items: center; color: #000; transition: background .3s;
 }
-@media (hover: hover) { .cs-phones-nav button:hover { background: #e6e6ea; } }
+:where(html:not(.touch)) .cs-phones-nav button:hover { background: #e6e6ea; }
 .cs-phones-nav button[aria-disabled="true"] { opacity: .35; cursor: default; background: #f4f4f6; }
 
 /* ---------- Tall pages that scroll inside their frame (reloTrack website) ---------- */
@@ -206,7 +206,7 @@
 .cs-page { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .cs .cs-page .tile { aspect-ratio: 28 / 36; background: #1f1e23; }
 .cs-page .tile img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: object-position 4s cubic-bezier(.45, 0, .55, 1); }
-.cs-page .tile:hover img, .cs-page .tile:focus-visible img, .cs-page .tile.is-scrolling img { object-position: 50% 100%; }
+:where(html:not(.touch)) .cs-page .tile:hover img, .cs-page .tile:focus-visible img, .cs-page .tile.is-scrolling img { object-position: 50% 100%; }
 .cs-page > span { font-size: 14px; line-height: 20px; color: rgba(0, 0, 0, .45); text-align: center; }
 
 /* ---------- Entity tree (reloTrack): plain rows on a white card, like the list in the app ---------- */
@@ -221,7 +221,7 @@
 .cs-node svg { width: 20px; height: 20px; flex: none; }
 .cs-node:focus-visible, .cs-tab:focus-visible, .cs-toggle button:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
 .cs-side .cs-tabs .cs-tab:focus-visible, .cs-toggle button:focus-visible { outline-offset: 1px; }   /* has to fit inside the box */
-.cs-node:hover { color: var(--accent); }
+:where(html:not(.touch)) .cs-node:hover { color: var(--accent); }
 /* The chosen part and everything it sits in light up one after another, from the container down */
 .cs-node.is-path { color: var(--accent); transition-delay: calc(var(--step, 0) * 140ms); }
 .cs-tree.has-path .cs-node:not(.is-path) { opacity: .35; }
@@ -247,7 +247,7 @@
 .cs-move__play path { fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .cs-move__play .is-pause { stroke-width: 4; }
 .cs-move__play:not(.is-playing) .is-pause, .cs-move__play.is-playing .is-play { display: none; }
-@media (hover: hover) { .cs-move__play:hover { background: rgba(0, 146, 110, .1); } }
+:where(html:not(.touch)) .cs-move__play:hover { background: rgba(0, 146, 110, .1); }
 .cs-move__play:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
 
 /* The slider from the reloTrack design system. --x is the middle of the knob */
@@ -267,7 +267,7 @@
   height: 30px; padding: 4px 12px; border-radius: 4px 4px 0 0; box-shadow: inset 0 -1px 0 #afafaf; }
 .rt-line-tabs .cs-tab::after { inset: -7px 0; }
 .cs-side .rt-line-tabs .cs-tab[aria-selected="true"] { font-weight: 400; color: #00926e; background: rgba(0, 146, 110, .1); box-shadow: inset 0 -1px 0 #00926e; }
-@media (hover: hover) { .cs-side .rt-line-tabs .cs-tab:hover { color: #00926e; background: rgba(0, 146, 110, .1); box-shadow: inset 0 -1px 0 #00926e; } }
+:where(html:not(.touch)) .cs-side .rt-line-tabs .cs-tab:hover { color: #00926e; background: rgba(0, 146, 110, .1); box-shadow: inset 0 -1px 0 #00926e; }
 .rt-line-tabs .cs-tab:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
 .rt-line-tabs .cs-tab__bar { display: none; }
 
@@ -287,7 +287,7 @@
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
 .rt-btn::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #1e1e23; opacity: 0; transition: opacity .255s ease; }
-@media (hover: hover) { .rt-btn:hover::before { opacity: .3; } }
+:where(html:not(.touch)) .rt-btn:hover::before { opacity: .3; }
 .rt-btn:active::before { opacity: .6; transition-duration: 0s; }
 .rt-btn:focus-visible { outline: 3px solid #f19a0e; outline-offset: 2px; }
 .rt-btn > * { position: relative; grid-area: 1 / 1; }

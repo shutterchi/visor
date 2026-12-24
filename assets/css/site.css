@@ -99,7 +99,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   background: var(--black-1);
   transition: background-color .2s ease;
 }
-.nav__btn:hover, .nav__btn:focus-visible { background: rgba(0, 0, 0, .18); }
+:where(html:not(.touch)) .nav__btn:hover, .nav__btn:focus-visible { background: rgba(0, 0, 0, .18); }
 .nav__btn svg { width: 24px; height: 24px; }
 
 .nav__tip {
@@ -119,7 +119,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   pointer-events: none;
   transition: opacity .2s ease, transform .2s ease;
 }
-.nav__btn:hover .nav__tip,
+:where(html:not(.touch)) .nav__btn:hover .nav__tip,
 .nav__btn:focus-visible .nav__tip { opacity: 1; transform: translate(-50%, 0); }
 
 .nav__top { display: contents; }
@@ -368,10 +368,10 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
 .mark--relotrack path:nth-child(1) { --c: #0064d7; }
 .mark--relotrack path:nth-child(2) { --c: #00926e; }
 .mark--relotrack path:nth-child(3) { --c: #960796; }
-.btn:is(:hover, :focus-visible, :active) .mark--newroots path { fill: #fff; }
-.btn:is(:hover, :focus-visible, :active) .mark--relotrack path { --c: #fff; }
+:where(html:not(.touch)) .btn:hover .mark--newroots path, .btn:is(:focus-visible, :active) .mark--newroots path { fill: #fff; }
+:where(html:not(.touch)) .btn:hover .mark--relotrack path, .btn:is(:focus-visible, :active) .mark--relotrack path { --c: #fff; }
 /* Same as the Secondary button in Figma: navy on hover, black while pressed */
-.btn:hover, .btn:focus-visible { background: var(--navy); color: #fff; }
+:where(html:not(.touch)) .btn:hover, .btn:focus-visible { background: var(--navy); color: #fff; }
 .btn:active { background: #000; color: #fff; transition-duration: 0s; }
 
 /* Work experience */
@@ -476,7 +476,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   color: var(--black-8);
   transition: color .2s ease;
 }
-.contact__item:hover .value, .contact__item:focus-visible .value { color: var(--blue-0); }
+:where(html:not(.touch)) .contact__item:hover .value, .contact__item:focus-visible .value { color: var(--blue-0); }
 
 .bottom-bar {
   width: 100%;
@@ -686,7 +686,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
 }
 .back__btn svg { width: 24px; height: 24px; }
 /* Same as the Tertiary button in Figma: blue on hover, orange while pressed */
-.back__btn:hover, .back__btn:focus-visible { color: #0e65f1; gap: 12px; }
+:where(html:not(.touch)) .back__btn:hover, .back__btn:focus-visible { color: #0e65f1; gap: 12px; }
 .back__btn:active { color: #f19a0e; }
 
 @media (max-width: 640px) { .back { padding: 0 16px; } }
