@@ -71,8 +71,8 @@ page = f'''<!doctype html>
 <link rel="icon" type="image/png" href="/assets/img/favicon.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <!-- Colour for the browser bar above the page: matches the top edge of this page's hero -->
-<meta name="theme-color" content="#20242f">
-<style>html {{ background: #20242f; }}</style>
+<meta name="theme-color" content="#f5f5f5">
+<style>html {{ background: #f5f5f5; }}</style>
 <link rel="stylesheet" href="/assets/css/site.css">
 <link rel="stylesheet" href="/assets/css/ui-ux.css">
 <script>document.documentElement.classList.add('js')</script>
@@ -84,8 +84,8 @@ page = f'''<!doctype html>
 {nav}
 
 <div class="page">
-  <header class="hero hero--uiux hero--wall">
-    <div class="hero__media"><img src="{IMG}hero-wall.webp" srcset="{IMG}hero-wall-1200.webp 1200w, {IMG}hero-wall.webp 2560w" sizes="(max-width: 640px) 800px, 100vw" alt="Screens from new roots and reloTrack side by side: home pages, web app, mobile app and design system" fetchpriority="high"></div>
+  <header class="hero hero--uiux hero--wireframe">
+    <div class="hero__media"><img src="{IMG}hero-wireframe.webp" srcset="{IMG}hero-wireframe-1760.webp 1760w, {IMG}hero-wireframe.webp 3520w" sizes="(max-width: 640px) 1255px, max(100vw, 2054px)" alt="Wireframe of the home page: four cards in a grid, one of them selected and being resized with an oversized cursor, with red alignment guides" fetchpriority="high"></div>
   </header>
 
   <div class="page-title page-title--dark">

@@ -58,12 +58,14 @@
   .uiux-pair .uiux-shot img { border-radius: 8px; }
 }
 
-/* UI/UX page: a wall of screens; the name is dark because it stands on a light one. Here and on new roots the picture is pinned to its bottom, where a calm part of
+/* UI/UX page: a wireframe of the home page (Figma frame "Website hero - UI/UX wireframe"); the name is dark because it stands on a light picture. On new roots the picture is pinned to its bottom, where a calm part of
    it sits behind the name. */
 .page-title--dark .page-title__name { color: rgba(0, 0, 0, .74); }
-.hero--wall .hero__media::after { background: #14171f; opacity: .24; }   /* a little darker, so the page below stands out */
-.hero--wall img, .hero--newroots img { height: calc(var(--hero-h) * 840 / 720); object-position: 50% 100%; }
-@media (max-width: 1127px) { .hero--wall img { object-position: 86% 100%; } .hero--newroots img { object-position: 76% 100%; }   /* off centre, so that no part looks more important than the rest */ }
+.hero--wireframe { background: #f5f5f5; }
+.hero--wireframe .hero__media::after { display: none; }   /* the drawing is calm and light, so it needs no colour on top */
+.hero--wireframe img, .hero--newroots img { height: calc(var(--hero-h) * 840 / 720); object-position: 50% 100%; }
+.hero--wireframe img { object-position: 50% 45%; }   /* only matters on very wide screens: keeps the cards in view */
+@media (max-width: 1127px) { .hero--newroots img { object-position: 76% 100%; }   /* off centre, so that no part looks more important than the rest */ }
 
 /* Links to the case studies */
 .uiux-more { display: flex; justify-content: center; }
