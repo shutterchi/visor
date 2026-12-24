@@ -1,0 +1,111 @@
+/* 404: a page that does not exist, and a small canvas to build one on.
+   Figma: "404 - Desktop / Tablet / Mobile". Sizes inside the drawings are in cqw, so each drawing scales as one. */
+
+.nf { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+.nf__top { position: relative; padding: 32px 32px 18px; text-align: center; }
+.nf__home { position: absolute; left: 32px; top: 32px; }
+.nf__title { font-size: 36px; line-height: 52px; }
+.nf__text { margin-top: 4px; font-size: 16px; line-height: 24px; color: var(--text); }
+
+.stage {
+  position: relative; flex: 1 0 auto; min-height: 670px; margin: 0 32px 32px;
+  border-radius: 28px; background: #f5f5f5; overflow: hidden;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.stage::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 14px rgba(0, 0, 0, .12), inset 0 0 4px rgba(0, 0, 0, .14); }
+.stage__pieces { position: absolute; inset: 0; }
+.stage__hint { position: absolute; left: 244px; right: 0; top: 50%; margin-top: -12px; text-align: center; font-size: 16px; line-height: 24px; color: var(--black-4); pointer-events: none; transition: opacity .2s ease; }
+.stage__hint-phone { display: none; }
+.has-pieces .stage__hint { opacity: 0; }
+
+/* The panel */
+.panel {
+  position: absolute; z-index: 20; left: 12px; top: 12px; width: 232px; padding: 16px; border-radius: 16px; background: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .12), 0 2px 8px rgba(0, 0, 0, .08), 0 2px 16px rgba(0, 0, 0, .04);
+}
+.panel__title { font-size: 16px; line-height: 24px; font-weight: 600; }
+.panel__list { margin-top: 10px; display: grid; grid-template-columns: 96px 96px; gap: 10px 8px; }
+.part {
+  display: block; padding: 0; border: 0; border-radius: 8px; background: none; font: inherit; color: inherit;
+  cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+.part__box { display: flex; align-items: center; justify-content: center; height: 62px; }
+.part--header .part__box, .part--footer .part__box { height: 40px; }
+.part--text { grid-column: 1 / -1; }
+.part--text .part__box { height: 30px; }
+.part__art { flex: none; display: block; width: var(--w); height: var(--h); transition: transform .2s var(--ease-out); }
+:where(html:not(.touch)) .part:hover .part__art { transform: scale(1.05); }
+.part:focus-visible { outline: 2px solid #0d63f8; outline-offset: 2px; }
+.part__name { display: block; margin-top: 4px; text-align: center; font-size: 12px; line-height: 16px; color: var(--black-6); white-space: nowrap; }
+
+/* The drawings */
+.piece-art { container-type: size; }
+.wf { position: relative; display: block; width: 100%; height: 100%; }
+.wf svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+.wf i { position: absolute; display: block; overflow: hidden; }
+.wf-num { position: absolute; font-weight: 600; color: #c5ccd8; }
+.wf-drop { box-shadow: 0 2px 7px rgba(0, 0, 0, .14), 0 .5px 1.5px rgba(0, 0, 0, .08); }
+.wf-in { box-shadow: inset 0 0 3.5px rgba(0, 0, 0, .07), inset 0 0 1px rgba(0, 0, 0, .045); }
+.wf.wf-in { box-shadow: inset 0 0 4.2px rgba(0, 0, 0, .11), inset 0 0 1.2px rgba(0, 0, 0, .13); }
+.piece .wf-drop { box-shadow: 0 4px 14px rgba(0, 0, 0, .14), 0 1px 3px rgba(0, 0, 0, .08); }
+.piece .wf-in { box-shadow: inset 0 0 8.4px rgba(0, 0, 0, .07), inset 0 0 2.4px rgba(0, 0, 0, .045); }
+.piece .wf.wf-in { box-shadow: inset 0 0 14px rgba(0, 0, 0, .11), inset 0 0 4px rgba(0, 0, 0, .13); }
+.piece.is-new .wf-drop { box-shadow: 0 8px 28px rgba(0, 0, 0, .14), 0 2px 6px rgba(0, 0, 0, .08); }
+.wf .wf-hills { inset: auto auto 0 0; width: min(163cqh, 60cqw); height: auto; }
+.wf-name { fill: #c5ccd8; transition: fill .2s ease; }
+.on-hero .wf-name { fill: #fff; }
+
+/* Things on the canvas, and the thing being carried */
+.piece { position: absolute; left: 0; top: 0; cursor: move; touch-action: none; }
+.piece:focus { outline: none; }
+.piece.is-held { visibility: hidden; }
+.piece--hero, .piece--photos, .piece--videos, .piece--card, .piece--footer { z-index: 1; }
+.piece--hero { z-index: 0; }
+.piece { z-index: 2; }
+.piece.piece--photos, .piece.piece--videos, .piece.piece--card, .piece.piece--footer { z-index: 1; }
+.piece.piece--hero { z-index: 0; }
+.piece.piece--avatar, .piece.piece--header { z-index: 3; }
+.ghost { position: fixed; z-index: 100; pointer-events: none; transition: width .18s var(--ease-out), height .18s var(--ease-out), opacity .18s ease; }
+.ghost.is-new { transform: translate(var(--fx), var(--fy)) rotate(-3deg); transform-origin: var(--ox) var(--oy); }
+.ghost { transform: translate(var(--fx), var(--fy)); }
+.ghost.is-selected { outline: 1.5px solid #0d63f8; }
+.ghost.is-out { opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .ghost, .part__art { transition: none; } }
+
+/* Selection */
+.select { position: absolute; z-index: 10; left: 0; top: 0; pointer-events: none; box-shadow: 0 0 0 1.5px #0d63f8; }
+.select__h { position: absolute; width: 8px; height: 8px; border: 1.5px solid #0d63f8; background: #fff; pointer-events: auto; touch-action: none; }
+.select__h::after { content: ""; position: absolute; inset: -10px; }
+.select__h[data-c="nw"] { left: -4px; top: -4px; cursor: nwse-resize; }
+.select__h[data-c="se"] { right: -4px; bottom: -4px; cursor: nwse-resize; }
+.select__h[data-c="ne"] { right: -4px; top: -4px; cursor: nesw-resize; }
+.select__h[data-c="sw"] { left: -4px; bottom: -4px; cursor: nesw-resize; }
+.select__size { position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-50%); padding: 2px 6px; border-radius: 4px; background: #0d63f8; color: #fff; font-size: 12px; line-height: 16px; white-space: nowrap; }
+
+/* Your cursor, only with a mouse */
+.you { position: fixed; z-index: 110; left: 0; top: 0; pointer-events: none; }
+.you svg { display: block; margin: -1px 0 0 -1px; }
+.you span { position: absolute; left: 17px; top: 19px; padding: 4px 10px; border-radius: 13px; background: #f19a0e; color: #fff; font-size: 14px; line-height: 18px; }
+.has-you .stage, .has-you .stage .part, .has-you .stage .piece { cursor: none; }
+.is-carrying, .is-carrying * { cursor: none !important; }
+.is-carrying.no-you, .is-carrying.no-you * { cursor: grabbing !important; }
+
+@media (max-width: 640px) {
+  .nf__top { padding: 56px 16px 36px; }
+  .nf__home { left: 8px; top: 12px; }
+  .nf__title { font-size: 28px; line-height: 40px; }
+  .nf__text span { display: block; }
+  .stage { margin: 0 16px 16px; min-height: 420px; border-radius: 24px; }
+  .stage__hint { left: 0; top: calc(50% - 48px); }
+  .stage__hint-wide { display: none; }
+  .stage__hint-phone { display: inline; }
+  .panel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; height: 88px; padding: 0; overflow: hidden; }
+  .panel__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .panel__list { margin: 0; height: 100%; display: flex; gap: 16px; padding: 10px 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .panel__list::-webkit-scrollbar { display: none; }
+  .part { flex: none; min-width: 60px; touch-action: pan-x; }
+  .part .part__box, .part--text .part__box { height: 52px; }
+  .part__art { width: var(--mw); height: var(--mh); }
+  .part__name { margin-top: 2px; }
+  .part--footer { order: 1; }   /* as in Figma, the footer comes last on a phone */
+}
