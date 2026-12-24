@@ -40,6 +40,10 @@
   }
   var blink = function (times) { caret.style.display = 'none'; caret.offsetWidth; caret.style.display = ''; return wait(times * 1000 - 450); };   // restart, then stop while it is visible
 
+  // A phone turned on its side skips to the end; an address bar that slides away does not
+  var width = innerWidth;
+  function turned() { if (Math.abs(innerWidth - width) > 60) finish(); }
+
   function finish() {
     if (over) return;
     over = true; timers.forEach(clearTimeout); runs.forEach(function (a) { a.cancel(); });
@@ -47,7 +51,7 @@
     ['height', 'minHeight', 'flex', 'width', 'padding', 'overflow', 'transform'].forEach(function (k) { stage.style[k] = panel.style[k] = words.style[k] = ''; });
     num.style.opacity = '';
     root.classList.remove('nf-intro', 'is-telling');
-    removeEventListener('pointerdown', finish, true); removeEventListener('keydown', finish, true); removeEventListener('resize', finish);
+    removeEventListener('pointerdown', finish, true); removeEventListener('keydown', finish, true); removeEventListener('resize', turned);
   }
 
   function tell() {
@@ -102,7 +106,7 @@
   }
 
   num.style.opacity = 0;
-  addEventListener('pointerdown', finish, true); addEventListener('keydown', finish, true); addEventListener('resize', finish);
+  addEventListener('pointerdown', finish, true); addEventListener('keydown', finish, true); addEventListener('resize', turned);
   var fonts = document.fonts && document.fonts.load ? Promise.race([Promise.all([document.fonts.load('700 48px Catamaran'), document.fonts.load('100 48px Catamaran')]), new Promise(function (ok) { setTimeout(ok, 1500); })]) : Promise.resolve();
   fonts.then(tell, tell);
 })();
