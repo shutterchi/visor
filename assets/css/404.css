@@ -106,7 +106,7 @@
 .you { position: fixed; z-index: 110; left: 0; top: 0; pointer-events: none; }
 .you svg { display: block; margin: -1px 0 0 -1px; }
 .you span { position: absolute; left: 17px; top: 19px; padding: 4px 10px; border-radius: 13px; background: #f19a0e; color: #fff; font-size: 14px; line-height: 18px; }
-.has-you .stage, .has-you .stage .part, .has-you .stage .piece { cursor: none; }
+.has-you.nf-intro, .has-you .stage, .has-you .stage .part, .has-you .stage .piece { cursor: none; }
 .is-carrying, .is-carrying * { cursor: none !important; }
 .is-carrying.no-you, .is-carrying.no-you * { cursor: grabbing !important; }
 

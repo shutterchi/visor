@@ -289,11 +289,16 @@
 
   // ---- The orange "You" cursor follows a mouse over the canvas
   var showYou = function (on) { you.hidden = !on; root.classList.toggle('has-you', on); };
-  addEventListener('pointermove', function (e) {
-    if (e.pointerType !== 'mouse') { if (!you.hidden) showYou(false); return; }
-    var on = root.classList.contains('is-carrying') || (inside(stage.getBoundingClientRect(), e.clientX, e.clientY) && !(e.target.closest && e.target.closest('.select__h')));
+  var last = null;
+  function follow(e) {
+    if (e.pointerType !== 'mouse') { last = null; if (!you.hidden) showYou(false); return; }
+    last = e;
+    var there = !root.classList.contains('nf-intro') || stage.classList.contains('is-open');   // during the reveal: a normal cursor until the canvas is there
+    var on = root.classList.contains('is-carrying') || (there && inside(stage.getBoundingClientRect(), e.clientX, e.clientY) && !(e.target.closest && e.target.closest('.select__h')));
     if (on === you.hidden) showYou(on);
     if (on) you.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)';
-  });
-  document.addEventListener('pointerleave', function () { showYou(false); });
+  }
+  addEventListener('pointermove', follow);
+  addEventListener('nf-canvas', function () { if (last) follow(last); });   // the canvas has grown under a mouse that lies still
+  document.addEventListener('pointerleave', function () { last = null; showYou(false); });
 })();

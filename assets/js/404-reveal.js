@@ -51,6 +51,7 @@
     ['height', 'minHeight', 'flex', 'width', 'padding', 'overflow', 'transform'].forEach(function (k) { stage.style[k] = panel.style[k] = words.style[k] = ''; });
     num.style.opacity = '';
     root.classList.remove('nf-intro', 'is-telling');
+    dispatchEvent(new Event('nf-canvas'));
     removeEventListener('pointerdown', finish, true); removeEventListener('keydown', finish, true); removeEventListener('resize', turned);
   }
 
@@ -81,6 +82,7 @@
         });
       })
       .then(function () {
+        dispatchEvent(new Event('nf-canvas'));
         var p = panel.getBoundingClientRect(), phone = innerWidth <= 640;
         panel.classList.add('is-open'); panel.style.overflow = 'hidden'; panel.style.height = p.height + 'px';
         return run(panel, [phone ? { width: '0px' } : { width: '0px', paddingLeft: '0px', paddingRight: '0px' }, phone ? { width: p.width + 'px' } : { width: p.width + 'px', paddingLeft: '16px', paddingRight: '16px' }], { duration: 650, easing: EASE });
