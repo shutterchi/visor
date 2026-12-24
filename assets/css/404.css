@@ -74,6 +74,24 @@
 .ghost.is-out { opacity: .55; }
 @media (prefers-reduced-motion: reduce) { .ghost, .part__art { transition: none; } }
 
+.ghost.is-new { transition: width .18s var(--ease-out), height .18s var(--ease-out), opacity .18s ease, transform .14s ease-out; }
+.ghost.is-new.is-level { transform: translate(var(--fx), var(--fy)) rotate(0deg); }   /* something new is held at a slant, and straightens when it lines up */
+
+/* Guides and distances, as in the UI/UX hero */
+.guides { position: fixed; z-index: 105; overflow: hidden; border-radius: 28px; pointer-events: none; }
+.guide, .gap { position: absolute; display: block; }
+.guide { background: #f24822; }
+.guide--x { top: 0; bottom: 0; width: 1px; margin-left: -.5px; }
+.guide--y { left: 0; right: 0; height: 1px; margin-top: -.5px; }
+.gap::before, .gap::after { content: ""; position: absolute; }
+.gap--x { height: 9px; margin-top: -4.5px; border: solid #f24822; border-width: 0 1px; }
+.gap--x::before { left: 0; right: 0; top: 4px; height: 1px; background: #f24822; }
+.gap--y { width: 9px; margin-left: -4.5px; border: solid #f24822; border-width: 1px 0; }
+.gap--y::before { top: 0; bottom: 0; left: 4px; width: 1px; background: #f24822; }
+.gap b { position: absolute; padding: 1px 5px; border-radius: 4px; background: #f24822; color: #fff; font-size: 12px; line-height: 16px; font-weight: 400; font-style: normal; }
+.gap--x b { left: 50%; top: 13px; transform: translateX(-50%); }
+.gap--y b { left: 13px; top: 50%; transform: translateY(-50%); }
+
 /* Selection */
 .select { position: absolute; z-index: 10; left: 0; top: 0; pointer-events: none; box-shadow: 0 0 0 1.5px #0d63f8; }
 .select__h { position: absolute; width: 8px; height: 8px; border: 1.5px solid #0d63f8; background: #fff; pointer-events: auto; touch-action: none; }
@@ -98,6 +116,7 @@
   .nf__title { font-size: 32px; line-height: 40px; }
   .nf__text > span { display: block; }
   .stage { margin: 0 16px 16px; min-height: 420px; border-radius: 24px; }
+  .guides { border-radius: 24px; }
   .stage__hint { left: 0; top: calc(50% - 48px); }
   .stage__hint-wide { display: none; }
   .stage__hint-phone { display: inline; }
