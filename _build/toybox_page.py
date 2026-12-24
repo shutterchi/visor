@@ -32,16 +32,16 @@ def swap(a, b, regex=False):
     s = re.sub(a, lambda m: b, s) if regex else s.replace(a, b)
 DESC = 'An empty canvas and the pieces of a website. Drag them in, line them up and build a page.'
 swap('<!-- An error page: never in search results -->\n<meta name="robots" content="noindex">\n', '')
-swap(r'<title>.*?</title>', f'''<title>Build a page · Toybox · Farzad Shafai</title>
+swap(r'<title>.*?</title>', f'''<title>Build a page for me · Toybox · Farzad Shafai</title>
 <meta name="description" content="{DESC}">
 <link rel="canonical" href="{URL}">
-<meta property="og:title" content="Build a page · Toybox">
+<meta property="og:title" content="Build a page for me · Toybox">
 <meta property="og:description" content="{DESC}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{URL}">
 <meta property="og:image" content="{URL}share.jpg">
 <meta name="twitter:card" content="summary_large_image">''', True)
-swap('<b>404</b> <span>not found</span>', '<b>Build</b> <span>a page</span>')
+swap('<b>404</b> <span>not found</span>', '<b>Build</b> <span>a page for me</span>')
 swap('<span>This page does not exist.</span>', '<span>This page is empty.</span>')
 swap('/assets/img/favicon.png', 'favicon.png'); swap('/assets/img/apple-touch-icon.png', 'apple-touch-icon.png')
 swap(r'<link rel="stylesheet" href="/assets/css/site\.css[^"]*">\n', '', True)
