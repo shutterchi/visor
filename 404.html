@@ -10,8 +10,10 @@
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="/assets/css/site.css?v=be50c44d">
-<link rel="stylesheet" href="/assets/css/404.css?v=855a5c49">
-<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="/assets/css/404.css?v=0af99f16">
+<script>document.documentElement.classList.add('js');
+// The reveal hides the page first. If its script never arrives, show everything after all.
+if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) { document.documentElement.classList.add('nf-intro'); setTimeout(function () { if (!window.nfReveal) document.documentElement.classList.remove('nf-intro'); }, 5000); }</script>
 </head>
 <body class="nf">
 
@@ -19,8 +21,10 @@
 
 <header class="nf__top">
   <a class="back__btn nf__home" href="/"><svg aria-hidden="true"><use href="#i-back"/></svg>Go home</a>
-  <h1 class="nf__title">404 not found</h1>
-  <p class="nf__text">This page does not exist. <span>Why not build one for me?</span></p>
+  <div class="nf__words" id="words">
+    <h1 class="nf__title"><b>404</b> <span>not found</span></h1>
+    <p class="nf__text"><span>This page does not exist.</span> <span>Why not build it for me?</span></p>
+  </div>
 </header>
 
 <main class="stage" id="stage" aria-label="Page builder">
@@ -96,5 +100,6 @@
 
 <script src="/assets/js/site.js?v=f5d4d936"></script>
 <script src="/assets/js/404.js?v=96aa43a2"></script>
+<script src="/assets/js/404-reveal.js?v=313ba66e"></script>
 </body>
 </html>

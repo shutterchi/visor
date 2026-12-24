@@ -4,7 +4,9 @@
 .nf { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
 .nf__top { position: relative; padding: 32px 32px 18px; text-align: center; }
 .nf__home { position: absolute; left: 32px; top: 32px; }
-.nf__title { font-size: 36px; line-height: 52px; }
+.nf__words { display: inline-block; }
+.nf__title { font-size: 48px; line-height: 52px; font-weight: 100; white-space: nowrap; }
+.nf__title b { font-weight: 700; }
 .nf__text { margin-top: 4px; font-size: 16px; line-height: 24px; color: var(--text); }
 
 .stage {
@@ -93,8 +95,8 @@
 @media (max-width: 640px) {
   .nf__top { padding: 56px 16px 36px; }
   .nf__home { left: 8px; top: 12px; }
-  .nf__title { font-size: 28px; line-height: 40px; }
-  .nf__text span { display: block; }
+  .nf__title { font-size: 32px; line-height: 40px; }
+  .nf__text > span { display: block; }
   .stage { margin: 0 16px 16px; min-height: 420px; border-radius: 24px; }
   .stage__hint { left: 0; top: calc(50% - 48px); }
   .stage__hint-wide { display: none; }
@@ -109,3 +111,18 @@
   .part__name { margin-top: 2px; }
   .part--footer { order: 1; }   /* as in Figma, the footer comes last on a phone */
 }
+
+/* The reveal (404-reveal.js): the words come first, twice their size in the middle of the page, then the canvas, the panel and its elements */
+.nf-intro { overflow: hidden; }
+.nf-intro .nf__words, .nf-intro .stage { visibility: hidden; }
+.nf-intro.is-telling .nf__words { visibility: visible; }
+.nf-intro .nf__words { position: relative; z-index: 5; }
+.nf-intro .panel, .nf-intro .panel__title, .nf-intro .part { visibility: hidden; }
+.nf-intro .stage__hint { opacity: 0; }
+.nf-intro .stage.is-open, .nf-intro .panel.is-open, .nf-intro .panel__title.is-open, .nf-intro .part.is-open { visibility: visible; }
+.nf-intro .stage { pointer-events: none; }
+.nf__rest { visibility: hidden; }
+.nf__caret { position: relative; display: inline-block; width: 0; height: 1em; vertical-align: -.12em; }
+.nf__caret::after { content: ""; position: absolute; left: .06em; top: -.08em; width: 1px; height: 1.16em; background: #000; animation: nf-blink 1s steps(1) infinite; }
+.nf__caret.is-typing::after { animation: none; }
+@keyframes nf-blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }

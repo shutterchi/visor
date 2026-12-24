@@ -68,7 +68,9 @@ page = f'''<!doctype html>
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="/assets/css/site.css">
 <link rel="stylesheet" href="/assets/css/404.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');
+// The reveal hides the page first. If its script never arrives, show everything after all.
+if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {{ document.documentElement.classList.add('nf-intro'); setTimeout(function () {{ if (!window.nfReveal) document.documentElement.classList.remove('nf-intro'); }}, 5000); }}</script>
 </head>
 <body class="nf">
 
@@ -76,8 +78,10 @@ page = f'''<!doctype html>
 
 <header class="nf__top">
   <a class="back__btn nf__home" href="/"><svg aria-hidden="true"><use href="#i-back"/></svg>Go home</a>
-  <h1 class="nf__title">404 not found</h1>
-  <p class="nf__text">This page does not exist. <span>Why not build one for me?</span></p>
+  <div class="nf__words" id="words">
+    <h1 class="nf__title"><b>404</b> <span>not found</span></h1>
+    <p class="nf__text"><span>This page does not exist.</span> <span>Why not build it for me?</span></p>
+  </div>
 </header>
 
 <main class="stage" id="stage" aria-label="Page builder">
@@ -101,6 +105,7 @@ page = f'''<!doctype html>
 
 <script src="/assets/js/site.js"></script>
 <script src="/assets/js/404.js"></script>
+<script src="/assets/js/404-reveal.js"></script>
 </body>
 </html>
 '''
