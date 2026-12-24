@@ -649,7 +649,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   .btn { align-self: center; }
 
   .jobs { width: 100%; }
-  .job { padding: 20px; align-items: center; }
+  .job { padding: 20px; align-items: center; gap: 12px; }
   .job__main { flex-direction: column; align-items: flex-start; gap: 8px; }
   .job__year { width: auto; }
   .job__title { flex-direction: column; row-gap: 8px; }
