@@ -368,6 +368,21 @@
     if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; update(); }); }
   }, { passive: true });
   window.addEventListener('resize', measure);
+  // Turning an iPad or phone tells us about the new size before the page has settled into it, so the header would be
+  // measured where it used to be. Look again a few times afterwards, and measure once more if anything has moved.
+  function moved() {
+    var hero = document.querySelector('.hero');
+    return [window.innerWidth, Math.round(nav.getBoundingClientRect().left), hero ? hero.offsetHeight : 0].join();
+  }
+  var seen = '', checks = [];
+  function check() { var now = moved(); if (now !== seen) { seen = now; measure(); } }
+  function settle() {
+    seen = moved();
+    checks.forEach(clearTimeout);
+    checks = [60, 200, 400, 700, 1100, 1800].map(function (ms) { return setTimeout(check, ms); });
+  }
+  window.addEventListener('resize', settle);
+  window.addEventListener('orientationchange', settle);
   if ('MutationObserver' in window) new MutationObserver(update).observe(nav, { attributes: true, attributeFilter: ['class'] });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   window.addEventListener('load', measure);
