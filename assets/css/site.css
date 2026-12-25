@@ -33,9 +33,9 @@
   --shadow-header: 0 .44px .06px rgba(0, 0, 0, .03), 0 1.03px .28px rgba(0, 0, 0, .03), 0 1.85px .72px rgba(0, 0, 0, .04), 0 3.07px 1.52px rgba(0, 0, 0, .04),
     0 5.06px 2.93px rgba(0, 0, 0, .03), 0 8.84px 5.6px rgba(0, 0, 0, .03), 0 19.13px 12.38px rgba(0, 0, 0, .03);
 
-  /* Hero: 80% of the visible height, at most the 720px from Figma (and never too short for the header and title).
+  /* Hero: 66% (about two thirds) of the visible height, at most the 720px from Figma (and never too short for the header and title).
      svh = the height with the browser's bars showing, so the page doesn't jump when they hide. */
-  --hero-h: clamp(300px, 80vh, 720px);
+  --hero-h: clamp(300px, 66vh, 720px);
   --avatar: 128px;
   --title-pad: 64px;
 
@@ -43,7 +43,7 @@
   --ease-out: cubic-bezier(0, 0, .58, 1);
 }
 @supports (height: 1svh) {
-  :root { --hero-h: clamp(300px, 80svh, 720px); }
+  :root { --hero-h: clamp(300px, 66svh, 720px); }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
