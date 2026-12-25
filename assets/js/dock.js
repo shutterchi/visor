@@ -146,7 +146,12 @@
 
   // ---- Measuring: once, and again on resize, never while scrolling ----
   var M = {};
+  // The page's own width. iPadOS can keep the width from before a turn for everything that is pinned to the screen
+  // (until its toolbar comes back), but the page itself is right, so the header is placed from this.
+  function pageWidth() { return document.documentElement.getBoundingClientRect().width; }
+  function setPageWidth() { document.documentElement.style.setProperty('--page-w', pageWidth() + 'px'); }
   function measure() {
+    setPageWidth();
     var vw = window.innerWidth, mobile = vw <= 640, compact = vw < NAV_BP;
     title.classList.remove('is-pinned', 'is-docked', 'is-melting');
     title.style.transform = ''; text.style.transform = '';
@@ -372,10 +377,10 @@
   // measured where it used to be. Look again a few times afterwards, and measure once more if anything has moved.
   function moved() {
     var hero = document.querySelector('.hero');
-    return [window.innerWidth, Math.round(nav.getBoundingClientRect().left), hero ? hero.offsetHeight : 0].join();
+    return [window.innerWidth, pageWidth(), Math.round(nav.getBoundingClientRect().left), hero ? hero.offsetHeight : 0].join();
   }
   var seen = '', checks = [];
-  function check() { var now = moved(); if (now !== seen) { seen = now; measure(); } }
+  function check() { setPageWidth(); var now = moved(); if (now !== seen) { seen = now; measure(); } }
   function settle() {
     seen = moved();
     checks.forEach(clearTimeout);
@@ -383,6 +388,11 @@
   }
   window.addEventListener('resize', settle);
   window.addEventListener('orientationchange', settle);
+  // And whenever the page's width really changes, however late that comes
+  if ('ResizeObserver' in window) {
+    var wide = pageWidth();
+    new ResizeObserver(function () { var w = pageWidth(); if (w !== wide) { wide = w; measure(); settle(); } }).observe(document.documentElement);
+  }
   if ('MutationObserver' in window) new MutationObserver(update).observe(nav, { attributes: true, attributeFilter: ['class'] });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
   window.addEventListener('load', measure);

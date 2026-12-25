@@ -75,7 +75,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
 .nav {
   position: fixed;
   top: 20px;
-  left: 50%;
+  left: calc(var(--page-w, 100%) / 2);   /* --page-w: the page's real width, from dock.js. After an iPad is turned, 50% can still mean half of the old width */
   transform: translateX(-50%);
   z-index: 50;
   height: 60px;
@@ -544,7 +544,8 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   .nav {
     top: 10px;
     left: 8px;
-    right: 8px;
+    right: auto;
+    width: calc(var(--page-w, 100%) - 16px);
     transform: none;
     height: auto;
     flex-direction: column;
@@ -712,7 +713,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
   -webkit-backdrop-filter: blur(32px); backdrop-filter: blur(32px);
   pointer-events: none;
 }
-.dock-goo { position: fixed; left: 0; right: 0; top: 0; z-index: 49; pointer-events: none; overflow: hidden; }
+.dock-goo { position: fixed; left: 0; width: var(--page-w, 100%); top: 0; z-index: 49; pointer-events: none; overflow: hidden; }
 .dock-goo.is-on { filter: url(#dock-goo) drop-shadow(0 2px .6px rgba(0, 0, 0, .1)) drop-shadow(0 5px 1.6px rgba(0, 0, 0, .06)) drop-shadow(0 14px 5px rgba(0, 0, 0, .05)); }
 .dock-goo > div { position: absolute; left: 0; top: 0; background: #fff; transform-origin: 0 0; }
 .dock-goo .dock-pill { border-radius: 24px; }
@@ -726,7 +727,7 @@ h1, h2, h3 { margin: 0; font-weight: inherit; }
 .dock-canvas { position: fixed; left: 0; top: 0; z-index: 49; pointer-events: none; visibility: hidden; }
 .dock-goo.is-gl.is-on { filter: none; }          /* drawn on the canvas instead */
 .dock-goo.is-hidden { visibility: hidden; }
-.dock-ghost-layer { position: fixed; inset: 0; z-index: 49; pointer-events: none; overflow: hidden; }
+.dock-ghost-layer { position: fixed; left: 0; top: 0; bottom: 0; width: var(--page-w, 100%); z-index: 49; pointer-events: none; overflow: hidden; }
 .dock-ghost { position: absolute; left: 0; top: 0; object-fit: cover; opacity: 0; transform-origin: 50% 100%; }
 
 .page-title.is-melting .page-title__avatar { visibility: hidden; }
